@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.HashOnionSeedRatchet: hashOnion_ratchet_sound proved (uniqueness, exact k! bias, slot binding, 2^-128 bound)",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Wave3.RollupPq.hashOnion_ratchet_sound proves the target Prop HashOnionRatchetSound of blueprint node W3D.HashOnionSeedRatchet for every type alpha with decidable equality, with onion, Accepts, advance, assignSeeds, SlotCommitment, SecureTo, groverBound and HashOnionRatchetSound copied verbatim from PqRollupConsensusSpec.lean (main@80798fa). (a) An accepted reveal against H^[i+1] s is H^[i] s or an explicit H-collision (Function.iterate_succ_apply'). (b) The image of all k! queue orderings has at most k! seed vectors, and exactly k! when G and ps are injective: distinct permutations differ at some queue, so ps and then G separate the vectors (Finset.card_image_of_injective, Fintype.card_perm). (c) Two accepted reveals for one slot are equal or a leaf collision. (d) 4*(q+1)^2/2^256 <= 2^-128 whenever q+1 <= 2^63 (gcongr then norm_num). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record proves W3D.HashOnionSeedRatchet (node added at 80798fa). Our open PR #69 shows that the reference contract does not have the properties the node's prose attributes to it (operators are not bound to queues, advanceSeed re-seeds used slots, the contract reaches k^k vectors); this record is the complementary result, the node's leanTarget proved exactly as written, and the two do not overlap: #69 is about the contract, this is about the Prop.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines the target Prop of W3D.HashOnionSeedRatchet; every definition used is copied verbatim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Blueprint listing W3D.HashOnionSeedRatchet with leanTarget Wave3.RollupPq.hashOnion_ratchet_sound."
+    }
+  ],
+  "research_direction": "Close blueprint node W3D.HashOnionSeedRatchet by proving its leanTarget hashOnion_ratchet_sound",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (main@80798fa)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the target statement.",
+        "priority_evidence": "Added in commit 80798fa on main, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read PqRollupConsensusSpec.lean and the pq-rollup-consensus-and-accounts blueprint added at main@80798fa, then all open and merged PRs of pq-evm-blueprints; none proves this node. The target Prop is proved as stated, with every definition copied verbatim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-hash-onion-sound.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-hash-onion-sound.json --lean. Locally: Lean 4.36.0 (611c117) with Mathlib fc4f59e5 via lake env lean; #print axioms Wave3.RollupPq.hashOnion_ratchet_sound gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117) and Mathlib fc4f59e5, no warnings, axioms checked."
+  },
+  "limitations": "Proves the abstract Prop only. The node's <= 15,000 gas EVM obligation is not addressed, and the Prop does not model operators, queues or queueNextSlot, so it does not certify the reference contract (see PR #69). Clause (d) is the Grover-shaped arithmetic, not a QROM proof that a q-query adversary's advantage is bounded by groverBound."
+}
