@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "DAS.RollupPointOpeningBridge is false for every 32-byte hash; position-bound Merkle repair extracts an explicit collision",
+  "claim": "Lean 4.36 core-only theorem Contribution.result proves two facts about RollupOpeningSoundnessGoal, the predicate of blueprint node DAS.RollupPointOpeningBridge (baselines/eip-account-and-peerdas-specs/lean/PeerDasLeanDaSpec.lean L45, pq-evm-blueprints main@228432a, unchanged at 9173e35), transcribed with ByteArray as List UInt8. The node concludes False whenever two distinct cells verify at the same root and column; the collision exception exists only as a comment. (1) Refutation: for every hash H mapping byte strings to 32-byte digests, the canonical 128-column Merkle opening verifier (leaf H(cell), exactly 7 = log2 128 sibling digests, left/right taken from the bits of the column index, node H(left ++ right)) violates the node. A kernel-checked pigeonhole over 256^32 + 1 inputs (no Mathlib) gives distinct x, y with H x = H y, and both cells open at column 0 under the same path. So no implementation built on a real hash can discharge the node as written. (2) Repair: RepairedGoal replaces False with an explicit collision, there exist x != y with H x = H y. The canonical verifier satisfies it for every hash: if the leaf digests differ, a collision is extracted at the first level where the two climbs meet, using that siblings are 32 bytes so concatenations split uniquely and that both paths follow the same column bits. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record or open PR addresses DAS.RollupPointOpeningBridge or RollupOpeningSoundnessGoal on pq-evm-blueprints, verified-ethereum or post-quantum-signatures. pr-13 (credited) proves Keccak column opening soundness for DAS.KeccakColumnSpec, a different node; this result shows the rollup bridge node is unsatisfiable as written and supplies the collision-extraction form, with the column index fixing the path directions so a cell cannot be replayed at another column. pr-47 used the same method on W3B.MaliciousBuilder8288Sound. The pigeonhole lemma is proved from scratch in core Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/eip-account-and-peerdas-specs/lean/PeerDasLeanDaSpec.lean",
+      "relationship": "Defines NUMBER_OF_COLUMNS, LeanDaBlobCommitment and RollupOpeningSoundnessGoal, transcribed and refuted here."
+    },
+    {
+      "reference": "pr-13 (credited): DAS.KeccakColumnSpec Keccak column opening soundness",
+      "relationship": "Different node; proves soundness of the column opening, not the rollup bridge predicate. Consistent with the repair here."
+    },
+    {
+      "reference": "pr-47 (credited): W3B.MaliciousBuilder8288Sound is false for every hash function",
+      "relationship": "Same refute-and-repair method on a different blueprint node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12604 (EIP-8479)",
+      "relationship": "Source of the 128-column Keccak-256 Merkle commitment the canonical verifier models."
+    }
+  ],
+  "research_direction": "Repair blueprint node DAS.RollupPointOpeningBridge: refute the False-conclusion predicate and prove a collision-extraction replacement",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/eip-account-and-peerdas-specs/lean/PeerDasLeanDaSpec.lean",
+        "title": "PeerDasLeanDaSpec.lean (pinned)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of every transcribed definition.",
+        "priority_evidence": "Commit 228432a on main; file unchanged at 9173e35."
+      }
+    ],
+    "discovery_basis": "Read PeerDasLeanDaSpec.lean, the peerdas-leanda-blobs blueprint, all credited records on the research branch and the open and closed PRs of pq-evm-blueprints and verified-ethereum (searched RollupOpeningSoundnessGoal, RollupPointOpeningBridge, VerifyColumnMerkle). None treats this node. The defect was found by noticing that the stated collision exception is only a comment, while cells are unbounded and digests are 32 bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rollup-opening-repair.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rollup-opening-repair.json --lean. Locally: lean on the source with Lean 4.36.0 (611c117), no imports; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Analysis of the blueprint predicate, the pigeonhole and Merkle binding proofs and the repaired statement by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117), no warnings, axioms checked."
+  },
+  "limitations": "Statement-level result. ByteArray is modelled as List UInt8 and the hash as an arbitrary function with 32-byte output, not Keccak-256 from EthLib. The canonical verifier fixes one natural layout (unprefixed leaf H(cell), node H(left ++ right), 7 siblings from the column bits); EIP-8479 may add domain separation or a blob-level root over column roots, which the repair does not model. The repair reduces binding to a collision but gives no probability bound and does not cover the WHIR Reed-Solomon proximity half of the node."
+}
