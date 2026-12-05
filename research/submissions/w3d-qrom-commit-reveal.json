@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.QromCommitRevealVoting: qrom_commit_reveal_sound proved (binding reduction and 2^-128 hiding arithmetic)",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Wave3.RollupPq.qrom_commit_reveal_sound proves the target Prop QromCommitRevealSound of blueprint node W3D.QromCommitRevealVoting, with SecureTo, groverBound, CommitPreimage (deriving DecidableEq) and QromCommitRevealSound copied verbatim from PqRollupConsensusSpec.lean (main@80798fa). (a) Binding and non-malleability: two openings that differ in any field and hash to the same commitment give distinct encodings with equal digests, an explicit collision of H on encode, for every injective fixed-width encode and every H, universe-polymorphically over the field types. (b) Hiding arithmetic: 4*votes*(q+1)^2/2^256 <= 2^-128 whenever votes <= 2^8 and q+1 <= 2^59, from monotonicity (gcongr) and the exact identity 4*2^8*2^118 = 2^128 (norm_num). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record or open PR addresses W3D.QromCommitRevealVoting (node added at 80798fa; checked all PRs through #69). This discharges the node's leanTarget as written; the bound in (b) is tight at votes = 2^8, q+1 = 2^59.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines the target Prop of W3D.QromCommitRevealVoting; every definition used is copied verbatim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Blueprint listing W3D.QromCommitRevealVoting with leanTarget Wave3.RollupPq.qrom_commit_reveal_sound."
+    }
+  ],
+  "research_direction": "Close blueprint node W3D.QromCommitRevealVoting by proving its leanTarget qrom_commit_reveal_sound",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (main@80798fa)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the target statement.",
+        "priority_evidence": "Added in commit 80798fa on main, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read PqRollupConsensusSpec.lean and the pq-rollup-consensus-and-accounts blueprint added at main@80798fa, then all open and merged PRs of pq-evm-blueprints; none proves this node. The target Prop is proved as stated, with every definition copied verbatim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-qrom-commit-reveal.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-qrom-commit-reveal.json --lean. Locally: Lean 4.36.0 (611c117) with Mathlib fc4f59e5 via lake env lean; #print axioms Wave3.RollupPq.qrom_commit_reveal_sound gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117) and Mathlib fc4f59e5, no warnings, axioms checked."
+  },
+  "limitations": "Proves the reduction and arithmetic Prop only. The QROM part the node title names (that an adversary's hiding advantage is bounded by groverBound |votes| q 256, via QuantumFoundations / VCVio compressed oracles) is not proved here and is not part of the Prop."
+}

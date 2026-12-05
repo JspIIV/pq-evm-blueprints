@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.Order.Field.Basic",
+    "Mathlib.Data.Rat.Cast.Order",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.GCongr"
+  ],
+  "source": "namespace Wave3.RollupPq\n\n/-- Verbatim from `PqRollupConsensusSpec.lean` (main@80798fa). -/\ndef SecureTo (bits : ℕ) (ε : ℚ) : Prop := ε ≤ 1 / (2 : ℚ) ^ bits\n\ndef groverBound (targets q n : ℕ) : ℚ := 4 * targets * ((q : ℚ) + 1) ^ 2 / (2 : ℚ) ^ n\n\nstructure CommitPreimage (D T V B Salt : Type) where\n  domain : D\n  txId : T\n  round : ℕ\n  validator : V\n  vote : B\n  salt : Salt\n  deriving DecidableEq\n\ndef QromCommitRevealSound : Prop :=\n  (∀ {D T V B Salt W Out : Type} (encode : CommitPreimage D T V B Salt → W) (H : W → Out)\n      (o o' : CommitPreimage D T V B Salt),\n      Function.Injective encode → H (encode o) = H (encode o') → o ≠ o' →\n      encode o ≠ encode o' ∧ H (encode o) = H (encode o')) ∧\n  (∀ q votes : ℕ, q + 1 ≤ 2 ^ 59 → votes ≤ 2 ^ 8 → SecureTo 128 (groverBound votes q 256))\n\n/-- (a) Distinct openings with equal digests are an explicit collision of `H` on distinct\nencodings, because `encode` is injective. -/\ntheorem binding {D T V B Salt W Out : Type} (encode : CommitPreimage D T V B Salt → W)\n    (H : W → Out) (o o' : CommitPreimage D T V B Salt) (he : Function.Injective encode)\n    (hH : H (encode o) = H (encode o')) (hne : o ≠ o') :\n    encode o ≠ encode o' ∧ H (encode o) = H (encode o') :=\n  ⟨fun h => hne (he h), hH⟩\n\n/-- (b) `4·votes·(q+1)^2 / 2^256 ≤ 2^-128` for `votes ≤ 2^8` and `q + 1 ≤ 2^59`. -/\ntheorem hiding_bound (q votes : ℕ) (hq : q + 1 ≤ 2 ^ 59) (hv : votes ≤ 2 ^ 8) :\n    SecureTo 128 (groverBound votes q 256) := by\n  unfold SecureTo groverBound\n  have hq' : (q : ℚ) + 1 ≤ 2 ^ 59 := by exact_mod_cast hq\n  have hv' : (votes : ℚ) ≤ 2 ^ 8 := by exact_mod_cast hv\n  have h0 : (0 : ℚ) ≤ (q : ℚ) + 1 := by positivity\n  calc 4 * (votes : ℚ) * ((q : ℚ) + 1) ^ 2 / (2 : ℚ) ^ 256\n      ≤ 4 * (2 : ℚ) ^ 8 * ((2 : ℚ) ^ 59) ^ 2 / (2 : ℚ) ^ 256 := by gcongr\n    _ = 1 / (2 : ℚ) ^ 128 := by norm_num\n\ntheorem qrom_commit_reveal_sound : QromCommitRevealSound :=\n  ⟨fun encode H o o' he hH hne => binding encode H o o' he hH hne, hiding_bound⟩\n\nend Wave3.RollupPq\n",
+  "theorem": "Wave3.RollupPq.qrom_commit_reveal_sound",
+  "dependencies": []
+}
