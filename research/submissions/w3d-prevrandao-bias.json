@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.L1PrevrandaoRollupBias: prevrandao_selective_bias proved (p < 1-(1-p)^m <= m*p for every rollup cadence)",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Wave3.RollupPq.prevrandao_selective_bias proves the target Prop PrevrandaoSelectiveBias of blueprint node W3D.L1PrevrandaoRollupBias exactly as stated in baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean (main@80798fa), whose definitions (hyperTail, selectiveCapture, RollupTiming, RollupTiming.window, PrevrandaoSelectiveBias) are copied verbatim. For every cadence tau and every non-degenerate committee capture probability p = hyperTail N a k t in (0,1), choosing among m = tau.window draws strictly increases capture, p < 1-(1-p)^m, and the boost is at most the union bound, 1-(1-p)^m <= m*p. The proof derives m >= 2 from the structure field finer (2*l2 <= l1 implies 2 <= l1/l2), gets the strict bound from (1-p)^m <= (1-p)^2 < 1-p, and the union bound from Bernoulli's inequality 1 - m*p <= (1-p)^m. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record or open PR addresses W3D.L1PrevrandaoRollupBias (node added at 80798fa; checked all PRs through #69). This discharges the node's leanTarget as written. It does not claim the ROM modelling step the spec comment attaches (independent uniform draws per L2 slot), which the Prop does not contain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines the target Prop of W3D.L1PrevrandaoRollupBias; every definition used is copied verbatim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Blueprint listing W3D.L1PrevrandaoRollupBias with leanTarget Wave3.RollupPq.prevrandao_selective_bias."
+    }
+  ],
+  "research_direction": "Close blueprint node W3D.L1PrevrandaoRollupBias by proving its leanTarget prevrandao_selective_bias",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (main@80798fa)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the target statement.",
+        "priority_evidence": "Added in commit 80798fa on main, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read PqRollupConsensusSpec.lean and the pq-rollup-consensus-and-accounts blueprint added at main@80798fa, then all open and merged PRs of pq-evm-blueprints; none proves this node. The target Prop is proved as stated, with every definition copied verbatim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-prevrandao-bias.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-prevrandao-bias.json --lean. Locally: Lean 4.36.0 (611c117) with Mathlib fc4f59e5 via lake env lean; #print axioms Wave3.RollupPq.prevrandao_selective_bias gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117) and Mathlib fc4f59e5, no warnings, axioms checked."
+  },
+  "limitations": "Covers the Prop as stated: the arithmetic of selective capture over m independent draws. It does not prove that distinct L2 slots under one PREVRANDAO value give independent uniform committee draws (the ROM step named in the spec's doc comment), nor any concrete hyperTail value beyond the hypothesis 0 < p < 1."
+}

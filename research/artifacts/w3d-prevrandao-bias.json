@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Algebra.Order.Field.Basic",
+    "Mathlib.Data.Nat.Choose.Basic",
+    "Mathlib.Data.Rat.Cast.Order",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Algebra.Order.Ring.Pow",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "namespace Wave3.RollupPq\n\nopen Finset\n\n/-- Verbatim from `PqRollupConsensusSpec.lean` (main@80798fa). -/\ndef hyperTail (N a k t : ℕ) : ℚ :=\n  (∑ j ∈ Icc t k, ((a.choose j : ℚ) * ((N - a).choose (k - j) : ℚ))) / (N.choose k : ℚ)\n\ndef selectiveCapture (p : ℚ) (m : ℕ) : ℚ := 1 - (1 - p) ^ m\n\nstructure RollupTiming where\n  l1SlotMillis : ℕ\n  l2BlockMillis : ℕ\n  l2_pos : 0 < l2BlockMillis\n  finer : 2 * l2BlockMillis ≤ l1SlotMillis\n\ndef RollupTiming.window (τ : RollupTiming) : ℕ := τ.l1SlotMillis / τ.l2BlockMillis\n\ndef PrevrandaoSelectiveBias : Prop :=\n  ∀ (τ : RollupTiming) (N a k t : ℕ), t ≤ k → k ≤ N →\n    0 < hyperTail N a k t → hyperTail N a k t < 1 →\n      hyperTail N a k t < selectiveCapture (hyperTail N a k t) τ.window ∧\n      selectiveCapture (hyperTail N a k t) τ.window ≤ τ.window * hyperTail N a k t\n\n/-- Every cadence has a window of at least two L2 slots. -/\ntheorem RollupTiming.two_le_window (τ : RollupTiming) : 2 ≤ τ.window :=\n  (Nat.le_div_iff_mul_le τ.l2_pos).2 τ.finer\n\n/-- For `p ∈ (0,1)` and `m ≥ 2`: `p < 1 - (1-p)^m ≤ m·p`. -/\ntheorem capture_bounds (p : ℚ) (m : ℕ) (hm : 2 ≤ m) (h0 : 0 < p) (h1 : p < 1) :\n    p < selectiveCapture p m ∧ selectiveCapture p m ≤ m * p := by\n  unfold selectiveCapture\n  have hq0 : 0 < 1 - p := by linarith\n  have hq1 : 1 - p < 1 := by linarith\n  refine ⟨?_, ?_⟩\n  · -- (1-p)^m ≤ (1-p)^2 < 1-p\n    have hle : (1 - p) ^ m ≤ (1 - p) ^ 2 := pow_le_pow_of_le_one hq0.le hq1.le hm\n    have hlt : (1 - p) ^ 2 < 1 - p := by nlinarith\n    linarith\n  · -- Bernoulli: 1 - m p ≤ (1-p)^m\n    have hb := one_add_mul_le_pow (a := -p) (by linarith) m\n    have e : (1 : ℚ) + -p = 1 - p := by ring\n    rw [e] at hb\n    nlinarith [hb]\n\ntheorem prevrandao_selective_bias : PrevrandaoSelectiveBias := by\n  intro τ N a k t _ _ h0 h1\n  exact capture_bounds _ _ τ.two_le_window h0 h1\n\nend Wave3.RollupPq\n",
+  "theorem": "Wave3.RollupPq.prevrandao_selective_bias",
+  "dependencies": []
+}
