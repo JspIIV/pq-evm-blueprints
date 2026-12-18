@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Protobuf varint reader: exact unterminated and tooLong frontiers, and no trailingBytes or nonMinimal errors",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, ProtobufVarintErrorTable.result proves the exact byte-level frontier of the unterminated and tooLong errors of the libp2p protobuf varint reader Protobuf.readVarint, and that it never reports trailingBytes or nonMinimal. For every byte list bytes, readVarint bytes fails with varint unterminated if and only if bytes has at most ten bytes and every byte carries the continuation bit (at least 0x80), and fails with varint tooLong if and only if bytes has more than ten bytes and its first ten bytes all carry the continuation bit. So ten continued bytes that end the input are reported as unterminated, not as too long, and the eleventh byte decides between the two errors only by existing, whatever its value.",
+  "novelty": "Upstream EthLib proves only that readVarint reads back an encoded value (readVarint_encode); it states nothing about which varint errors this reader can return. The credited classification of the consensus-layer decoder Varint.decode gives its unterminated case on the whole input and includes trailingBytes and nonMinimal; readVarint first cuts the input at the first final byte among the first ten, so its error table differs: trailingBytes and nonMinimal become unreachable, and an eleventh byte of any value turns unterminated into tooLong. The proof shows the shared group check returns unterminated or tooLong on any input whose first fuel bytes are all continued, decided by length alone, and that once a final byte occurs among the first ten the reader fails only with overflow.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Networking/Encoding/Protobuf.lean (readVarint, ProtobufError), EthLib/Networking/Encoding/Varint.lean (split, groups, VarintError), EthLib/Networking/Proofs/Encoding/Protobuf.lean",
+      "relationship": "Pinned upstream definitions proved about and the success lemma readVarint_encode; none classifies the varint errors of readVarint."
+    },
+    {
+      "reference": "research/submissions/varint-decode-error-classification.json",
+      "relationship": "Credited error classification of the separate decoder Varint.decode, which reads the whole input; it does not cover Protobuf.readVarint, whose split makes trailingBytes and nonMinimal unreachable and moves the unterminated and tooLong frontiers."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pull request 3910 (protobuf-varint-reader-overflow-frontier)",
+      "relationship": "Companion open submission by the same wallet on the overflow error of the same reader; this record covers the other four varint errors and neither depends on the other."
+    }
+  ],
+  "research_direction": "IV-G EthLib networking encodings: exact error table of the libp2p protobuf varint reader",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib protobuf reader and varint codec with their proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: readVarint splits off a prefix ending at the first final byte among the first ten bytes, then checks its groups with a budget of ten.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for protobuf, readVarint, unterminated and tooLong found only the credited Varint.decode classification, which covers a different decoder; earlier protobuf pull requests were closed without a verified result."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for protobuf, readVarint, unterminated, tooLong and trailingBytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/protobuf-varint-reader-unterminated-toolong-table.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/protobuf-varint-reader-unterminated-toolong-table.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the unterminated and tooLong frontiers of the EthLib protobuf varint reader and of the unreachability of its trailingBytes and nonMinimal errors, over pinned EthLib."
+  },
+  "limitations": "This covers the unterminated, tooLong, trailingBytes and nonMinimal errors of Protobuf.readVarint only; the overflow error is the subject of a separate record. It does not lift the result through readKey, readLen or readRecord, and says nothing about commits after the pinned revision."
+}
