@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Networking.Encoding.Protobuf",
+    "EthLib.Networking.Proofs.Encoding.ByteReader"
+  ],
+  "source": "namespace ProtobufKeyErrorTable\n\nopen EthLib.Networking.Encoding Protobuf\n\n/-- The key reader of the libp2p protobuf codec fails exactly when its varint fails, or when\nthe varint is read and the field number it carries (the key without its low three bits) is 0\nor above `2^29 - 1`; in that case the error names that field number. The wire type is never\nchecked here, so a key never fails for its wire type. -/\ntheorem result (bytes : List UInt8) (e : ProtobufError) :\n    readKey bytes = .error e ↔\n      readVarint bytes = .error e ∨\n        ∃ key rest, readVarint bytes = .ok (key, rest) ∧\n          (key.toNat / 8 = 0 ∨ maxField < key.toNat / 8) ∧\n          e = .fieldNumber (key.toNat / 8) := by\n  delta readKey\n  cases hv : readVarint bytes with\n  | error e' =>\n    simp only [bind, Except.bind, reduceCtorEq, false_and, exists_const, or_false, Except.error.injEq]\n  | ok p =>\n    obtain ⟨key, rest⟩ := p\n    by_cases hb : key.toNat / 8 = 0 ∨ maxField < key.toNat / 8\n    · show (if key.toNat / 8 = 0 ∨ maxField < key.toNat / 8 then\n          (throw (ProtobufError.fieldNumber (key.toNat / 8)) :\n            Except ProtobufError (Nat × Nat × List UInt8))\n          else pure (key.toNat / 8, key.toNat % 8, rest)) = Except.error e ↔ _\n      simp only [hb, ↓reduceIte]\n      constructor\n      · intro h\n        exact Or.inr ⟨key, rest, rfl, hb, (Except.error.inj h).symm⟩\n      · rintro (h | ⟨k, r, h, _, rfl⟩)\n        · cases h\n        · cases h\n          rfl\n    · simp only [bind, Except.bind, hb, ↓reduceIte, reduceCtorEq, false_or, Except.ok.injEq,\n        Prod.mk.injEq, pure, Except.pure, false_iff, not_exists, not_and]\n      rintro k r ⟨rfl, rfl⟩ h\n      exact absurd h hb\n\nend ProtobufKeyErrorTable\n",
+  "theorem": "ProtobufKeyErrorTable.result",
+  "dependencies": []
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Protobuf key reader: exact error table (varint errors pass through, field number 0 or above 2^29 - 1 is the only other failure)",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, ProtobufKeyErrorTable.result proves the exact error table of the libp2p protobuf key reader Protobuf.readKey. For every byte list bytes and error e, readKey bytes fails with e if and only if either the varint read by readVarint fails with that same e, or readVarint succeeds with a key and remaining bytes, the field number key.toNat / 8 is 0 or above maxField = 2^29 - 1, and e is fieldNumber of that field number. So readKey never fails for its wire type, never reports truncated, wireType or groupEnd, and a key with a field number in 1 to 2^29 - 1 never fails.",
+  "novelty": "Upstream EthLib proves when readKey succeeds (readKey_eq_ok_iff) and that it reads back an encoded key (readKey_encodeKey); it does not characterise its failures. This record gives the complete error side: varint errors of the tag pass through unchanged, the only other failure is fieldNumber, it occurs exactly for field number 0 or one above 2^29 - 1, and it carries that field number; the wire type never causes a failure at this step, which is left to readScalar and the record reader.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Networking/Encoding/Protobuf.lean (readKey, maxField, ProtobufError), EthLib/Networking/Proofs/Encoding/Protobuf.lean (readKey_eq_ok_iff, readKey_encodeKey)",
+      "relationship": "Pinned upstream definitions proved about and the success lemmas; neither states which error readKey returns or when."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pull requests 3910, 3911 and 3918 (protobuf varint and length-delimited reader errors)",
+      "relationship": "Companion open submissions by the same wallet on other steps of the same codec; this record does not depend on them and covers the key step."
+    }
+  ],
+  "research_direction": "IV-G EthLib networking encodings: exact error table of the libp2p protobuf key reader",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib protobuf reader with its proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: readKey reads a varint tag and rejects field number 0 or above 2^29 - 1.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for protobuf, readKey, fieldNumber and maxField found only closed protobuf pull requests without a verified result."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for protobuf, readKey, fieldNumber and maxField."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/protobuf-key-reader-error-table.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/protobuf-key-reader-error-table.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact error table of the EthLib protobuf key reader, over pinned EthLib."
+  },
+  "limitations": "This covers Protobuf.readKey only and leaves the varint errors of the tag as readVarint reports them; it does not lift the result through readRecord, skipGroup or records, and says nothing about commits after the pinned revision."
+}
