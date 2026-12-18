@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact frontier of the base64 decoder length error: end position, lone last character never read",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, Base64LengthFrontier.result proves the exact frontier of the length error of the URL-safe base64 decoder that ENR text records and DNS discovery call. For every start position, list of characters cs and n, decodeList start cs fails with invalidLength n if and only if n is start plus the length of cs, the length of cs is 1 modulo 4, and every character before the lone last character is in the alphabet. So the length error always reports the end position of the text, a character outside the alphabet in an earlier group of four is reported first as invalidChar, and the lone last character is never read: even a character outside the alphabet there is answered with the length error.",
+  "novelty": "Upstream EthLib proves that base64 encoding and decoding are inverse on accepted texts (decodeList_encodeList, encodeList_decodeList, decode_encode, encode_decode) but states nothing about which error a rejected text produces. The new result characterizes the length error completely for every start position: groups of four characters can only fail at a character, groups of two or three characters can only fail at a character or at their padding bits, so the length error arises exactly from a lone last character reached after every earlier character was read. Because ENR fromText passes base64 errors through unchanged from start position 4, the frontier is observable at the record parser and not only at the decoder.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Base/Base64.lean (decodeList, readSextet, decodeSextet, Base64Error), EthLib/Base/Proofs/Base64.lean (decodeList_encodeList, encodeList_decodeList, decode_encode, encode_decode), EthLib/Networking/Enr/Record.lean (fromText)",
+      "relationship": "Pinned upstream definitions proved about and the round trip lemmas they come with; none of them classifies a rejected text."
+    },
+    {
+      "reference": "RFC 4648 section 5 (URL and filename safe alphabet) and section 3.2 (padding omitted); EIP-778 Ethereum Node Records text encoding",
+      "relationship": "Normative source of the alphabet, the four character groups that make a lone last character impossible, and the ENR text form that feeds the decoder after the enr: prefix."
+    }
+  ],
+  "research_direction": "IV-H EthLib networking layer: exact error frontier of the base64 decoder behind ENR text records",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib URL-safe base64 encoding and its round trip proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: decodeList reads four characters at a time, then two or three characters with a padding check, and rejects a lone last character with its end position before reading it.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for base64, Base64, decodeList and invalidLength found no credited record classifying the decoder errors; the closest pull requests were closed before a verified result or concern the encoder alphabet."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for base64, decodeList, invalidLength and ENR fromText; no credited record states which error the base64 decoder returns."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/base64-decoder-length-error-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/base64-decoder-length-error-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact invalidLength frontier of the EthLib base64 decoder at every start position over pinned EthLib, including that the lone last character is never read."
+  },
+  "limitations": "This covers the invalidLength error of decodeList. It does not classify the position and character of invalidChar or the position of nonZeroPadBits, it does not restate the result through ENR fromText or the JWT and DNS discovery callers, which map base64 errors to their own errors, and it says nothing about commits after the pinned revision."
+}
