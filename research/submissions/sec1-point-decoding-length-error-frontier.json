@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact frontier of the SEC 1 point decoding length error: prefix read only at the two point lengths",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, Sec1LengthFrontier.result proves the exact frontier of the length error of SEC 1 point decoding, which the secp256k1 and secp256r1 public key decoders run first. For every field size p, curve, encoding parameters with field length mlen, octet string M and s, Sec1.decode fails with invalidLength s if and only if s is the length of M, the length of M is neither mlen + 1 nor 2 mlen + 1, and M is not the single octet 00. So the error always carries the whole length, the empty string fails with invalidLength 0, and a single nonzero octet such as 02, 03 or 04 is rejected for its length, never for its prefix: the prefix octet is inspected only at the two point lengths.",
+  "novelty": "Upstream EthLib proves that SEC 1 decoding inverts encoding in both forms (decode_encode), that every accepted string is an encoding of an on-curve point (exists_encode_of_decode_eq_ok), and that decompression succeeds exactly when a point of the requested parity exists, but it states nothing about which error a rejected string produces. The new result characterizes the length error completely and for every curve: the compressed branch can only fail with coordinateTooLarge, noSquareRoot, noRootOfParity or invalidPrefix, the uncompressed branch only with invalidPrefix, coordinateTooLarge or notOnCurve, and the single octet branch accepts exactly 00, so invalidLength is exactly the remaining lengths plus the nonzero single octets. Because the secp256r1 public key decoder passes Sec1 errors through unchanged, the frontier is also its exact length frontier before validation.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Cryptography/Sec1.lean (decode, decompress, readField, Sec1Error, Params), EthLib/Cryptography/Proofs/Sec1.lean (decode_encode, exists_encode_of_decode_eq_ok, decompress_eq_ok_iff), EthLib/Cryptography/Secp256r1/Encoding.lean and Secp256k1/Encoding.lean (decode)",
+      "relationship": "Pinned upstream definitions proved about and the acceptance lemmas they come with; none of them classifies a rejected octet string."
+    },
+    {
+      "reference": "SEC 1 v2 sections 2.3.3 and 2.3.4 (octet string to elliptic curve point conversion)",
+      "relationship": "Normative source of the three accepted lengths: the single octet 00 for the point at infinity, mlen + 1 for compressed and 2 mlen + 1 for uncompressed points."
+    }
+  ],
+  "research_direction": "IV-G EthLib cryptography: exact error frontier of SEC 1 point decoding behind secp256k1 and secp256r1 public keys",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib SEC 1 point encoding and its round trip proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: decode branches on the length first (one octet, mlen + 1, 2 mlen + 1) and only inside a branch reads the prefix octet and the coordinates.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for Sec1, SEC1, point decoding and invalidLength found no credited record classifying the decoder errors; the closest pull request was closed before a verified result."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for Sec1.decode, SEC 1 point encoding and invalidLength; no credited record states which error SEC 1 decoding returns."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sec1-point-decoding-length-error-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sec1-point-decoding-length-error-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact invalidLength frontier of EthLib SEC 1 point decoding for every field and curve over pinned EthLib, including that the prefix octet is never inspected at a wrong length."
+  },
+  "limitations": "This covers the invalidLength error of Sec1.decode. It does not classify invalidPrefix, coordinateTooLarge, noSquareRoot, noRootOfParity or notOnCurve, it does not restate the result through the secp256k1 decoder, which maps Sec1 errors to its own type, or through public key validation, and it says nothing about commits after the pinned revision."
+}
