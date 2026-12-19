@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gossipsub duplicate suppression survives interleaved RPCs and maintenance",
+  "claim": "Over pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96, GossipDuplicateAcrossMaintenance.result proves the following. Once an RPC delivers a message, a later RPC inside its seen-cache lifetime neither forwards nor delivers that message ID after any interleaving of intermediate RPCs, disconnects and heartbeats that run no later than the final observation.",
+  "novelty": "The upstream receiveRpc_forward_once proof composes incoming RPCs only. The new trace theorem crosses the state maintained by disconnect and the actual expiry performed by heartbeat, with a common TTL and an explicit time condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3340",
+      "relationship": "Heartbeat parameter locality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1521",
+      "relationship": "SeenCache filter and insertion algebra."
+    }
+  ],
+  "research_direction": "EthLib Gossipsub router state across maintenance",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned receiveRpc seen-cache lemmas and heartbeat and disconnect transitions.",
+        "priority_evidence": "Compared #3110, #3340 and #1521. They cover MessageCache repeats, heartbeat parameter locality or SeenCache algebra. Checked router's own receiveRpc_forward_once theorem for the RPC-only segment."
+      }
+    ],
+    "discovery_basis": "Compared #3110, #3340 and #1521. They cover MessageCache repeats, heartbeat parameter locality or SeenCache algebra. Checked router's own receiveRpc_forward_once theorem for the RPC-only segment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-duplicate-across-maintenance.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/gossip-duplicate-across-maintenance.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The first and final observations use the same ID function and TTL. The result covers forwarding and delivery, with the upper time bound stated explicitly."
+}
