@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact guarded replay and gas accounting for eth_simulateV1 blocks",
+  "claim": "Over pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96, SimulateGasReplay.result proves the following. Every successful simulateBlock result exposes the transaction and sender pairs used by call filling. Those pairs replay successfully with the same hash guard. The remaining budget plus the guarded replay's cumulative receipt gas equals the supplied budget.",
+  "novelty": "This proves a guarded replay invariant and conservation equality over the executable fillCalls fold and connects both to the public simulated block result. The baseline call-filling result bounds each charge and shows that the budget is non-increasing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3292",
+      "relationship": "Call defaults and per-step gas charging."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3001",
+      "relationship": "Higher-level simulated block sequencing."
+    }
+  ],
+  "research_direction": "EthLib eth_simulateV1 transaction replay and accounting",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned simulateBlock, fillCalls, applyTransactionWith and hashGuardedBody.",
+        "priority_evidence": "Compared #3292 call filling and #3001 block sequencing and searched for fillCalls/runBody and simulation replay."
+      }
+    ],
+    "discovery_basis": "Compared #3292 call filling and #3001 block sequencing and searched for fillCalls/runBody and simulation replay."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/simulate-gas-replay.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/simulate-gas-replay.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The cumulative receipt gas in the statement comes from replay with the call-filling hash guard. Equality with receipts from the unguarded final simulation pass is outside the result."
+}
