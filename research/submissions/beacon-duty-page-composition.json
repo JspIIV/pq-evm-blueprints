@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Compose Beacon API duty pages with stable roots and PTC uniqueness",
+  "claim": "Over pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96, BeaconDutyPageComposition.result proves the following. Two successful attester responses for the same state and epoch concatenate their JSON duty arrays under the same dependent root. Successful sync duty pages also concatenate in request order. PTC recombination returns the concatenated duties exactly on the distinct-index branch, and the combined request returns the duplicate-index error otherwise.",
+  "novelty": "The result establishes composition across independent requests at a fixed state, including the actual attester envelope metadata. It uses the existing duplicate behavior as a gate instead of restating per-endpoint error precedence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1893",
+      "relationship": "Duplicate-index asymmetry for single requests."
+    }
+  ],
+  "research_direction": "EthLib Beacon API duty paging and dependent roots",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned dutiesResponse, attesterDuties, syncDuties and ptcDuties.",
+        "priority_evidence": "Compared #1893 duplicate-index asymmetry and upstream #2526 endpoint refusals; searched batch and partition claims."
+      }
+    ],
+    "discovery_basis": "Compared #1893 duplicate-index asymmetry and upstream #2526 endpoint refusals; searched batch and partition claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-duty-page-composition.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/beacon-duty-page-composition.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "Individual pages are assumed successful at the same state and epoch. The PTC branch uses the pinned fork gate and does not infer success for pages that fail on their own."
+}
