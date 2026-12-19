@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "ReqResp block-range pagination preserves slot coverage and the capped prefix",
+  "claim": "Over pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96, ReqRespRangePartition.result proves the following. For two adjacent requests within the fork's per-request cap, the two responses concatenate in slot order over the same available history. The unpartitioned request returns exactly the capped prefix of that concatenation. The unpartitioned result equals the full combined response exactly when the actual block count fits the cap.",
+  "novelty": "The proof connects slot arithmetic, sparse sorted history and the real serving function. It bounds actual blocks by the number of slots and gives both the capped-prefix law and the exact boundary for equality with a paged response.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3815",
+      "relationship": "Count-range saturation and limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3744",
+      "relationship": "Block-range step and availability behavior."
+    }
+  ],
+  "research_direction": "EthLib consensus ReqResp serving and pagination",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned ReqResp server and its sorted-history filter theorem.",
+        "priority_evidence": "Searched block pagination and ReqResp range claims. Compared #3815 on slot/count saturation and #3744 on the ignored step and availability gate."
+      }
+    ],
+    "discovery_basis": "Searched block pagination and ReqResp range claims. Compared #3815 on slot/count saturation and #3744 on the ignored step and availability gate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/reqresp-range-partition.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/reqresp-range-partition.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The history is fixed and sorted by strictly increasing slots. Both pages start inside availability and fit the per-request cap; their slot intervals are contiguous."
+}
