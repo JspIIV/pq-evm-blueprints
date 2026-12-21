@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact full-handshake delivery cutoff for multistream agreement",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, MultistreamStartupFuel.result proves the following. With the dialer and listener initialized by their actual start functions, and after any prefix of unsupported non-reserved proposals, both endpoints agree on the first supported proposal exactly when the exchange fuel covers both headers and every preceding and successful proposal/reply pair.",
+  "novelty": "The time boundary is for actual peer startup, with the first proposal already queued behind the dialer's header. It characterizes arbitrary finite fuel under the actual scheduling order, beyond correctness at the fixed fuel chosen by the upstream run wrapper.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1813",
+      "relationship": "Prior multistream classification."
+    },
+    {
+      "reference": "https://github.com/multiformats/multistream-select/blob/9a1fbe8edadebea223f47102f1913b8026c23a1c/README.md#implementation-recommendations",
+      "relationship": "Explains why the initiator can send the first proposal immediately after the header."
+    }
+  ],
+  "research_direction": "Exact message accounting for a real libp2p negotiation state machine",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "EthLib multistream peer-start functions, exchange scheduler and first-supported-proposal behavior.",
+        "priority_evidence": "Compared ETHPQ #1813 and the pinned fixed-run negotiation proof."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #1813 and the pinned fixed-run negotiation proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multistream-startup-message-cutoff.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/multistream-startup-message-cutoff.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "This counts delivered messages under EthLib's scheduling order. The result assumes the unsupported prefix excludes the reserved negative acknowledgment and does not model wire latency."
+}
