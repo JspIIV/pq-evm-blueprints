@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Bounded slots supply the fork-aware Beacon liveness continuation (SOUNDNESS.md L8945)",
+  "claim": "A bounded Fulu-or-later honest prefix before PQ supplies the fork-aware Beacon liveness continuation conditions, including an executable next slot step.",
+  "novelty": "It derives the next-slot budget from the two-epoch liveness horizon and assembles the actual continuation record using honest-run slot totality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3780",
+      "relationship": "The previous work lifts slot progression to PQ. This proof connects bounded slot progression to actual fork-aware liveness continuation conditions."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L8945",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8945",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L8945, public evidence, open PRs and local queue. Reviewed PR #3780."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L8945, public evidence, open PRs and local queue. Reviewed PR #3780."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-continuation-from-bounded-run.json",
+    "reproduce": "Run pnp check research/submissions/beacon-continuation-from-bounded-run.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "Proposal conditions, the chain bounds and the stated exit, size, draw and payment conditions remain prerequisites. This theorem constructs the inputs used by the finality endpoint."
+}
