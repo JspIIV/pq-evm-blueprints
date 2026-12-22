@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At every fork the fork choice refuses attester slashings that the chain accepts, until a block of the new fork is justified",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibForkBoundaryAttesterSlashing.result proves the following. EthLib checks an attester slashing twice: the block transition checks it on the state of the chain, and the fork choice handler onAttesterSlashing checks it on the state of the justified block. The signing domain of a vote is read from the fork versions of the state used. A state from before a fork does not know the version of the next fork, so it gives the old domain to a vote of the new fork. The theorem takes any chain from genesis that crosses a fork, and any slashing that processAttesterSlashing accepts after the fork with at least one of its two votes from the new fork. It proves that every store whose justified block is from before the fork refuses this slashing with an error. The only alternative is written out in full: the signature of one of the two votes verifies on two signing roots, one of the old version and one of the new, by the same keys before PQ, and those roots differ or give a SHA-256 collision between listed messages, or two fork data roots agree on 28 bytes. It then proves that once the justified block is a later state of the new fork on that chain, the same handler accepts the same slashing, adds both voters to the equivocators, and no later vote of them is recorded. The result covers every fork from Altair to PQ, and it checks that each of these forks has its own version on mainnet.",
+  "novelty": "The defect is in the pairing of two checks of one object. Both read a correct domain for the state they are given, but the fork choice is given a state that can be a fork behind. The existing statements on this handler say when it accepts a slashing in terms of the state it reads, and none compares that state with the state of the block that carries the slashing. SOUNDNESS.md does not mention the case. The proof carries the fork versions, the genesis validators root and the validator keys along the chain across the fork, so that the refusal needs no assumption on the signature scheme: an accepting store gives an explicit signature valid for two versions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1236",
+      "relationship": "Merged: at PQ the block transition accepts slashing evidence from before the fork. It is about the chain accepting too much old evidence. Here the fork choice accepts too little new evidence, at every fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2960",
+      "relationship": "Open: the acceptance condition and first error of validateOnAttesterSlashing on one store. It does not treat forks, domains or the comparison with the chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1610",
+      "relationship": "Closed: the earlier version of 2960, with the same scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4952",
+      "relationship": "Open: direct safety evidence for one validator across upgrades before PQ, for inclusion in a block. It does not treat the fork choice handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4572",
+      "relationship": "Closed: a payload committee vote at PQ checked with a zero leanXMSS key of an older state. Another message and another cause, at PQ only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3763",
+      "relationship": "Merged: a crash of the proposer boost on stores with blocks of two forks. Another handler and another defect."
+    }
+  ],
+  "research_direction": "Compares the slashing check of blocks with that of the fork choice across every fork: they disagree while the justified block is old.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for onAttesterSlashing, validateOnAttesterSlashing, attester slashing with fork version, domain and justified state, equivocatingIndices and equivocation, and SOUNDNESS.md for the same names. The nearest hits are 1236, 2960, 1610, 4952, 4572 and 3763. None states that the fork choice refuses slashings of the new fork while the justified block is older.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "validateOnAttesterSlashing reads the state of the justified block at its own fork."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for onAttesterSlashing, validateOnAttesterSlashing, attester slashing with fork version, domain and justified state, equivocatingIndices and equivocation, and SOUNDNESS.md for the same names. The nearest hits are 1236, 2960, 1610, 4952, 4572 and 3763. None states that the fork choice refuses slashings of the new fork while the justified block is older.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib, block operations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processAttesterSlashing and isValidIndexedAttestation, which both checks share."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for onAttesterSlashing, validateOnAttesterSlashing, attester slashing with fork version, domain and justified state, equivocatingIndices and equivocation, and SOUNDNESS.md for the same names. The nearest hits are 1236, 2960, 1610, 4952, 4572 and 3763. None states that the fork choice refuses slashings of the new fork while the justified block is older.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Accessors.lean",
+        "title": "EthLib, state accessors",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getDomain reads the fork versions of the state it is given. The proof file Transition/ForkVersions.lean of the same library gives the versions that a state of a chain from genesis can read."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for onAttesterSlashing, validateOnAttesterSlashing, attester slashing with fork version, domain and justified state, equivocatingIndices and equivocation, and SOUNDNESS.md for the same names. The nearest hits are 1236, 2960, 1610, 4952, 4572 and 3763. None states that the fork choice refuses slashings of the new fork while the justified block is older.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7044",
+        "title": "EIP-7044",
+        "authors": [
+          "EIP-7044 authors"
+        ],
+        "relationship": "Background: fixes the same dependence of a signing domain on the state for voluntary exits."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for onAttesterSlashing, validateOnAttesterSlashing, attester slashing with fork version, domain and justified state, equivocatingIndices and equivocation, and SOUNDNESS.md for the same names. The nearest hits are 1236, 2960, 1610, 4952, 4572 and 3763. None states that the fork choice refuses slashings of the new fork while the justified block is older."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fork-choice-refuses-new-fork-attester-slashings.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-fork-choice-refuses-new-fork-attester-slashings.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem starts from a slashing that the block transition accepts on the chain that the justified block belongs to. It does not construct such a chain or measure how long the justified block stays old. At least one of the two votes must have a target epoch at or after the fork epoch of the state; a pair of votes that are both from before the fork is not covered and is not affected. The case of one signature valid for two versions is given as an alternative, since the signature checks are a parameter; from PQ the keys of the two sides may differ. The acceptance after justification is stated for a later state of the same fork on the same chain before PQ, and at PQ only for the state that accepted the slashing. The effect on the head weight is explained in the text and is not part of the formal statement, apart from the fact that no later vote of an added equivocator is recorded. The written fork choice rules read the same state, so the defect is likely in the rules as well; no client was tested."
+}
