@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At the PQ fork a registered builder pays for a bid whose block missed the quorum of its own voters",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkPaymentQuorum.result proves the following. From Gloas, the bid of a builder that did not reveal its payload is charged only if the votes for its block reach a quorum, six tenths of the active stake of one slot. The votes for the last Heze epoch are cast by the whole Heze stake. upgradeToPq removes the unregistered stake at the fork epoch, and the payment step at the end of that epoch computes the quorum again from the stake that is left. The lemma takes any Heze state that upgrades with success and compares that payment step on the state before the upgrade and on the state after it. The quorum after the upgrade is at most the one before, and is given exactly from the registered stake. The withdrawals that each step releases are given exactly. For each bid of the previous epoch with a weight between the two quorums: without the upgrade it is not released; if its builder did not register, the upgrade tests it against the old quorum and clears it, so the builder owes nothing; if its builder registered, the payment stays and the step after the upgrade releases the whole bid.",
+  "novelty": "One rule is evaluated twice at the fork with two different totals. The upgrade settles the payments of unregistered builders with the quorum of the Heze state, and the epoch step settles those of registered builders, for the same slots and the same voters, with the quorum of the PQ state. So of two bids with equal weight, only that of the builder that followed the migration is charged. EIP-8530 states the settlement for unregistered builders and says nothing about the quorum of the registered ones. SOUNDNESS.md describes the queue of the unregistered builders and proves the quorum rule along chains, but does not note that the quorum falls below the one of the voters at the fork.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/383",
+      "relationship": "Merged: the last Heze bid of an unregistered builder is dropped at the fork and never paid. It concerns the bid with weight 0 of the fork slot and the opposite party; here the registered builder is charged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3436",
+      "relationship": "Closed: the amounts owed before and after the upgrade, with the dropped payments. It stops at the upgraded state and does not run the payment step with the new quorum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: the stake that leaves at the upgrade, against the weak subjectivity period. It gives the same total after the upgrade and does not treat payments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4841",
+      "relationship": "Open: a bound for withheld payloads and the release at an epoch end, for runs that do not cross into PQ. The case here is the one it leaves out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1081",
+      "relationship": "Closed: the exact quorum at the mainnet preset, for one state."
+    }
+  ],
+  "research_direction": "Composes the PQ upgrade with the builder payment step and compares which bids are charged on each side of the fork.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getBuilderPaymentQuorumThreshold, builder payment quorum, processBuilderPendingPayments, releasedPayments and upgradeToPq with builder payments. The nearest hits are 383, 3436, 817, 4841 and 1081. None compares the quorum before and after the upgrade or follows a registered builder's bid to the payment step after it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeBuilderPendingWithdrawals and computeBuilderPendingPayments, which use the quorum of the Heze state."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getBuilderPaymentQuorumThreshold, builder payment quorum, processBuilderPendingPayments, releasedPayments and upgradeToPq with builder payments. The nearest hits are 383, 3436, 817, 4841 and 1081. None compares the quorum before and after the upgrade or follows a registered builder's bid to the payment step after it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/BuilderPayments.lean",
+        "title": "EthLib, builder payments",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processBuilderPendingPayments, which computes the quorum on the state at the end of the epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getBuilderPaymentQuorumThreshold, builder payment quorum, processBuilderPendingPayments, releasedPayments and upgradeToPq with builder payments. The nearest hits are 383, 3436, 817, 4841 and 1081. None compares the quorum before and after the upgrade or follows a registered builder's bid to the payment step after it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/UpgradePq/BuilderPayments.lean",
+        "title": "EthLib, proofs on builder payments at the upgrade",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "upgradeToPq_builderPendingPayments and settlesAtPq, used in the proof and the statement."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getBuilderPaymentQuorumThreshold, builder payment quorum, processBuilderPendingPayments, releasedPayments and upgradeToPq with builder payments. The nearest hits are 383, 3436, 817, 4841 and 1081. None compares the quorum before and after the upgrade or follows a registered builder's bid to the payment step after it.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the settlement of unregistered builders and the exit of unregistered validators at the fork."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for getBuilderPaymentQuorumThreshold, builder payment quorum, processBuilderPendingPayments, releasedPayments and upgradeToPq with builder payments. The nearest hits are 383, 3436, 817, 4841 and 1081. None compares the quorum before and after the upgrade or follows a registered builder's bid to the payment step after it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-lowers-builder-payment-quorum.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-lowers-builder-payment-quorum.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The comparison is for the payment step on the state right before and right after the upgrade. The side without the upgrade is a hypothetical Heze epoch end. The lemma does not follow the blocks of the fork epoch, in which a payment can gain weight or be settled by a child block, and it does not construct a late block or a chain. Both payment steps are assumed to succeed. If the registered stake is almost all of the stake, the two quorums are close and few weights lie between them. A release puts the withdrawal in the queue; its later payment is not proved. EthLib follows the text of EIP-8530, so the gap is in the migration rule and not only in EthLib."
+}
