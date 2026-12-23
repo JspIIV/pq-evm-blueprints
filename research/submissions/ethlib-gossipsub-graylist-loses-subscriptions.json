@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub: a first RPC read while its sender is graylisted loses the sender's subscriptions for the whole connection, even after its score recovers",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGossipGraylistSubs.result proves the following. A gossipsub peer announces its topics when it connects, and then only sends changes. The EthLib router ignores every RPC of a peer below the graylist threshold, and with it the subscriptions, but it still records the extensions of such an RPC. The lemma shows what this costs. Let a peer that is not explicit connect, so the router holds no topic of it, and let its first RPC announce a list of topics. Part 1: if its score is not below the graylist threshold, the router then lists it as a peer of exactly those topics. Part 2: if its score is below, the router keeps the extensions of the RPC and lists the peer on no topic. Part 3: take any later run of received RPCs, joins, leaves, publishes and heartbeats, with any scores, in which the peer changes no subscription, as an honest peer whose topics stay the same. At the end the router still lists the peer on no topic, so no heartbeat sends it a GRAFT or an IHAVE and no join sends it a GRAFT, even when its score is good again. So the graylist, which should last as long as the low score, becomes permanent for this part of the protocol.",
+  "novelty": "SOUNDNESS.md gives the reason to keep the extensions of an ignored RPC: a compliant peer sends them once, so a router that dropped them would hold none for the whole connection. The same holds for the subscriptions, which the router drops, and neither the document nor a theorem says so. The library proves what one ignored RPC changes. This lemma follows the loss through every run of the router until a heartbeat or a join, for any later scores, and sets it beside the same RPC from a sender that is not graylisted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean",
+      "relationship": "receiveRpc_graylist gives the state after one ignored RPC. It does not follow the lost topics to later steps or to a recovered score."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4364",
+      "relationship": "Shows that a mesh keeps a peer that unsubscribed and that a GRAFT without a subscription is admitted. It does not treat the graylist or a lost announcement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3205",
+      "relationship": "Classifies applySubscription, one change of the topics of a peer. It does not ask when the router skips it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3262",
+      "relationship": "Classifies topicPeers for a given state. It does not say how a peer that announced a topic can be missing from it."
+    }
+  ],
+  "research_direction": "Follows a dropped announcement through all later router steps and shows that a temporary graylisting has a permanent effect.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for graylist, subscription, unsubscribe, peerTopics, topicPeers and applySubscription. The nearest hits are 4364, 3205, 3262, 3383 and 1803. None treats the subscriptions of an ignored RPC or a score that recovers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, the extensions and partial messages of the gossipsub router",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 4479 to 4481 keep the extensions of an ignored RPC since a peer sends them once. The text does not mention the subscriptions of that RPC."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for graylist, subscription, unsubscribe, peerTopics, topicPeers and applySubscription. The nearest hits are 4364, 3205, 3262, 3383 and 1803. None treats the subscriptions of an ignored RPC or a score that recovers.",
+        "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md",
+        "title": "gossipsub v1.1, Score Thresholds",
+        "authors": [
+          "libp2p/specs contributors"
+        ],
+        "relationship": "Says that the RPCs of a peer below the graylist threshold are ignored. It does not say what becomes of its announcement when the score recovers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for graylist, subscription, unsubscribe, peerTopics, topicPeers and applySubscription. The nearest hits are 4364, 3205, 3262, 3383 and 1803. None treats the subscriptions of an ignored RPC or a score that recovers.",
+        "reference": "https://github.com/libp2p/go-libp2p-pubsub/blob/1ea9b5857a04af60ccfa3aee4d937be5142058d8/pubsub.go",
+        "title": "go-libp2p-pubsub, handleIncomingRPC",
+        "authors": [
+          "libp2p/go-libp2p-pubsub contributors"
+        ],
+        "relationship": "Applies the subscriptions of an RPC to the topics of the peer before it asks the router whether the peer is graylisted, so it does not have this loss."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for graylist, subscription, unsubscribe, peerTopics, topicPeers and applySubscription. The nearest hits are 4364, 3205, 3262, 3383 and 1803. None treats the subscriptions of an ignored RPC or a score that recovers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-graylist-loses-subscriptions.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gossipsub-graylist-loses-subscriptions.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The peer must be below the graylist threshold when the RPC with its topics arrives; the lemma takes the standing as given and does not derive it from the scoring rules. A run holds no disconnection: a new connection announces the topics again and repairs the loss. A GRAFT that the peer itself sends can still put it into a mesh, and a later change of one topic repairs that topic alone. The specification says to ignore the RPCs of such a peer, so the lemma shows a cost of that reading and not a breach of the text."
+}
