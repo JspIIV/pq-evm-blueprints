@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At the PQ fork, a pending deposit with an invalid signature comes alive and takes the signed deposit of the key holder",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqQueuedDepositTheft.result proves the following. Take a Heze state whose pending deposit queue holds two deposits for one BLS key that no validator has. The first has an invalid signature and names the withdrawal credentials of a stranger. The second is signed by the key holder and names the holder's own credentials. The lemma applies them on each side of upgradeToPq. At Heze, applyPendingDeposit leaves the state unchanged for the first, and the second opens a validator with the holder's credentials and the holder's amount. The upgrade keeps both deposits in their places, unchanged. At PQ, where no deposit signature is checked, whenever the first is applied with success it opens the validator of the key, with the stranger's credentials. From then on, in every later PQ registry that extends that one, applying the holder's deposit adds its whole amount to the stranger's validator. The hypotheses are that no validator of the upgraded state has the derived key, that neither deposit has the BLS withdrawal prefix, and that the Heze state has one balance per validator.",
+  "novelty": "SOUNDNESS.md says that from PQ the first deposit to a key fixes its credentials, for deposits sent under those rules. This result is about deposits sent and signed before the fork. Their sender relied on the signature check, which made the stranger's deposit harmless, and cannot take the deposit back. The upgrade removes that protection for deposits already in the queue. SOUNDNESS.md records one deposit whose effect changes at the upgrade, with a key field in leanXMSS form, but no pair of deposits and no loss for a signer. The section of EIP-8530 on the migration of pending deposits does not mention signatures or this case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/379",
+      "relationship": "Merged: two ways to void a legacy deposit from PQ, by a preregistration or an earlier deposit made under the PQ rules. Here the harmful deposit is queued at Heze, where it is invalid, and the signed deposit is credited to a stranger."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/516",
+      "relationship": "Merged: a PQ registration of the derived key captures a pending deposit across the upgrade. It needs a registration that the EIP-8483 contract would reject; here a plain deposit is enough."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3854",
+      "relationship": "Merged: from PQ the signature gate of pending deposits is always open. It does not cross the upgrade or follow a second deposit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1257",
+      "relationship": "Open: a second deposit of a new legacy key waits until the validator is withdrawable. It covers deposits at PQ only and gives the delay before the credit shown here."
+    }
+  ],
+  "research_direction": "Composes the signature rule of pending deposits with the PQ upgrade and compares who owns the signed deposit on each side.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for legacy deposit, front-run deposit, pending deposit signature PQ, depositSignatureAccepted, applyPendingDeposit, computePendingDeposits, PqDepositDivergences and 12817. The nearest hits are 379, 516, 3854 and 1257. None applies a deposit that is invalid at Heze after the upgrade, or follows the signed deposit of the same key into the validator of a stranger.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computePendingDeposits keeps a deposit for a new key, with no check of its signature."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for legacy deposit, front-run deposit, pending deposit signature PQ, depositSignatureAccepted, applyPendingDeposit, computePendingDeposits, PqDepositDivergences and 12817. The nearest hits are 379, 516, 3854 and 1257. None applies a deposit that is invalid at Heze after the upgrade, or follows the signed deposit of the same key into the validator of a stranger.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, operations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "applyPendingDeposit and depositSignatureAccepted, which accepts every deposit from PQ."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for legacy deposit, front-run deposit, pending deposit signature PQ, depositSignatureAccepted, applyPendingDeposit, computePendingDeposits, PqDepositDivergences and 12817. The nearest hits are 379, 516, 3854 and 1257. None applies a deposit that is invalid at Heze after the upgrade, or follows the signed deposit of the same key into the validator of a stranger.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the migration of pending deposits and deposits without signatures."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for legacy deposit, front-run deposit, pending deposit signature PQ, depositSignatureAccepted, applyPendingDeposit, computePendingDeposits, PqDepositDivergences and 12817. The nearest hits are 379, 516, 3854 and 1257. None applies a deposit that is invalid at Heze after the upgrade, or follows the signed deposit of the same key into the validator of a stranger.",
+        "reference": "https://github.com/ethereum/EIPs/pull/12817",
+        "title": "Update EIP-8530: top up with a legacy deposit only on matching credentials",
+        "authors": [
+          "tcoratger"
+        ],
+        "relationship": "Open proposal on front running of legacy deposits. Its text does not mention deposits pending at the fork."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for legacy deposit, front-run deposit, pending deposit signature PQ, depositSignatureAccepted, applyPendingDeposit, computePendingDeposits, PqDepositDivergences and 12817. The nearest hits are 379, 516, 3854 and 1257. None applies a deposit that is invalid at Heze after the upgrade, or follows the signed deposit of the same key into the validator of a stranger."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-upgrade-revives-unsigned-pending-deposit.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-upgrade-revives-unsigned-pending-deposit.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma follows single deposits, not a whole epoch pass, and does not build a concrete chain. The loss needs both deposits still pending at the fork and the unsigned one applied first. At PQ the pass postpones the signed deposit until the validator of the key is withdrawable, so the credit comes after that delay; the later withdrawal to the stranger is not proved. That no validator of the upgraded state has the derived key is a hypothesis. EthLib follows the written migration rule here, so the gap is in the rules and not only in EthLib. The proposal in EIPs pull 12817 would stop the credit to the stranger, but the signed deposit would then be discarded."
+}
