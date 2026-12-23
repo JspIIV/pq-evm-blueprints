@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "EthLib GossipSub scoring exempts every later sender of a rejected message from the P4 penalty",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGossipInvalidDuplicate.result proves the following. With the Ethereum parameters gossipsubParameters 12000 32 and valid client, score, threshold and promise choices, take any message on a joined topic, any message ID function, and a validator that rejects the message. The first peer to send it gets an invalid message counter of 1 and a negative score. A second peer that sends the same rejected message one millisecond later produces only a duplicate event, leaves the whole score state unchanged, and keeps an invalid message counter of 0 and a score of 0. The same delivery by the second peer into the fresh router is penalized, and swapping the arrival order swaps which peer escapes. GossipSub v1.1 defines P4 as the number of invalid messages delivered in the topic.",
+  "novelty": "The defect needs two stateful steps: receiveMessage marks the ID as seen before validation, and ScoreState.apply handles a duplicate only through a delivery record that a rejected first delivery never creates. The theorem runs the full ScoredRouter.receiveRpc transition for all messages and ID functions, and includes the control run and the swapped order. EthLib documents the reading itself in SOUNDNESS.md; the full-router consequence and the order dependence are what this record adds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4364",
+      "relationship": "Merged record on unsubscribed mesh peers, GRAFT admission and publish promises in the same router. It does not treat rejected messages. This proof reuses its witness parameters and small helper lemmas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2895",
+      "relationship": "Open classification of single score counter events as implemented. It does not compare P4 with the specification or follow a rejected message through two deliveries."
+    },
+    {
+      "reference": "https://github.com/libp2p/go-libp2p-pubsub/blob/0d9b5e5e0d420078241eafb7eff67a2d0e9cf5ea/score.go#L801-L826",
+      "relationship": "go-libp2p-pubsub calls markInvalidMessageDelivery for each duplicate of a message with invalid status."
+    },
+    {
+      "reference": "https://github.com/libp2p/rust-libp2p/blob/d1d9a59b212340c473685a00595d2be2cc17cf81/protocols/gossipsub/src/peer_score.rs#L793-L836",
+      "relationship": "rust-libp2p calls mark_invalid_message_delivery for each duplicate of a message with invalid status."
+    }
+  ],
+  "research_direction": "EthLib GossipSub v1.1 router and peer scoring audit against the specification and deployed clients.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Scoring.lean#L135-L169",
+        "title": "EthLib Networking.Gossip.Scoring",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines ScoreState.apply, whose duplicate case ignores messages without a delivery record.",
+        "priority_evidence": "Pinned EthLib revision of the track policy. The same case is unchanged on the upstream default branch on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L403-L457",
+        "title": "EthLib Networking.Gossip.Router",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines receiveMessage, which inserts the message ID in the seen cache before validation.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/libp2p/specs/blob/d017f46a3a526d13a6f15fcec023176b77bb0ee8/pubsub/gossipsub/gossipsub-v1.1.md#L316-L317",
+        "title": "GossipSub v1.1 specification",
+        "authors": [
+          "libp2p specifications contributors"
+        ],
+        "relationship": "Defines P4 as the number of invalid messages delivered in the topic.",
+        "priority_evidence": "Pinned specification revision d017f46a."
+      }
+    ],
+    "discovery_basis": "Searched open, closed and merged track pull requests and upstream EthLib pull requests and issues for invalid duplicate, P4 and score counter terms on 2026-12-22, and read the go-libp2p-pubsub and rust-libp2p scoring code at the cited revisions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-invalid-duplicate-p4-exemption.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gossipsub-invalid-duplicate-p4-exemption.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "EthLib SOUNDNESS.md at the pin already states this behavior as a chosen reading: a repeated delivery of a message that failed validation counts nothing, since the source counts a failure when a message fails validation. This record therefore proves the consequence of a documented choice and its difference from both cited clients, not an undocumented bug. The theorem gives one valid parameter and peer choice, and holds for every message on the topic and every message ID function. Both deliveries fall within the seen cache lifetime, and the validator rejects the message synchronously. The specification prose does not spell out duplicates of invalid messages; the reading as one count per delivery follows its P4 definition and both cited clients."
+}
