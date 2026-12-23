@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the PQ fork one boosted block can revert a block voted by its whole committee: the boost still counts the Heze stake",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkBoostOverCommittee.result proves the following. The proposer boost is a percentage of the stake of one slot, read from the state of the justified checkpoint. At the start of the PQ fork that checkpoint is still from Heze, so the boost counts the whole Heze stake, while upgradeToPq leaves only registered validators to vote. The lemma takes a successful upgrade and a store under the PQ rules whose justified state is a Heze state. The boost is given exactly from the unslashed active stake of that Heze state. Every validator active in the upgraded state was active before and registered. Take any set of validators that holds, in the justified state, at most one slot's share of the active stake of the upgraded state, and suppose that all votes against the boosted block come from that set. If one slot's share of the active stake after the upgrade, plus one gwei, is at most the boost percentage of one slot's share of the Heze stake, then the head of the store is the boosted block. On a PQ justified state the boost would be that percentage of one slot of the active stake after the upgrade. The boosted block is assumed to be a viable leaf of the current slot that builds on the parent payload the store extends.",
+  "novelty": "The boost is meant to be a fraction, 40 percent on mainnet, of the votes that one slot can bring. The result shows that the fork breaks this relation: the boost keeps its old size and the votes shrink, so with less than about 40 percent of the stake registered the boost alone outweighs a full average committee. EthLib's boost lemma takes the weight of the opposing votes as a premise and does not relate it to the upgrade. EIP-8530 says that a low registration weakens finality and lowers the cost of attacks, and does not mention the boost or fork choice weights. No statement in SOUNDNESS.md relates the boost to the stake that leaves at the fork.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1349",
+      "relationship": "Merged: payload pruning and the head from Gloas to PQ, on given stores. It does not treat the stake that leaves at the upgrade or compare the boost with a committee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1259",
+      "relationship": "Merged: when a batch of votes changes the next head, PQ included. It counts votes and does not treat the size of the boost at the fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: the stake that leaves at the upgrade, against the weak subjectivity period. It does not treat fork choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1075",
+      "relationship": "Closed: the boost against the reorg threshold for a weak head, both from one state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3571",
+      "relationship": "Closed: which vote counts one boost can swing, in a counting model without the upgrade."
+    }
+  ],
+  "research_direction": "Composes the PQ upgrade with the fork choice rule and gives a condition under which one proposer decides the head.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for proposer boost, getProposerScore, fork choice weight of unregistered validators, justified state of Heze after the PQ fork and boost against a committee. The nearest hits are 1349, 1259, 817, 1075 and 3571. None compares the boost of a Heze justified state with the stake that votes after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, fork choice head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getProposerScore, computeProposerScore and the vote tally, all read from the state of the justified checkpoint."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for proposer boost, getProposerScore, fork choice weight of unregistered validators, justified state of Heze after the PQ fork and boost against a committee. The nearest hits are 1349, 1259, 817, 1075 and 3571. None compares the boost of a Heze justified state with the stake that votes after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ProposerBoost.lean",
+        "title": "EthLib, proofs on the proposer boost",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getHead_root_eq_of_boost_of_gloas, used in the proof."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for proposer boost, getProposerScore, fork choice weight of unregistered validators, justified state of Heze after the PQ fork and boost against a committee. The nearest hits are 1349, 1259, 817, 1075 and 3571. None compares the boost of a Heze justified state with the stake that votes after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators ends the unregistered validators at the fork epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for proposer boost, getProposerScore, fork choice weight of unregistered validators, justified state of Heze after the PQ fork and boost against a committee. The nearest hits are 1349, 1259, 817, 1075 and 3571. None compares the boost of a Heze justified state with the stake that votes after the upgrade.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the exit of unregistered validators at the fork epoch."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for proposer boost, getProposerScore, fork choice weight of unregistered validators, justified state of Heze after the PQ fork and boost against a committee. The nearest hits are 1349, 1259, 817, 1075 and 3571. None compares the boost of a Heze justified state with the stake that votes after the upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-boost-outweighs-committee.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-boost-outweighs-committee.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The store, the boosted block and its viability are hypotheses; no store or chain is constructed. The set of opposing voters is assumed to hold at most one slot's share of the active stake after the upgrade. A real committee can hold more or less than this average. The lemma does not cover opposing votes from several slots. It uses the upgraded state itself, not later states of the fork epoch. The length of the period with a Heze justified checkpoint is not proved. With more than about 40 percent registered on mainnet settings the condition fails and nothing is claimed. EthLib follows the written rules, so the gap is in how the rules meet at the fork and not only in EthLib."
+}
