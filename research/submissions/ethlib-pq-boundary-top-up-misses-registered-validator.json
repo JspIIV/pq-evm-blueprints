@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At the PQ fork, a top-up from the last Heze payload misses its registered validator: the ether is dropped or opens a validator that exits at once",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqBoundaryTopUp.result proves the following. Take a validator that registered its PQ key before the PQ fork, and one deposit request that names its BLS key. The lemma runs that request on each side of upgradeToPq. Before the upgrade, processDepositRequest queues it, the upgrade rewrites its key to the validator's registered leanXMSS key, and applyPendingDeposit adds the amount to that validator's balance. After the upgrade, processDepositRequest queues it with the BLS key unchanged, and applyPendingDeposit looks for the legacy key derived from the BLS key, which the registered validator does not hold. So the validator is never credited. If the withdrawal credentials of the request start with the BLS prefix 0x00, the state stays the same: the ether is credited to no one. Otherwise the amount opens a new validator with the credentials of the request, whose exit epoch is the current epoch. This holds in every PQ state with the validator keys of the upgraded state. In addition, a withdrawal or exit request that names the same BLS key leaves the upgraded state unchanged. The hypotheses are that validator keys and PQ registrations are distinct, as the chain keeps them, and that no two validator keys derive one legacy key.",
+  "novelty": "From Gloas the requests of a payload run in the next block, so the first PQ block runs the requests of the last full Heze payload. Pull 557 proved that the PQ registrations of that payload are lost. No result covers its deposits. The upgrade migrates the pending deposit queue for exactly this reason, but requests still in flight skip that step. Before PQ a top-up needs no valid credentials or signature, since only its amount counts, so a zero credentials field is harmless on one side of the fork and loses the deposit on the other. SOUNDNESS.md describes legacy deposits to the derived key and does not mention a registered validator whose BLS key a later deposit still names.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/557",
+      "relationship": "Merged: the first PQ block discards the PQ registrations of the last Heze payload. Same boundary, another request type; deposits are not treated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/516",
+      "relationship": "Merged: a registration of a derived legacy key captures a pending deposit for a new key. Here the deposit names an existing registered validator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/379",
+      "relationship": "Merged: two ways to void a legacy deposit for a new key from PQ. It does not treat a top-up of a registered validator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4317",
+      "relationship": "Merged: per-fork classification of one deposit application. It does not compose the upgrade or compare the two sides of the fork."
+    }
+  ],
+  "research_direction": "Composes the deposit request rule with the PQ upgrade in both orders and compares where the ether goes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for computePendingDeposits, processDepositRequest, upgradeToPq, applyPendingDeposit, legacy deposit, registered validator, top-up, last Heze payload and parent requests. The nearest hits are 557, 516, 379 and 4317. None treats a deposit that names the BLS key of a registered validator after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computePendingDeposits rewrites the key of a queued deposit to the key of its validator."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for computePendingDeposits, processDepositRequest, upgradeToPq, applyPendingDeposit, legacy deposit, registered validator, top-up, last Heze payload and parent requests. The nearest hits are 557, 516, 379 and 4317. None treats a deposit that names the BLS key of a registered validator after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, operations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processDepositRequest and applyPendingDeposit, with the PQ lookup by derived legacy key."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for computePendingDeposits, processDepositRequest, upgradeToPq, applyPendingDeposit, legacy deposit, registered validator, top-up, last Heze payload and parent requests. The nearest hits are 557, 516, 379 and 4317. None treats a deposit that names the BLS key of a registered validator after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/ParentPayload.lean",
+        "title": "EthLib, parent payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The first PQ block may build on a full Heze parent and runs its requests."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for computePendingDeposits, processDepositRequest, upgradeToPq, applyPendingDeposit, legacy deposit, registered validator, top-up, last Heze payload and parent requests. The nearest hits are 557, 516, 379 and 4317. None treats a deposit that names the BLS key of a registered validator after the upgrade.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the key migration, the pending deposit migration and legacy deposits."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for computePendingDeposits, processDepositRequest, upgradeToPq, applyPendingDeposit, legacy deposit, registered validator, top-up, last Heze payload and parent requests. The nearest hits are 557, 516, 379 and 4317. None treats a deposit that names the BLS key of a registered validator after the upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-boundary-top-up-misses-registered-validator.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-boundary-top-up-misses-registered-validator.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma follows the request rule, the upgrade and the credit of one deposit, not a whole block, and does not build a concrete chain. It takes the success of each step as given. It assumes no collision of the 40-byte SHAKE256 legacy keys and distinct keys and registrations. The credit after the upgrade is shown for PQ states whose validator keys are those right after the upgrade. EthLib follows the text of EIP-8530 for legacy deposits here, so the gap is in the rules as written and not only in EthLib."
+}
