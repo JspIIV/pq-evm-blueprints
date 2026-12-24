@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib remote signing of bids, envelopes and proposer preferences: the version premise holds exactly until the next fork (SOUNDNESS L13672-13675)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSignedRootsAcrossForks.result proves the following. Take a config whose consensus forks start in order, where two forks may share an epoch. Take a state that slots and blocks reach from a genesis built from deposits, after the upgrades due at genesis, and a signing request that carries the fork info of that state. The fork of the state has started by the epoch of the state. At each epoch from the start of that fork on and before the next fork, the fork info gives the version of the fork schedule. If no later consensus fork reuses the version of the fork, then among the epochs from the start of the fork on this holds only before the next fork. So for a bid or for proposer preferences whose slot falls in that range, the root that requestSigningRoot gives is the root that the specification signs. For an envelope on a Gloas state, it is enough that the slot of its payload is not before the Gloas fork epoch.",
+  "novelty": "SOUNDNESS.md at the pinned commit says at lines 13672 to 13675 that three roots of the remote signing API hold only under a hypothesis on fork versions: the root of an envelope, of proposer preferences and of a bid. The library takes each hypothesis from the caller. This lemma derives all three from the state and the slot of the message, for every state that a run from genesis reaches. It also gives the converse on versions: from the next fork on, the fork info of the state gives the wrong version, unless a later fork reuses the version. That marks where the known issue of a builder that sends the fork of its head state before a fork begins. For the envelope the lemma shows more, that the fork info of the state gives one version at the two epochs whatever fork comes next.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2871",
+      "relationship": "Merged: classifies the signing root of a bid and its signing entries, at the version of the fork schedule. It has no remote signer and no fork info of a state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5414",
+      "relationship": "Open: the fork answer of the Beacon API in a store equals the active entry of the fork schedule. It proves the same invariant on the fork epoch along a chain, and applies it to the API answer, not to the roots of remote signing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2439",
+      "relationship": "Closed: computes the domains of remote signing requests by cases on the fork info. It does not compare them with the version of the fork schedule along a run."
+    }
+  ],
+  "research_direction": "Discharges the fork version premises of the remote signing roots that Gloas adds, and marks where they stop holding.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getExecutionPayloadBidSignature, getExecutionPayloadEnvelopeSignature, proposerPreferencesSigningRoot, a bid or an envelope with a remote signer, forkInfoDomain, forkSchedule and stateFork. The nearest hits are 2871, 2439 and 5414. None derives the version premises of the three roots. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13672-L13675",
+        "title": "EthLib, soundness notes on the roots of remote signing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the three hypotheses and the case of a builder before a fork."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getExecutionPayloadBidSignature, getExecutionPayloadEnvelopeSignature, proposerPreferencesSigningRoot, a bid or an envelope with a remote signer, forkInfoDomain, forkSchedule and stateFork. The nearest hits are 2871, 2439 and 5414. None derives the version premises of the three roots. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/RemoteSigningApi/SigningRoot.lean",
+        "title": "EthLib, proofs on the signing roots of the remote signing API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the three roots under the hypotheses that this lemma derives."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getExecutionPayloadBidSignature, getExecutionPayloadEnvelopeSignature, proposerPreferencesSigningRoot, a bid or an envelope with a remote signer, forkInfoDomain, forkSchedule and stateFork. The nearest hits are 2871, 2439 and 5414. None derives the version premises of the three roots. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkSchedule.lean",
+        "title": "EthLib, the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines computeForkVersion and nextConsensusFork, on which the lemma is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getExecutionPayloadBidSignature, getExecutionPayloadEnvelopeSignature, proposerPreferencesSigningRoot, a bid or an envelope with a remote signer, forkInfoDomain, forkSchedule and stateFork. The nearest hits are 2871, 2439 and 5414. None derives the version premises of the three roots. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/OnForkSchedule.lean",
+        "title": "EthLib, proofs that a run stays on the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives Run.onForkSchedule_of_genesis, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getExecutionPayloadBidSignature, getExecutionPayloadEnvelopeSignature, proposerPreferencesSigningRoot, a bid or an envelope with a remote signer, forkInfoDomain, forkSchedule and stateFork. The nearest hits are 2871, 2439 and 5414. None derives the version premises of the three roots. The lines are still in SOUNDNESS.md on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-remote-signed-gloas-roots-until-the-next-fork.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-remote-signed-gloas-roots-until-the-next-fork.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The run starts from a genesis built from deposits, after the upgrades due at genesis, and the forks of the config start in order. The converse is on the fork version. It does not state that the signing roots then differ, which would need the hash to have no collision there. Slots before the start of the fork of the state are not covered for bids and preferences. The lemma does not choose which epoch a signer should use for an envelope, which the API leaves open; it follows the choice of the library."
+}
