@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A signature accepted by one EIP-8483 registration contract is accepted from any caller, at either contract, on that chain",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRegistrationSignatureReuse.result proves the following. Take two calls, each to the validator or to the builder registration contract, on one chain, from Shapella on. They carry the same first 88 bytes, which are the BLS key and the leanXMSS key, and the same signature of 2,264 bytes. If the first call is accepted, then the second is accepted too, whoever its caller is and whatever its other input says, once it pays the maximum fee and, at the validator contract, its leanXMSS key is not zero in its first word. It ends with no error and logs a request in the name of the second caller. Both calls run the deployed bytecode, with the deployed verifier, on states that may differ.",
+  "novelty": "EIP-8483 says that a third party can send observed calldata again. This theorem proves it from the bytes of the contracts, and it covers more: a signature made for one contract also serves the other, since both sign the same message under the same domain. The caller, the sweep threshold, the VRF root and the state of the queue are free in the second call. Nothing is assumed on the signature scheme or on the hash.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5587",
+      "relationship": "Merged, by the same author: one call is accepted exactly when it pays and its signature verifies. This package repeats that proof as its first part and claims only the comparison of two calls, with other callers and across the two contracts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: the bytecode of the verifier returns verify. Used inside the first part. It says nothing on the registration contracts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+      "relationship": "Merged: the same contracts, for any callee that answers 1 exactly when a Boolean named verified is true. It is conditional on that callee and leaves the runtime of the verifier out of scope. The runs of the contract code before and after the call are adapted from it. This result removes the assumption and states the outcome with Xmss.verify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2735",
+      "relationship": "Open: the replay of a builder request in the consensus state transition. It treats the request after the contract, not the contract or the signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600",
+      "relationship": "Merged: replayed builder requests keep the first binding in the consensus state. It does not treat the contract or the signature."
+    }
+  ],
+  "research_direction": "Shows what the proof of possession of a registration leaves open, from the deployed bytecode.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for registration signature replay, proof of possession replay, EIP-8483 replay, registration front-run and source address registration. The nearest hits are 2735 and 600, both on the consensus state, and 4929 on the contracts. None compares two calls that share a signature.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean",
+        "title": "EthLib, the EIP-8483 registration contracts and the leanXMSS verifier",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the three programs that the proof runs, and their addresses."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for registration signature replay, proof of possession replay, EIP-8483 replay, registration front-run and source address registration. The nearest hits are 2735 and 600, both on the consensus state, and 4929 on the contracts. None compares two calls that share a signature.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Verify.lean",
+        "title": "EthLib, leanXMSS signature verification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verify, which decides the outcome in the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for registration signature replay, proof of possession replay, EIP-8483 replay, registration front-run and source address registration. The nearest hits are 2735 and 600, both on the consensus state, and 4929 on the contracts. None compares two calls that share a signature.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+        "title": "EIP-8483 PQ registration predeploys: user fee, consolidation, and verifier-gated registration",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The proofs about the code of the two contracts around the call are adapted from this merged work, under its license."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for registration signature replay, proof of possession replay, EIP-8483 replay, registration front-run and source address registration. The nearest hits are 2735 and 600, both on the consensus state, and 4929 on the contracts. None compares two calls that share a signature.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "EthLib, message calls",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processMessage, which runs the call to the verifier."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23 for registration signature replay, proof of possession replay, EIP-8483 replay, registration front-run and source address registration. The nearest hits are 2735 and 600, both on the consensus state, and 4929 on the contracts. None compares two calls that share a signature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-registration-signature-reuse.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-registration-signature-reuse.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked. The runs of the contract code around the verifier call are adapted from the merged pull request 4929 by playfaculty."
+  },
+  "limitations": "This is no attack: EIP-8483 leaves the authorization to the consensus layer, which this theorem does not treat. It is about canonical calls with at least 10,000,000 gas, with one gas counter. The second call must meet the usual conditions, such as a queue that is not inhibited and a caller that is not the system address. It says nothing on calls for another chain."
+}
