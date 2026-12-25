@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A finished snap sync holds exactly the state: accepted pages with no gap give every account and every storage slot of the state root, and nothing else",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSnapSyncExact.result proves the following. Take a state with state root R and a client that downloads it with snap. The client keeps account pages that pass EthLib's verifyAccountRange against R. The first page starts at the zero hash, each next page starts at most one past the last account of the page before, and the last page reaches the end of the trie. For each account received, the client keeps storage pages that follow the same rules under verifyStorageRanges, against the storage root in that account. Then the accounts received are exactly the accounts of the state, each with its nonce, balance, code hash and storage root, and the slots received for each account are exactly its slots with a word other than zero. Nothing is missing, nothing is added and nothing is altered. Otherwise one of EthLib's searches, run on the state and one of the pages, returns a concrete collision of Keccak-256. An account with no storage needs no request, since the page with no slot passes the check for the empty root.",
+  "novelty": "EthLib proves that one accepted answer is right between its two ends (verifyAccountRange_sound and verifyStorageRanges_sound), for a trie given as a list of entries. A client never stops at one answer. This proof covers the whole download: it shows that the rule for the next start leaves no hash uncovered, joins the pages, carries the storage root from an account page to the check of its storage pages, and ends at EthLib's State instead of a list of trie entries. The result is an equivalence for each entry received, not only a lookup.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/SnapRangeBinding.lean",
+      "relationship": "verifyAccountRange_sound and verifyStorageRanges_sound: one answer agrees with the trie between its ends. They are used here for each page. They do not speak of a sequence of pages or of a state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/SnapRangeComplete.lean",
+      "relationship": "The other direction: honest answers pass the checks. It shows that the premises here can be met."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5459",
+      "relationship": "Merged: when a server may send a StorageRanges page and what the client learns from that one page. It has no sequence of pages, no account pages and no whole state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4784",
+      "relationship": "Closed: restates the theorem on one AccountRange answer for the entries of a State. One answer only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5148",
+      "relationship": "Closed: does the same for one StorageRanges answer."
+    }
+  ],
+  "research_direction": "Lifts EthLib's checks of single snap answers to the guarantee that a syncing node needs: the downloaded state is the state of the root.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap sync, AccountRange, StorageRanges, verifyAccountRange, verifyStorageRanges, consecutive ranges and state download, and the SOUNDNESS.md of EthLib. The hits, 5459, 4784, 5148, 4020, 2653, 2435, 2252 and 1724, are about single answers, their errors or their exports. None joins the pages of a download.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/SnapRange.lean",
+        "title": "EthLib, the checks of snap ranges",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verifyAccountRange and verifyStorageRanges, the checks that each page passes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap sync, AccountRange, StorageRanges, verifyAccountRange, verifyStorageRanges, consecutive ranges and state download, and the SOUNDNESS.md of EthLib. The hits, 5459, 4784, 5148, 4020, 2653, 2435, 2252 and 1724, are about single answers, their errors or their exports. None joins the pages of a download.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/snap.md",
+        "title": "Ethereum Snapshot Protocol (SNAP)",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Defines the requests, the answers and the slim form of an account."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap sync, AccountRange, StorageRanges, verifyAccountRange, verifyStorageRanges, consecutive ranges and state download, and the SOUNDNESS.md of EthLib. The hits, 5459, 4784, 5148, 4020, 2653, 2435, 2252 and 1724, are about single answers, their errors or their exports. None joins the pages of a download."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-finished-snap-sync-holds-exactly-the-state.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-finished-snap-sync-holds-exactly-the-state.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "All account pages are checked against one state root; a sync that changes its root on the way needs the healing phase, which is not covered. Each storage request names one account and each answer is read as one range, so an answer that serves several accounts at once is not covered here, though EthLib's theorem on one answer covers it. Contract codes are not covered: the proof gives the code hash of each account, not its code. It does not say that peers answer or that the download ends. The theorem is about EthLib's definitions, not about another client."
+}
