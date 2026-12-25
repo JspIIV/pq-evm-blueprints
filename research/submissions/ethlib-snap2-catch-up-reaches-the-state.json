@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The snap/2 catch-up of EIP-8189 is correct at Glamsterdam: access lists that pass the header hash check take a state to the state after any run of blocks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibAccessListCatchUp.result proves the following. Take any run of blocks that pass EthLib's stateTransition, at forks from Glamsterdam and before Hegota, and a node that holds the state before the first block. The node does not run the blocks. It knows the access list hash in the header of each block, and it gets one answer whose entries pass accessListsAnswer, EthLib's check for snap/2, with an entry for each block that decodes to a list. Then applying the lists in order gives, for every address, the balance, the nonce, the code hash and every storage word of the state after the last block. An account that is missing reads as the empty account. Otherwise the bytes of one entry and the encoding of the list that its block built are a collision of Keccak-256, and the theorem names the two. Of the first state it asks that each code has its hash, that no account with nonce 0 has the code hash of a delegation, and that nonces fit in 64 bits. Of the run it asks one fact: no block wipes an account that held storage in the first state with nonce 0 and no code.",
+  "novelty": "EthLib proves the rebuild for one block, for the list that the block itself built, with premises on the state before that block (stateTransition_rebuild_of_wipeAllowed). This proof covers what a syncing node does: many blocks, lists that come from a peer, and premises on the first state only. It shows that a passing block keeps the premises for the next one, that an accepted entry is the list of its block unless Keccak-256 collides, and that the changes compose over the run. The nonce is exact, not modulo 2^64.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BodyFollow.lean",
+      "relationship": "stateTransition_rebuild_of_wipeAllowed: one block, with the list that it built. Used here at each block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Snap.lean",
+      "relationship": "accessListsAnswer_eq_true_iff: when an answer passes, entry by entry. It says nothing about the state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5153",
+      "relationship": "Merged: the premises of the one-block rebuild hold along chains from Dencun, and one further block then rebuilds. It uses the list that the block built, and does not compose lists or check what a peer sends. The step that keeps the premises is proved here on its own."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/684",
+      "relationship": "Closed: replays committed lists over a chain and studies reordered replays. It assumes a state fit for the rebuild before every block, and has no lists from a peer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5433",
+      "relationship": "Closed: prefixes and continuations of the answers in eth/71 and snap/2. It is about the check alone, not about the state."
+    }
+  ],
+  "research_direction": "Proves the promise of EIP-8189 over EthLib: a node catches up with block access lists instead of healing trie nodes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap/2, EIP-8189, BlockAccessLists, accessListsAnswer, stateTransition_rebuild, catch-up and replay of access lists, and the SOUNDNESS.md of EthLib. The nearest hits are 5153, 684, 5433 and 2422, which is about when an answer passes. None proves that lists received from a peer take a state to the state after a run of blocks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Snap.lean",
+        "title": "EthLib, the messages and checks of snap",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines accessListsAnswer, the check of the lists that a peer sends."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap/2, EIP-8189, BlockAccessLists, accessListsAnswer, stateTransition_rebuild, catch-up and replay of access lists, and the SOUNDNESS.md of EthLib. The nearest hits are 5153, 684, 5433 and 2422, which is about when an answer passes. None proves that lists received from a peer take a state to the state after a run of blocks.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-8189",
+        "title": "EIP-8189: snap/2 - BAL-Based State Healing",
+        "authors": [
+          "Toni Wahrstätter",
+          "Gary Rong"
+        ],
+        "relationship": "Replaces trie node healing with catch-up by block access lists."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap/2, EIP-8189, BlockAccessLists, accessListsAnswer, stateTransition_rebuild, catch-up and replay of access lists, and the SOUNDNESS.md of EthLib. The nearest hits are 5153, 684, 5433 and 2422, which is about when an answer passes. None proves that lists received from a peer take a state to the state after a run of blocks.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7928",
+        "title": "EIP-7928: Block-Level Access Lists",
+        "authors": [
+          "Toni Wahrstätter",
+          "Dankrad Feist",
+          "Francesco D'Amato",
+          "Jochem Brouwer",
+          "Ignacio Hagopian",
+          "Felipe Selmo",
+          "Rahul",
+          "Stefan"
+        ],
+        "relationship": "Defines the access list of a block and its hash in the header."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for snap/2, EIP-8189, BlockAccessLists, accessListsAnswer, stateTransition_rebuild, catch-up and replay of access lists, and the SOUNDNESS.md of EthLib. The nearest hits are 5153, 684, 5433 and 2422, which is about when an answer passes. None proves that lists received from a peer take a state to the state after a run of blocks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-snap2-catch-up-reaches-the-state.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-snap2-catch-up-reaches-the-state.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The wiped accounts are an assumption: EIP-7610 counts 28 accounts of that shape on mainnet, and the theorem does not show that no creation reaches them. Hegota is excluded. The theorem gives the hash of each code, not that the node has its bytes. The access list hashes come from headers that the node already trusts. It starts from a complete state, so it does not cover lists applied to a state that is still being downloaded, and it does not say that a peer has the lists. The theorem is about EthLib's definitions, not about another client."
+}
