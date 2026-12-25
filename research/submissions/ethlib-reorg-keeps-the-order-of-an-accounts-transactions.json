@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A reorg cannot reorder an account: if it signs one transaction per nonce, what it sent on one branch is the start of what it sent on the other",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibReorgKeepsTheOrder.result proves the following. Take two runs of blocks that EthLib accepts from one chain, each block at a fork from Paris on and before Hegota, and an account with a nonce n of at least 1 and no code that signs no EIP-7702 authorization in them. List the transactions of the account on each branch in the order of that branch, and let the account never have signed two different transactions with one nonce. Then one list is a prefix of the other. On each branch the nonces are n, n + 1, n + 2 and so on with none left out, and the nonce of the account at the end of the branch is n plus the number of its transactions there. So a reorganisation can only delay the last transactions of the account. It cannot drop one from the middle, swap two or run one twice.",
+  "novelty": "EthLib proves that one transaction carries the nonce of its sender and raises it, and that a nonce never falls along a chain, which stops a replay on one chain. It has no statement that compares two branches from the view of an account. The theorem gives one. It shows that nothing else in a block moves the nonce of the account, neither the calls and creations of others nor system calls, withdrawals or requests, so the transactions on each branch are numbered without a gap. Then equal nonces on two branches mean equal positions, and the lists agree as far as the shorter one goes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: over a chain without a signature of an account without code, its ether and nonce stay. Here the account does sign, and its transactions are counted and numbered."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Replay.lean",
+      "relationship": "ChainRun.nonce_lt and ChainRun.eq_of_nonce_eq: later transactions of a sender have higher nonces, so none runs twice. An order, with no statement about gaps or about the final nonce."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Unmarked.lean",
+      "relationship": "unmarked_processMessage: no message marks an account with a nonce and no code for deletion. Used here. It does not say that the nonce stays."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Fresh.lean",
+      "relationship": "createsFresh_processMessage: a message creates accounts only at fresh addresses. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4678",
+      "relationship": "Open: incrementNonce adds one to the nonce of an account. One write, with no transaction or chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4691",
+      "relationship": "Open: the pending and queued parts of the transaction pool. It is about transactions that wait in a pool and not about those in blocks."
+    }
+  ],
+  "research_direction": "Proves what a reorganisation can and cannot do to the transactions of an account.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for reorg, reorganization, reorder, double spend, two branches, both chains, two chains, same nonce, execution order, nonce, replay and in order, and the nonce theorems of EthLib. The hits are about the depth of a beacon reorganisation (1930), replay on one chain (3914), the split of a pool into pending and queued (4691) or an account that signs nothing (4893). None compares the transactions of an account on two branches.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-2681",
+        "title": "EIP-2681: Limit account nonce to 2^64-1",
+        "authors": [
+          "Alex Beregszaszi"
+        ],
+        "relationship": "Sets the range of the nonce that the theorem counts in."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for reorg, reorganization, reorder, double spend, two branches, both chains, two chains, same nonce, execution order, nonce, replay and in order, and the nonce theorems of EthLib. The hits are about the depth of a beacon reorganisation (1930), replay on one chain (3914), the split of a pool into pending and queued (4691) or an account that signs nothing (4893). None compares the transactions of an account on two branches.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "lightclient"
+        ],
+        "relationship": "An authorization also raises the nonce, so the theorem asks that the account signed none."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for reorg, reorganization, reorder, double spend, two branches, both chains, two chains, same nonce, execution order, nonce, replay and in order, and the nonce theorems of EthLib. The hits are about the depth of a beacon reorganisation (1930), replay on one chain (3914), the split of a pool into pending and queued (4691) or an account that signs nothing (4893). None compares the transactions of an account on two branches.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for reorg, reorganization, reorder, double spend, two branches, both chains, two chains, same nonce, execution order, nonce, replay and in order, and the nonce theorems of EthLib. The hits are about the depth of a beacon reorganisation (1930), replay on one chain (3914), the split of a pool into pending and queued (4691) or an account that signs nothing (4893). None compares the transactions of an account on two branches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reorg-keeps-the-order-of-an-accounts-transactions.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-reorg-keeps-the-order-of-an-accounts-transactions.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about which transactions of the account are on a branch and in what order. Their results can differ between the branches, since the other transactions around them differ. The account must have a nonce of at least 1 and no code at the split, and must sign no EIP-7702 authorization in the blocks, since one raises its nonce without a transaction of its own. Two different transactions with one nonce, such as a replacement with a higher fee, are outside the premise. Forks before Paris and from Hegota are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
