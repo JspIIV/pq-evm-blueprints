@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A light client with a valid header can take eth_getProof from any server: an answer that passes gives the true balance, nonce, code hash and slots",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLightClientReadsTheAccount.result proves the following. Take a light client header in EthLib that isValidLightClientHeader accepts, at a fork from Capella to Fulu and a slot of that range, the body of its block, and the execution state whose root the payload of that body names. Let any server send an answer of eth_getProof that passes AccountProof.verify against the state root in the header of the client. Then the answer is true of that state: an account at the address has the nonce, balance, code hash and storage root of the answer, and its storage holds each word of the answer, with 0 for a slot not set. The answer reports no account exactly when the state has none, and its fields and words are then zero. Otherwise a search over data at hand names two different inputs with one hash: one of three searches over the tries of the state, or one of two searches for SHA-256 over the header and the block.",
+  "novelty": "EthLib proves the two halves apart and never joins them. The light client theorems end at the fields of the execution header. The soundness of an account proof starts from a state root that the caller must trust, and speaks of the values in a trie, one account or one slot at a time. This proof joins them, goes from trie values to the account map and the storage of the state itself, and covers the whole answer with all its slots. It also shows that an answer of no account is exact in both directions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "isValidLightClientHeader_execution_eq: a valid header has the execution header of its block. Used here for the state root."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/AccountProof.lean",
+      "relationship": "verifyAccount_sound_state and verifySlot_sound_storage: one check against the value in one trie. Used here for the account and for each slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/AccountProofOfState.lean",
+      "relationship": "verify_ofState: the answer that a state gives passes. That is the other direction. Its collision search is reused here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4784",
+      "relationship": "Closed: soundness of an account range in snap sync against the state of a node. It has no light client header and no eth_getProof answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1392",
+      "relationship": "Merged: the first failure of an account proof check. It does not say what an answer that passes shows of a state."
+    }
+  ],
+  "research_direction": "Proves end to end that a light client can read accounts and storage from a server that it does not trust.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth_getProof, light client, LightClientHeader, execution state root, verifyAccountProof, accountProof, storageProof, verifyAccount_sound, verifySlot_sound, isValidLightClientHeader_execution_eq, untrusted server and trustless, and the SOUNDNESS.md of EthLib. The hits classify the check or the JSON of one answer (1392, 2315, 4062), or concern snap sync (4784). None joins a light client header to an account.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1186",
+        "title": "EIP-1186: RPC-Method to get Merkle Proofs - eth_getProof",
+        "authors": [
+          "Simon Jentzsch",
+          "Christoph Jentzsch"
+        ],
+        "relationship": "Defines the answer with its proofs, so that a client without the state can check it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth_getProof, light client, LightClientHeader, execution state root, verifyAccountProof, accountProof, storageProof, verifyAccount_sound, verifySlot_sound, isValidLightClientHeader_execution_eq, untrusted server and trustless, and the SOUNDNESS.md of EthLib. The hits classify the check or the JSON of one answer (1392, 2315, 4062), or concern snap sync (4784). None joins a light client header to an account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/AccountProof.lean",
+        "title": "EthLib, the check of an eth_getProof answer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines AccountProof.verify, the check of the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth_getProof, light client, LightClientHeader, execution state root, verifyAccountProof, accountProof, storageProof, verifyAccount_sound, verifySlot_sound, isValidLightClientHeader_execution_eq, untrusted server and trustless, and the SOUNDNESS.md of EthLib. The hits classify the check or the JSON of one answer (1392, 2315, 4062), or concern snap sync (4784). None joins a light client header to an account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3700-L3721",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States what is proved of the check, and that the caller must trust the root of the chosen block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth_getProof, light client, LightClientHeader, execution state root, verifyAccountProof, accountProof, storageProof, verifyAccount_sound, verifySlot_sound, isValidLightClientHeader_execution_eq, untrusted server and trustless, and the SOUNDNESS.md of EthLib. The hits classify the check or the JSON of one answer (1392, 2315, 4062), or concern snap sync (4784). None joins a light client header to an account."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-can-trust-an-account-answer-from-anyone.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-can-trust-an-account-answer-from-anyone.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The header must be the header of a real block: that the client follows the right chain is the job of the sync committee checks, which are not part of this theorem. That the payload names the root of the state is a premise, which a full node checks when it runs the block. Headers from Gloas are not covered, since they carry a block hash and no state root. The body has the fork of the header, and a header from Deneb needs a slot from Deneb. The theorem says nothing on the code behind the code hash, or on whether a server answers. It is about EthLib's definitions, not about a deployed wallet."
+}
