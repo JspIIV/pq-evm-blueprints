@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Electra, a proposer's joined attestation passes the committee check exactly when each aggregate passes alone and no committee comes twice",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRepeatedCommittee.result proves the following. Take network aggregates at a fork from Electra on, PQ included, that share one data. Each names one committee that the state can read, and has one aggregation bit for each of its members. Let computeOnChainAggregate join them into an attestation. Then the attestation passes checkAttestationCommittees at that state if and only if no two of the aggregates name the same committee and each aggregate passes that check alone. If a committee comes twice, or one aggregate does not pass alone, processAttestation at that state never succeeds on the joined attestation, with any signature checks and any parent slot.",
+  "novelty": "SOUNDNESS.md of EthLib records two gaps on this join. First, a proposer that joins two aggregates of one committee breaks the condition that the committees differ, and the theorem then says nothing. Second, the committee-check theorem goes one way: an on-chain aggregate that passes says nothing of the network aggregates. This result closes both with one equivalence. The first part is a count of bits: a repeated committee sets one committee bit but adds its aggregation bits twice, and no named committee is empty, since each has an attester. So the joined attestation has too many bits, whatever the bits are. The second part shows that, once no committee repeats, the walk over the joined bits reads the bits of each aggregate at the place of its own committee, so its success gives the success of each one.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/OnChainAggregate.lean",
+      "relationship": "Proves the direction from distinct committees and passing aggregates to a passing join. This proof uses it for that direction and adds the converse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4220",
+      "relationship": "Merged: aggregates that gossip accepts at PQ join into an attestation that the block step accepts, for committees that differ. It keeps that condition as a premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3821",
+      "relationship": "Merged: the first error of processAttestation from Gloas, for any one attestation. It does not speak of an attestation joined from network aggregates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3626",
+      "relationship": "Closed: when computeOnChainAggregate succeeds, and with which data. It does not say whether the result passes on chain."
+    }
+  ],
+  "research_direction": "Shows that a proposer's joined attestation is as good as its parts: it passes only when each part passes and no committee repeats.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for computeOnChainAggregate, checkAttestationCommittees, joins two aggregates, same committee, repeated committee and one committee, and the current SOUNDNESS.md of EthLib, which still lists the gap. The nearest hits are 4220, 3821, 3626, 4131 and 4694. None decides the case of a repeated committee.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestProposer.lean",
+        "title": "EthLib, the honest proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines computeOnChainAggregate, which joins the aggregates and does not refuse a repeated committee."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for computeOnChainAggregate, checkAttestationCommittees, joins two aggregates, same committee, repeated committee and one committee, and the current SOUNDNESS.md of EthLib, which still lists the gap. The nearest hits are 4220, 3821, 3626, 4131 and 4694. None decides the case of a repeated committee.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, the operations of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkAttestationCommittees and processAttestation, which the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for computeOnChainAggregate, checkAttestationCommittees, joins two aggregates, same committee, repeated committee and one committee, and the current SOUNDNESS.md of EthLib, which still lists the gap. The nearest hits are 4220, 3821, 3626, 4131 and 4694. None decides the case of a repeated committee.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7549",
+        "title": "EIP-7549: Move committee index outside Attestation",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Introduces the committee bits, by which one attestation on chain carries the votes of several committees."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for computeOnChainAggregate, checkAttestationCommittees, joins two aggregates, same committee, repeated committee and one committee, and the current SOUNDNESS.md of EthLib, which still lists the gap. The nearest hits are 4220, 3821, 3626, 4131 and 4694. None decides the case of a repeated committee."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-joined-aggregates-pass-only-without-repeated-committee.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-joined-aggregates-pass-only-without-repeated-committee.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Each network aggregate must name one committee that the state can read and have one bit for each member. Without the right number of bits, a short aggregate and a long one could make up for each other in the total, and the result does not cover that. It says nothing when the join fails or gives no attestation. It covers the committee check and the step of one attestation at one state, not the converse for the signature check, and it does not name the error."
+}
