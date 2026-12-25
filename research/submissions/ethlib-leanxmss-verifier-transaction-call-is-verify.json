@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A transaction call to the leanXMSS verifier address succeeds and returns exactly Xmss.verify, for at most 80,000 gas",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibXmssVerifierMessage.result proves the following. Take any fork from Shapella on and any state whose account at the address of the leanXMSS verifier holds its deployed code. Run processMessageCall on a call to that address with no value, no authorization, a gas between 80,000 and 2^256 and the canonical ABI encoding of verify(bytes,bytes,bytes) for any key, message and signature. Then the call succeeds. It returns the 32 byte word 1 if Xmss.verify accepts the signature and the word 0 if it does not. It adds no log, uses at most 80,000 gas, and its state is the state before with the account read recorded and the pending code written. The same holds under the state gas meter of EIP-8037.",
+  "novelty": "The code is not a premise on the message: the first frame reads it from the state at the address. The proof shows that the address is no precompile and no protocol verifier at any fork, that the code is no delegation, that the preparation of the first frame charges nothing, and that the frame needs no rollback. So the answer of the bytecode becomes the answer that a caller outside the chain receives. The result on the bytecode itself stops at the frame and says nothing about the address, the state or the call output.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: the run of the 908 bytes from a given frame returns verify. This package repeats that proof as its first part and claims only what follows it: the account at the address, the message, the first frame and the call output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5474",
+      "relationship": "Merged: the slow path, for calls whose layout is not canonical, with both of its exits. It leaves the fast path, the digest, the digit sum, the chains and the tree out of scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5480",
+      "relationship": "Merged: the entry gate refuses each call that fails it. It does not reach the signature check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+      "relationship": "Merged: the registration contracts that call this verifier, with the answer of the verifier as an assumption. The byte check that carries a specification to the state gas meter is adapted from it."
+    }
+  ],
+  "research_direction": "Carries the correctness of the leanXMSS verifier bytecode to calls of a transaction on the state.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for leanXMSS, leanXMSS verifier, XMSS verifier call and processMessageCall verifier. The nearest hits are 5474, 5480 and 4929. None gives the answer of a call to the address of the verifier.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean#L82-L118",
+        "title": "EthLib, the runtime code of the leanXMSS verifier",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the 908 bytes that the proof runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for leanXMSS, leanXMSS verifier, XMSS verifier call and processMessageCall verifier. The nearest hits are 5474, 5480 and 4929. None gives the answer of a call to the address of the verifier.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Verify.lean",
+        "title": "EthLib, leanXMSS signature verification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verify, the answer that the code is proved to return."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for leanXMSS, leanXMSS verifier, XMSS verifier call and processMessageCall verifier. The nearest hits are 5474, 5480 and 4929. None gives the answer of a call to the address of the verifier.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Process.lean",
+        "title": "EthLib, the message of a transaction",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines prepareFirstFrame, processMessageCall and the call output that the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for leanXMSS, leanXMSS verifier, XMSS verifier call and processMessageCall verifier. The nearest hits are 5474, 5480 and 4929. None gives the answer of a call to the address of the verifier.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/SystemCall/Contracts.lean",
+        "title": "EthLib, the addresses of the system contracts",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the address of the leanXMSS verifier."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23 for leanXMSS, leanXMSS verifier, XMSS verifier call and processMessageCall verifier. The nearest hits are 5474, 5480 and 4929. None gives the answer of a call to the address of the verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-leanxmss-verifier-transaction-call-is-verify.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-leanxmss-verifier-transaction-call-is-verify.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about calls with no value, with the canonical encoding and with no authorization list. It treats processMessageCall, not the checks and the intrinsic gas of the whole transaction. That the code is at the address is a premise on the state. The bound on gas is not the least one. It says that the answer agrees with verify, not that the leanXMSS scheme is secure."
+}
