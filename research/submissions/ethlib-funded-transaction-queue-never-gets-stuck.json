@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A funded queue of transactions never gets stuck: after any blocks the pool keeps every transaction that is left, and the next one has the nonce that is due",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFundedQueueNeverSticks.result proves the following. Take a run of blocks that EthLib accepts one after another, each at a fork from Paris on and before Hegota, and an account with a nonce n of at least 1 and no code. The account signed a queue of transactions with the nonces n, n + 1 and so on, the pool of a node keeps each of them, and the balance covers the sum of their maximum fees and values. In the blocks the account signed nothing outside the queue and no EIP-7702 authorization. Then the blocks hold a first part of the queue in its order. The pool rule still accepts every transaction of the rest at the new state, the nonce of the account is exactly that of the next one, and the balance covers the whole rest. So no contract that the queue calls and no transaction of others can make a later one fail for its nonce or its funds.",
+  "novelty": "The pool of EthLib checks each transaction alone against one state, so it keeps a queue even if the balance pays for one of them only, and nothing says what happens to the others once blocks arrive. This theorem gives the condition under which the answer stays the same: the balance covers the sum of the limits. It needs two facts about whole runs of blocks at once, proved here together through every frame, fee, refund, system call and withdrawal. The nonce of the account counts its included transactions without a gap, and its loss is at most the sum of their signed limits, whatever the called contracts do.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Pool.lean",
+      "relationship": "admitToPool_eq_ok_iff: when the pool keeps one transaction at one state. Used here at both ends of the run. It has no statement about a later state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: a transaction in the pool stays acceptable while the account signs nothing in the blocks. Here the account does send, and its own earlier transactions spend the nonce and the balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4691",
+      "relationship": "Merged: the split of a pool into pending and queued transactions by nonce at one state. No balance, and no later state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Replay.lean",
+      "relationship": "ChainRun.nonce_lt: a later transaction of a sender has a higher nonce. An order that leaves gaps open."
+    }
+  ],
+  "research_direction": "Proves when a list of signed transactions stays valid as blocks arrive.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for txpool, admitToPool, mempool, pooled, pending transaction, queue of transactions, stays valid, stuck, maximum cost and nonce, and the pool theorems of EthLib. The hits are about the split of a pool at one state (4691, 4759, 5219), admission of one transaction (2225, 2866), frame transactions of a later fork (1072, 1238) or an account that sends nothing (4893). None follows a list of transactions of one account through blocks.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Defines the maximum fee per gas that bounds the cost of each transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for txpool, admitToPool, mempool, pooled, pending transaction, queue of transactions, stays valid, stuck, maximum cost and nonce, and the pool theorems of EthLib. The hits are about the split of a pool at one state (4691, 4759, 5219), admission of one transaction (2225, 2866), frame transactions of a later fork (1072, 1238) or an account that sends nothing (4893). None follows a list of transactions of one account through blocks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Pool.lean",
+        "title": "EthLib, the pool of transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "admitToPool, the rule that the theorem follows through the blocks."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for txpool, admitToPool, mempool, pooled, pending transaction, queue of transactions, stays valid, stuck, maximum cost and nonce, and the pool theorems of EthLib. The hits are about the split of a pool at one state (4691, 4759, 5219), admission of one transaction (2225, 2866), frame transactions of a later fork (1072, 1238) or an account that sends nothing (4893). None follows a list of transactions of one account through blocks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for txpool, admitToPool, mempool, pooled, pending transaction, queue of transactions, stays valid, stuck, maximum cost and nonce, and the pool theorems of EthLib. The hits are about the split of a pool at one state (4691, 4759, 5219), admission of one transaction (2225, 2866), frame transactions of a later fork (1072, 1238) or an account that sends nothing (4893). None follows a list of transactions of one account through blocks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-funded-transaction-queue-never-gets-stuck.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-funded-transaction-queue-never-gets-stuck.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about the rules for the nonce, the balance and the transaction alone. It does not promise inclusion: a base fee above the signed maximum, a full block or a node that drops transactions can still delay one. The checks of the transaction alone are read at one fork before Hegota, and a later fork may change them. The balance condition is sufficient and not necessary, since the real cost is often lower and other accounts may pay in. The account must have a nonce of at least 1 and no code, and must sign no EIP-7702 authorization in the blocks. Forks before Paris and from Hegota are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
