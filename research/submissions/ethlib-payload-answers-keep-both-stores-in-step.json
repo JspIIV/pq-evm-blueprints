@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SOUNDNESS.md:7977 closed: importAction agrees with the handlers, and every answer of the execution layer keeps the two stores of a node in step",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPayloadAnswerDrivesTheStores.result proves the following. Take the fork choice store and the optimistic store of an EthLib node from Capella on, after any history of imports, validations and invalidations from an anchor. (1) Before Gloas onBlock takes a new block, and from Gloas onExecutionPayloadEnvelope takes an envelope for a held block, under the status of an answer only when importAction gives accept for that answer. (2) After such an import, with the root marked optimistic unless the status is valid, the two stores are again in step, so the next answer is covered too. (3) When importAction gives invalidate with a hash, Store.onInvalidPayload for that hash never fails, and the stores stay in step. Either nothing changes, or both stores remove from one first invalid block. An optimistic root then stays exactly when its block stays, except for the first invalid block from Gloas. (4) When importAction gives reject before Gloas, an invalidation without a hash would change nothing, so the caller loses nothing by not running it.",
+  "novelty": "SOUNDNESS.md:7977 says: The caller runs the import, the rejection and the invalidation; no theorem relates the action to the handlers. This proof relates them, for each of the four actions and on both sides of Gloas. EthLib classifies the action by the answer alone, and relates the two removals only once the first invalid block is given and both have succeeded. What is new is that the handlers refuse every unit that the action does not accept, that the walk for the first invalid block cannot fail along a history, and that the result is again such a history, so the theorem applies to any sequence of answers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean",
+      "relationship": "importAction_eq_accept_iff and the other three: the action for each answer. No handler occurs in them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticInterleave.lean",
+      "relationship": "The type of histories and removals_ok: both removals succeed from a given first invalid block. Used here once the walk has found that block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+      "relationship": "Merged: any run of removals keeps the two stores in agreement. It takes each first invalid block as given and has no import, no action and no handler of a unit. The proof here starts from the answer and does not use it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4348",
+      "relationship": "Merged: defects after an invalidation in what later reads the store. It does not concern the action or the step of the two stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1767",
+      "relationship": "Closed: classifies the functions of optimistic sync one by one. It does not relate the action to the handlers."
+    }
+  ],
+  "research_direction": "Closes the gap that EthLib states at SOUNDNESS.md:7977, between the verdict on a payload and what the node does.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for importAction, onInvalidPayload, payloadStatus, optimistic sync, SOUNDNESS.md:7977 and the words of the gap, and the SOUNDNESS.md of EthLib. The hits classify single functions (1767, 2792, 3350) or report defects after an invalidation (4347, 4348). The nearest, 4397, covers runs of removals from given blocks. None relates the action to the handlers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7964-L7977",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes the action for each answer and states that no theorem relates it to the handlers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for importAction, onInvalidPayload, payloadStatus, optimistic sync, SOUNDNESS.md:7977 and the words of the gap, and the SOUNDNESS.md of EthLib. The hits classify single functions (1767, 2792, 3350) or report defects after an invalidation (4347, 4348). The nearest, 4397, covers runs of removals from given blocks. None relates the action to the handlers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/OptimisticSync.lean",
+        "title": "EthLib, optimistic sync",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines importAction, the optimistic store and the sources under a payload status."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for importAction, onInvalidPayload, payloadStatus, optimistic sync, SOUNDNESS.md:7977 and the words of the gap, and the SOUNDNESS.md of EthLib. The hits classify single functions (1767, 2792, 3350) or report defects after an invalidation (4347, 4348). The nearest, 4397, covers runs of removals from given blocks. None relates the action to the handlers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib, the removal of an invalid payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Store.onInvalidPayload and the walk for the first invalid block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for importAction, onInvalidPayload, payloadStatus, optimistic sync, SOUNDNESS.md:7977 and the words of the gap, and the SOUNDNESS.md of EthLib. The hits classify single functions (1767, 2792, 3350) or report defects after an invalidation (4347, 4348). The nearest, 4397, covers runs of removals from given blocks. None relates the action to the handlers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-payload-answers-keep-both-stores-in-step.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-payload-answers-keep-both-stores-in-step.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The history type of EthLib is taken as it is: marking a root optimistic is a step of the caller, and the theorem says that this step is allowed. The other conditions of an optimistic import, such as a candidate block, are not covered. Before Capella is not covered, where a block can come without a payload. The theorem does not say that the first invalid block is the right one when the hash names no block of the chain; EthLib then takes the block itself. The premises on the anchor are those of the EthLib theorems. An answer that defers the unit runs no handler, so only part 1 speaks of it."
+}
