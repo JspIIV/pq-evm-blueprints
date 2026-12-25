@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas the payload envelopes a node backfills form one unbroken execution chain that ends at the latest block hash of the beacon state",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPayloadsFormOneChain.result proves the following. Take consecutive blocks 0 to n of a beacon chain in EthLib, each at a fork from Gloas and applied with its checks, with any slots and upgrades between them, at any preset and config. For each block but the last, a node holds an envelope that passes verifyBackfilledEnvelope with that block and the next one, or holds none where the bid of the next block does not build on the block hash of this block's bid. Then the payloads held, in order, are linked: the parent hash of each is the block hash of the one before it, over any number of blocks without a payload in between. The parent hash of the first is the latest block hash of the state after block 0. And after every block m, the latest block hash of the state is the block hash of the last payload held for a block before m, or that of the state after block 0 when there is none.",
+  "novelty": "EthLib states when one envelope passes the backfill check (verifyBackfilledEnvelope_ok_iff), and what one block does to the latest block hash. No theorem follows the payloads along a chain, where most of the content is: a block may have no payload, the next bid then builds on an older one, and an upgrade may fall between the two. This proof shows that an envelope that passes carries the payload that the next block adopts, that the latest block hash stays where the node holds none, and that the payloads line up with no gap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/EnvelopeBackfill.lean",
+      "relationship": "verifyBackfilledEnvelope_ok_iff: the checks of one envelope. Used here for each envelope."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PayloadInputs.lean",
+      "relationship": "latestBlockHash_processBlock and latestBlockHash_of_parentEmpty_processBlock: what one block does to the latest block hash. Used here at each block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3836",
+      "relationship": "Merged: classifies the check of one envelope, with its first failure. It has no chain of envelopes and no beacon state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3717",
+      "relationship": "Merged: when the signature check of a backfilled envelope is empty. The proof here does not use signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5350",
+      "relationship": "Closed: which builder key signs a backfilled envelope. It does not relate payloads to one another."
+    }
+  ],
+  "research_direction": "Proves that a Gloas node which backfills envelopes recovers the whole execution chain behind a beacon state, with no payload missing.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for verifyBackfilledEnvelope, envelope backfill, latestBlockHash, latest block hash, parentBlockHash, full parent, payload chain and execution chain, and the SOUNDNESS.md of EthLib. The hits classify one envelope, one bid or one block (3836, 3717, 2377, 2949), or treat invalid payloads in fork choice (4397, 5387). None links the payloads of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/EnvelopeBackfill.lean",
+        "title": "EthLib, the backfill of payload envelopes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verifyBackfilledEnvelope, the check of an envelope against its block and the next one."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for verifyBackfilledEnvelope, envelope backfill, latestBlockHash, latest block hash, parentBlockHash, full parent, payload chain and execution chain, and the SOUNDNESS.md of EthLib. The hits classify one envelope, one bid or one block (3836, 3717, 2377, 2949), or treat invalid payloads in fork choice (4397, 5387). None links the payloads of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5338-L5347",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes the check and what is proved of one envelope."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for verifyBackfilledEnvelope, envelope backfill, latestBlockHash, latest block hash, parentBlockHash, full parent, payload chain and execution chain, and the SOUNDNESS.md of EthLib. The hits classify one envelope, one bid or one block (3836, 3717, 2377, 2949), or treat invalid payloads in fork choice (4397, 5387). None links the payloads of a chain.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Nico Flaig",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Justin Traglia",
+          "Terence Tsao"
+        ],
+        "relationship": "Separates the payload from the beacon block, so a block may stay without one."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for verifyBackfilledEnvelope, envelope backfill, latestBlockHash, latest block hash, parentBlockHash, full parent, payload chain and execution chain, and the SOUNDNESS.md of EthLib. The hits classify one envelope, one bid or one block (3836, 3717, 2377, 2949), or treat invalid payloads in fork choice (4397, 5387). None links the payloads of a chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-backfilled-payloads-form-one-execution-chain.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-backfilled-payloads-form-one-execution-chain.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The beacon blocks are taken as the blocks of a chain. The links are between the hash fields of the payloads; that a block hash is the hash of its payload is the engine's check, which the theorem does not open. The envelope of the last block is not covered, since no later block says whether its payload was adopted. Blocks before Gloas are not covered. The theorem uses no signature and does not say who built a payload, or that a peer has it. It is about EthLib's definitions, not about another client."
+}
