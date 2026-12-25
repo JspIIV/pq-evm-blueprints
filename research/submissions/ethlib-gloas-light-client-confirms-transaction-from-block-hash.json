@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas a light client holds only a block hash, and that is enough to confirm from any server that a transaction ran and whether it succeeded",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLightClientConfirmsATransaction.result proves the following. Take a light client header in EthLib of a fork from Gloas that isValidLightClientHeader accepts at a slot from Gloas, the body of its beacon block, and the execution block that the bid of that body builds on, which runs. Let any server send three things: an execution header with the block hash that the header of the client has, a proof of a transaction and a proof of a receipt, both at position i, that verifyProof accepts against the two roots of the header that was sent. Then the bytes of the first proof are those of transaction i of the block, and their Keccak-256 hash is the hash of that transaction. The bytes of the second proof decode to the receipt that the run of the block gave to the same transaction: its status is true exactly when that transaction ended with no error, and it has the gas and the logs of the run. Otherwise a search over data at hand names two different inputs with one hash: for SHA-256 over the branch of the header, or for Keccak-256 over the two execution headers, the two transaction proofs or the two receipt proofs.",
+  "novelty": "EthLib proves from Gloas only that a valid header has the parent block hash of the bid. It says nothing on what a client can learn from that hash. This proof goes on through four more steps: the execution header with that hash, its transactions root, its receipts root, and the run of the block. It ties a transaction hash to the outcome of that very transaction, as both proofs use one position. EthLib has binding theorems for whole lists under one root, and none for a proof of one transaction or one receipt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "isValidLightClientHeader_parentBlockHash: a valid header has the parent block hash of the bid. Used here as the first step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Header.lean",
+      "relationship": "Header.hash_binding: two headers with one hash are equal, or a collision. Used here for the header that a server sends."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Binding.lean",
+      "relationship": "verifyProof_sound: a proof that passes gives the value of the key in the trie, or a collision. Used here twice."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Roots.lean",
+      "relationship": "transactionsRoot_binding and receiptsRoot_binding: two whole lists with one root are equal. They do not cover a proof of one item."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3851",
+      "relationship": "Merged: the execution root of a Gloas header at a slot before Gloas. It has no slot from Gloas, no execution header and no transaction."
+    }
+  ],
+  "research_direction": "Proves that a light client can still confirm transactions after Gloas, when its headers hold a block hash and no roots.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for Gloas light client, isValidLightClientHeader_parentBlockHash, parentBlockHash, transaction proof, transactionsRoot, receipt proof, receiptsRoot, payment proof, transaction inclusion, header hash collision and execution header from a server, and the SOUNDNESS.md of EthLib. The hits concern the empty header (5685), slots before Gloas (3851) or the export of the roots (3260, 2606). None goes from the block hash of a client to a transaction.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao",
+          "Nico Flaig",
+          "Justin Traglia"
+        ],
+        "relationship": "Moves the payload out of the beacon block, which leaves a bid with block hashes for a light client to follow."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for Gloas light client, isValidLightClientHeader_parentBlockHash, parentBlockHash, transaction proof, transactionsRoot, receipt proof, receiptsRoot, payment proof, transaction inclusion, header hash collision and execution header from a server, and the SOUNDNESS.md of EthLib. The hits concern the empty header (5685), slots before Gloas (3851) or the export of the roots (3260, 2606). None goes from the block hash of a client to a transaction.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-2718",
+        "title": "EIP-2718: Typed Transaction Envelope",
+        "authors": [
+          "Micah Zoltu"
+        ],
+        "relationship": "Defines both roots as tries from the index of a transaction to the bytes of the transaction and of its receipt."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for Gloas light client, isValidLightClientHeader_parentBlockHash, parentBlockHash, transaction proof, transactionsRoot, receipt proof, receiptsRoot, payment proof, transaction inclusion, header hash collision and execution header from a server, and the SOUNDNESS.md of EthLib. The hits concern the empty header (5685), slots before Gloas (3851) or the export of the roots (3260, 2606). None goes from the block hash of a client to a transaction.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8140",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States what a valid header from Gloas is proved to hold: the parent block hash of the bid."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for Gloas light client, isValidLightClientHeader_parentBlockHash, parentBlockHash, transaction proof, transactionsRoot, receipt proof, receiptsRoot, payment proof, transaction inclusion, header hash collision and execution header from a server, and the SOUNDNESS.md of EthLib. The hits concern the empty header (5685), slots before Gloas (3851) or the export of the roots (3260, 2606). None goes from the block hash of a client to a transaction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-light-client-confirms-transaction-from-block-hash.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-light-client-confirms-transaction-from-block-hash.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The header must be the header of a real beacon block: that the client follows the right chain is the job of the sync committee checks, which are not part of this theorem. The hash is that of the parent payload of the bid, so a transaction is confirmed by the header of a later beacon block. That the execution block has this hash and runs are premises, which a full node checks. The execution block is of a fork before Hegota, and the header that was sent is read at the fork of that block. The theorem covers a transaction that is there, not a proof that one is absent. It says nothing on whether a server answers, and it is about EthLib's definitions, not about a deployed wallet or bridge."
+}
