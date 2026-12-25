@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The blocks a beacon node backfills below a trusted state are exactly the blocks that led to that state, with none left out, or two roots collide",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBackfillIsTheChain.result proves the following. Take any run of slots and validated blocks in EthLib, at any preset, config and signature checks and across any upgrades, from a first state to an anchor state. Let backfillFromAnchor accept a list of signed blocks below the anchor state. Then each accepted block with a slot after the latest block header of the first state is the message of a block that the run applied. And no block is left out: each block of the run below the anchor block, and at or after the oldest accepted block, is among the accepted ones. Otherwise one of three things is exhibited: an accepted block and a different block of the run with one hash tree root; an accepted block and the latest block header of a state of the run, at an earlier slot, with one hash tree root; or a state right after a block of the run whose hash tree root is zero.",
+  "novelty": "EthLib proves that backfilled blocks form a chain with one another up to the anchor block (chain_backfillFromAnchor) and that serving them gives valid answers. That says the blocks are linked, not that they are the history of the anchor state: it never mentions a run. This proof connects the two. It follows the run backwards, shows that the parent root which the next block must have is the root of the block that the run applied before, and concludes both that nothing foreign is accepted and that nothing is skipped.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Serving.lean",
+      "relationship": "backfillBlock_ok and chain_backfillFromAnchor: the checks of one block, and the links among the backfilled blocks. The first is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean",
+      "relationship": "Run.block_eq_of_slot_eq: a run has at most one block at a slot. Used here to show that no block is skipped."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5039",
+      "relationship": "Merged: prefixes of a backfill, the error of a failed one, and reuse of answers read before it ended. It does not compare the blocks with a run of the state transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4115",
+      "relationship": "Merged: the chain above the anchor in a fork choice store. It is about the other side of the anchor and takes the backfill as computed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1903",
+      "relationship": "Closed: classifies the checks and results of the backfill functions, with no run."
+    }
+  ],
+  "research_direction": "Proves that a node which starts from a trusted state and backfills old blocks ends up with the true history of that state.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for backfillFromAnchor, backfillBlock, backfillBlocks, chain_backfillFromAnchor, checkpoint sync and weak subjectivity, and the SOUNDNESS.md of EthLib. The hits are 1903, 4115, 5039 and 5420, which is about serving from fork choice. None relates backfilled blocks to the blocks of a run.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Serving.lean",
+        "title": "EthLib, serving blocks by range and backfill",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines backfillFromAnchor and the check of one block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for backfillFromAnchor, backfillBlock, backfillBlocks, chain_backfillFromAnchor, checkpoint sync and weak subjectivity, and the SOUNDNESS.md of EthLib. The hits are 1903, 4115, 5039 and 5420, which is about serving from fork choice. None relates backfilled blocks to the blocks of a run.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5318-L5336",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes the backfill and what is proved of it: a chain in increasing order of slot."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for backfillFromAnchor, backfillBlock, backfillBlocks, chain_backfillFromAnchor, checkpoint sync and weak subjectivity, and the SOUNDNESS.md of EthLib. The hits are 1903, 4115, 5039 and 5420, which is about serving from fork choice. None relates backfilled blocks to the blocks of a run.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Trace.lean",
+        "title": "EthLib, runs of the state transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Run and the steps that a run contains."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for backfillFromAnchor, backfillBlock, backfillBlocks, chain_backfillFromAnchor, checkpoint sync and weak subjectivity, and the SOUNDNESS.md of EthLib. The hits are 1903, 4115, 5039 and 5420, which is about serving from fork choice. None relates backfilled blocks to the blocks of a run."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-beacon-backfill-is-the-chain-of-the-anchor.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-beacon-backfill-is-the-chain-of-the-anchor.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The anchor state must be reached by a run of the state transition from the first state; how the node came to trust it is not covered. Blocks at or before the slot of the latest block header of the first state are not described. The equality is of the block messages: the theorem does not say that the signatures are the same. The two root alternatives name the two objects that share a root, not the pair of SHA-256 inputs inside their trees. It says nothing about blocks below the oldest accepted one, about payload envelopes and sidecars, or about whether a peer answers. The theorem is about EthLib's definitions, not about another client."
+}
