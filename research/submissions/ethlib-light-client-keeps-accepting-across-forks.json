@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Upgrading an EthLib light client to any later fork commutes with each step: accepted updates stay accepted, and forced updates reach the same store",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLightClientAcrossForks.result proves the following. Take a light client store of a fork from Altair on, and upgrade it to any later fork, up to PQ. Each step on the old store, followed by the upgrade, gives the same store as the upgrade followed by the step. First, let the old client accept an update. Then the upgraded client accepts the upgraded update at the same clock slot, and it reaches the upgrade of the store that the old client reached: headers, committees, best update and signer counts. Second, let the forced update of the old store succeed at some slot. Then the forced update of the upgraded store succeeds at that slot, again with the upgraded result. The second part needs no premise on the kept update. The first takes three. Capella starts no later than Deneb. The attested slot is before each of Capella, Deneb, Electra and Gloas that the first fork does not know. The attested beacon header is not all zero, and the finalized header is the empty one or has a beacon header that is not all zero. The signature check is arbitrary, and no hash assumption is made.",
+  "novelty": "At a fork, each light client rewrites its store and the updates it still holds. Headers change form, and three kinds of branch get zero nodes in front. At Gloas a header even drops the execution header and keeps a block hash with a new branch. EthLib proves that one header stays valid, that one longer branch passes the same check, and that ranks and beacon headers stay. No theorem puts these into the full check of an update: the state layout read at the attested slot, the empty finalized header, the committee branch, the periods, the signing committee and the signing root. This proof does that for every pair of forks, and shows that the two orders give equal stores.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Upgrade.lean",
+      "relationship": "isValidLightClientHeader_upgrade and isValidLightClientHeader_upgradeFields: one valid header stays valid when upgraded. Used here for both headers of the update."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/BestUpdates.lean",
+      "relationship": "updateRank_upgrade: an upgraded update keeps its rank. Used here for the best update. It says nothing on whether a client accepts it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/FullNode.lean",
+      "relationship": "isValidNormalizedMerkleBranch_normalize: zero nodes in front do not change the check of one branch. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5636",
+      "relationship": "Closed: upgrading a store in two steps gives the direct upgrade. Its limitations say that it does not prove validity of the upgraded store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5555",
+      "relationship": "Closed: errors and successes of processing finality and optimistic updates at one fork. No upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2238",
+      "relationship": "Closed: the cases of the upgrade functions for light client data. It does not read the check of an update."
+    }
+  ],
+  "research_direction": "Shows that the fork upgrade of light client data never makes a client refuse a sync update that it had accepted.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for validateLightClientUpdate, light client with fork, LightClientStore.upgrade and LightClientHeader.upgrade, and the current SOUNDNESS.md of EthLib. The nearest hits are 5636, 5555 and 2238. None proves that an accepted update stays accepted after an upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Upgrade.lean",
+        "title": "EthLib, the upgrade of light client data",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the upgrade of a store, an update and a header."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for validateLightClientUpdate, light client with fork, LightClientStore.upgrade and LightClientHeader.upgrade, and the current SOUNDNESS.md of EthLib. The nearest hits are 5636, 5555 and 2238. None proves that an accepted update stays accepted after an upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean",
+        "title": "EthLib, the light client",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the check of an update and its effect on the store."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for validateLightClientUpdate, light client with fork, LightClientStore.upgrade and LightClientHeader.upgrade, and the current SOUNDNESS.md of EthLib. The nearest hits are 5636, 5555 and 2238. None proves that an accepted update stays accepted after an upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-keeps-accepting-across-forks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-keeps-accepting-across-forks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One direction only: it does not show that a step refused before the upgrade is refused after it. It assumes that the upgrades of the first store and of the update succeed; that the reached store upgrades too is proved. The premise on the attested slot is what a client that upgrades in time sees; an old client that follows a later fork is not covered. The premises on zero headers exclude only headers whose beacon part has every field zero."
+}
