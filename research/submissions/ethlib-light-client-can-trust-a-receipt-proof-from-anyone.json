@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A light client with a valid header can take a transaction receipt from any server: a proof that passes gives the true status, gas and event logs",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLightClientReadsTheReceipt.result proves the following. Take a light client header in EthLib that isValidLightClientHeader accepts, at a fork from Capella to Fulu and a slot of that range, the body of its block, and an execution block that runs and whose receipts root the payload of that body names. Let any server send a trie proof for the receipt at position i that verifyProof accepts against the receipts root in the header of the client. Then the proof shows no receipt exactly when the block has no transaction at i. The bytes that it shows decode to the type of transaction i and to the receipt that the run of the block gave it: its status is true exactly when that transaction ended with no error, and it has the cumulative gas and the logs of the run, with their Bloom filter. Otherwise a search over data at hand names two different inputs with one hash: one search for Keccak-256 over the two proofs, or one of two searches for SHA-256 over the header and the block.",
+  "novelty": "EthLib proves that two lists of receipts with one root are equal, which serves a node that holds the whole list. It states nothing on a proof of one receipt. The soundness of trie proofs speaks of the value of a key in a trie, and the light client theorems end at the fields of the execution header. This proof joins the three with the run of the block. It goes from a value in a trie to the outcome of one transaction: which transaction it is, whether it succeeded, and which logs it wrote. It also shows that a proof of no receipt is exact in both directions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "isValidLightClientHeader_execution_eq: a valid header has the execution header of its block. Used here for the receipts root."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Binding.lean",
+      "relationship": "verifyProof_sound: a proof that passes gives the value of the key in the trie, or a collision. Used here for one receipt."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Roots.lean",
+      "relationship": "receiptsRoot_binding: two whole lists with one root are equal. valueAt_of_indexedEntries, the value at an index, is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "receiptsRoot_of_runBody and applyTransaction_status: the root and the status of a run. Used here for the block and for each transaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/703",
+      "relationship": "Merged: the whole receipt list of a block on the eth wire against its root. It has no proof of one receipt and no light client."
+    }
+  ],
+  "research_direction": "Proves end to end that a light client can read the outcome and logs of a transaction from a server that it does not trust.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for receipt proof, log proof, event proof, receipt inclusion, light client with receipt, receiptsRoot, receiptsRoot_of_runBody, receiptsRoot_binding, indexedEntries, encodeReceipt, untrusted server and bridge, and the SOUNDNESS.md of EthLib. The hits classify the export of the root (3260) or concern the whole list on the wire (703). None proves what a proof of one receipt shows.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-2718",
+        "title": "EIP-2718: Typed Transaction Envelope",
+        "authors": [
+          "Micah Zoltu"
+        ],
+        "relationship": "Defines the receipts root as the root of a trie from the index of a transaction to the bytes of its receipt."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for receipt proof, log proof, event proof, receipt inclusion, light client with receipt, receiptsRoot, receiptsRoot_of_runBody, receiptsRoot_binding, indexedEntries, encodeReceipt, untrusted server and bridge, and the SOUNDNESS.md of EthLib. The hits classify the export of the root (3260) or concern the whole list on the wire (703). None proves what a proof of one receipt shows.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-658",
+        "title": "EIP-658: Embedding transaction status code in receipts",
+        "authors": [
+          "Nick Johnson"
+        ],
+        "relationship": "Puts the status of a transaction in its receipt, which the theorem ties to the run."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for receipt proof, log proof, event proof, receipt inclusion, light client with receipt, receiptsRoot, receiptsRoot_of_runBody, receiptsRoot_binding, indexedEntries, encodeReceipt, untrusted server and bridge, and the SOUNDNESS.md of EthLib. The hits classify the export of the root (3260) or concern the whole list on the wire (703). None proves what a proof of one receipt shows.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean",
+        "title": "EthLib, the check of a trie proof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verifyProof, the check of the theorem."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for receipt proof, log proof, event proof, receipt inclusion, light client with receipt, receiptsRoot, receiptsRoot_of_runBody, receiptsRoot_binding, indexedEntries, encodeReceipt, untrusted server and bridge, and the SOUNDNESS.md of EthLib. The hits classify the export of the root (3260) or concern the whole list on the wire (703). None proves what a proof of one receipt shows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-can-trust-a-receipt-proof-from-anyone.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-can-trust-a-receipt-proof-from-anyone.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The header must be the header of a real block: that the client follows the right chain is the job of the sync committee checks, which are not part of this theorem. That the block runs, and that the payload names its receipts root, are premises, which a full node checks. The position of the transaction comes from the caller: the theorem does not tie a transaction hash to a position. Headers from Gloas are not covered, since they carry a block hash and no receipts root. The body and the block have the fork of the header, and a header from Deneb needs a slot from Deneb. It says nothing on whether a server answers, and it is about EthLib's definitions, not about a deployed bridge or wallet."
+}
