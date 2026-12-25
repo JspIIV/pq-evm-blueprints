@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A signature made for another chain does nothing to an account here: its ether, nonce and code change only by one that names this chain or no chain",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibOtherChainsSignaturesAreVoid.result proves the following. Take a run of blocks that EthLib accepts one after another, each at a fork from Paris on and before Hegota, and an account with a nonce of at least 1 and no code. If after the blocks the account has less ether, another nonce or some code, then one of the blocks holds a transaction of one of two kinds. Either the account signed the transaction, and its chain ID is that of this chain or it is a legacy transaction that names no chain. Or the transaction carries an EIP-7702 authorization that the account signed, whose chain ID is that of this chain or is 0, which means every chain. So whatever the account signed for other chains, and whoever copies those signatures here, the account stays as it was.",
+  "novelty": "EthLib proves for one step that a transaction with a wrong chain ID fails its check and that an authorization for another chain is skipped. It has no statement on what this protects over whole blocks. The theorem joins both rules with the rest of the block: other transactions and their calls, creations, system calls, withdrawals and requests. It shows that the ether, the nonce and the code of the account stay the same unless a signature exists that is valid on this very chain. A block may well contain authorizations of the account for other chains, and the theorem covers such blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code whose signature is on nothing in the blocks keeps its ether, nonce and code. That rule excludes every block with any authorization of the account. Here such blocks are allowed, the chain ID of each signature is read, and only signatures for this chain count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Authorization.lean",
+      "relationship": "applyAuthorization_cases: an authorization that applies names this chain or every chain. Used here for one step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Validity.lean",
+      "relationship": "checkChainId_eq_ok_iff: the chain check passes exactly for this chain or no chain. Used here for each transaction of a block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3914",
+      "relationship": "Merged: a processed transaction cannot be admitted again on the same chain, because of its nonce. The replay of a signature on another chain is a different question, which the nonce does not settle."
+    }
+  ],
+  "research_direction": "Proves the promise of EIP-155 and of the chain ID in EIP-7702 for whole runs of blocks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for EIP-155, chain id, chainId, wrong chain, another chain, cross-chain, replay protection, unprotected and signed for, and the chain ID theorems of EthLib. The hits are single checks (2830, 2300), a closed record on the v value of a legacy signature (4429), remote signers of validators (3838, 4825), accounts built from contracts (86) and replay on one chain (3914). None follows the chain ID through blocks to the account.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-155",
+        "title": "EIP-155: Simple replay attack protection",
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "relationship": "Puts the chain ID into the signature of a transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for EIP-155, chain id, chainId, wrong chain, another chain, cross-chain, replay protection, unprotected and signed for, and the chain ID theorems of EthLib. The hits are single checks (2830, 2300), a closed record on the v value of a legacy signature (4429), remote signers of validators (3838, 4825), accounts built from contracts (86) and replay on one chain (3914). None follows the chain ID through blocks to the account.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "lightclient"
+        ],
+        "relationship": "Defines the chain ID of an authorization, with 0 for every chain."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for EIP-155, chain id, chainId, wrong chain, another chain, cross-chain, replay protection, unprotected and signed for, and the chain ID theorems of EthLib. The hits are single checks (2830, 2300), a closed record on the v value of a legacy signature (4429), remote signers of validators (3838, 4825), accounts built from contracts (86) and replay on one chain (3914). None follows the chain ID through blocks to the account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the theorem follows."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for EIP-155, chain id, chainId, wrong chain, another chain, cross-chain, replay protection, unprotected and signed for, and the chain ID theorems of EthLib. The hits are single checks (2830, 2300), a closed record on the v value of a legacy signature (4429), remote signers of validators (3838, 4825), accounts built from contracts (86) and replay on one chain (3914). None follows the chain ID through blocks to the account."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-signature-for-another-chain-does-nothing-here.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-signature-for-another-chain-does-nothing-here.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The account must have a nonce of at least 1 and no code at the start. Two chains with the same chain ID, such as after a split that keeps it, are not told apart. A contract that checks signatures itself must bind the chain on its own. The theorem says which signature must be present, not that a signature cannot be forged. Storage is not covered. Forks before Paris and from Hegota are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
