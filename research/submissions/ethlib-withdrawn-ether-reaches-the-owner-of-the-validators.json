@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Ether that leaves the beacon chain arrives in full at the right account: an account gains exactly what the validators that name it lose",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibWithdrawnEtherReachesItsOwner.result proves the following. Take a beacon state in EthLib of a fork from Capella to Fulu, with its registry within its limit, and a payload whose withdrawals processWithdrawals of the consensus layer accepts. Let the execution layer carry out the withdrawals of the same payload, each converted by executionWithdrawal. Then on the beacon chain no balance of a validator of the registry rises. On the execution layer the balance of every account, in wei, grows by exactly 10^9 times a sum over the validators of the registry: each validator whose withdrawal credentials hold the address of that account counts with the Gwei that its balance on the beacon chain falls by, and every other validator counts with zero.",
+  "novelty": "EthLib proves the two sides apart. On the consensus layer a balance falls by what the payload takes from that validator index. On the execution layer an account gains what the list pays to that address. No theorem says that the address in a withdrawal is that of the validator that pays, so nothing linked the two sums. The proof shows this for each withdrawal of the queue of partial withdrawals and of the sweep, and then turns a sum over withdrawals into a sum over validators. The result speaks of the balances of both layers alone and does not mention the list of withdrawals.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Withdrawals.lean",
+      "relationship": "processWithdrawals_balance and processWithdrawals_withdrawnFrom: the fall of one balance on the consensus layer, by validator index. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Withdrawal.lean",
+      "relationship": "getAccount_processWithdrawals: the gain of one account on the execution layer, by address. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/WithdrawalAmounts.lean",
+      "relationship": "Gives the amount of each withdrawal and the validator it names, and does not mention its address. getExpectedWithdrawals_parts is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1261",
+      "relationship": "Merged: when the withdrawals of a block succeed on the execution layer and which accounts they touch. It does not use the beacon chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Merged: each withdrawal index is charged once along a chain. It covers indices on the consensus layer, not addresses or balances of accounts."
+    }
+  ],
+  "research_direction": "Joins the withdrawal rules of the two layers and proves that staked ether reaches the account of its owner, no more and no less.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for both layers, cross layer, credentialAddress, withdrawnTo, withdrawnFrom, getExpectedWithdrawals, applyWithdrawals, 4895 and supply, and the withdrawal theorems of EthLib on both layers. The hits stay on one layer (1261, 4401, 2015, 4604) or concern supply on the execution layer (1253, 4428). None links the balance of a validator to the balance of an account.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+        "title": "EIP-4895: Beacon chain push withdrawals as operations",
+        "authors": [
+          "Alex Stokes",
+          "Danny Ryan"
+        ],
+        "relationship": "Defines the withdrawal that the consensus layer pushes and the execution layer credits, with its amount in Gwei."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for both layers, cross layer, credentialAddress, withdrawnTo, withdrawnFrom, getExpectedWithdrawals, applyWithdrawals, 4895 and supply, and the withdrawal theorems of EthLib on both layers. The hits stay on one layer (1261, 4401, 2015, 4604) or concern supply on the execution layer (1253, 4428). None links the balance of a validator to the balance of an account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution engine of a beacon payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "executionWithdrawal, the conversion between the two layers that the theorem runs through."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for both layers, cross layer, credentialAddress, withdrawnTo, withdrawnFrom, getExpectedWithdrawals, applyWithdrawals, 4895 and supply, and the withdrawal theorems of EthLib on both layers. The hits stay on one layer (1261, 4401, 2015, 4604) or concern supply on the execution layer (1253, 4428). None links the balance of a validator to the balance of an account."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-withdrawn-ether-reaches-the-owner-of-the-validators.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-withdrawn-ether-reaches-the-owner-of-the-validators.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem covers one payload, from Capella to Fulu. From Gloas the beacon chain charges a payload before that payload is run, and builders are paid as well, so that case is left out. Both layers must succeed: that the execution layer cannot fail is not claimed. The gain of the account is that of the withdrawal step alone, not of the transactions or system calls around it. A validator counts by the last 20 bytes of its credentials, and one with no withdrawal address in them loses nothing in this step by the rule of the sweep, which the theorem does not state apart. The theorem is about EthLib's definitions, not about a deployed client."
+}
