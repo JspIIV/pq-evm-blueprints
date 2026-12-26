@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "EthLib fast confirmation fails for the rest of the epoch after an optimistic head is found invalid",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFastConfirmationInvalidHead.result proves the following. Store.onInvalidPayload removes invalid blocks from the fork choice store, but the fast confirmation store keeps their roots, and nothing in EthLib drops them. Part one is universal over presets, forks, configurations, stores and optimistic stores: if the confirmed block is of the previous epoch and on the chain of the current head, the slot does not start an epoch, and the tracked currentSlotHead is not a block of the store, then Store.onFastConfirmation returns no store. A failed call leaves the caller with the same tracked roots, so the same premises fail the next slot too. Part two is a concrete Fulu run on the minimal preset. At slot 25 the call succeeds and tracks an optimistic head. The execution layer then answers INVALID for a child of that head with the confirmed block's payload as latest valid hash, onInvalidPayload succeeds, and getHead recovers to the confirmed block. After the ordinary tick to slot 26 onFastConfirmation returns unknownBlock on the removed root, and it fails at every slot from 26 to 31, the end of the epoch, for any optimistic store. The update step alone, updateFastConfirmationVariables, succeeds at slot 26, and from its result the full call at slot 27 succeeds and confirms the same block. So the stall comes from discarding that update together with the failed second step.",
+  "novelty": "The failure needs three components in sequence: a successful confirmation call that tracks an optimistic head, an invalidation that removes it, and a later call that reads the voting source of the previous slot head. The record gives a universal lock-up theorem and a full run with a recovery control. SOUNDNESS.md covers fast confirmation and invalidation in separate sections and does not state how the tracked roots behave after a removal. No track pull request found treats the fast confirmation store after an invalidation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4348",
+      "relationship": "Merged record on the same invalidation handler. It covers chain events and stale unrealized checkpoints and does not mention the fast confirmation store. The concrete block and state literals here follow its witness layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4208",
+      "relationship": "Merged record on consecutive fast confirmation calls under the duty form. It takes successful calls and has no invalidation step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2406",
+      "relationship": "Open classification of the fork choice replay export. It describes the gates of the export as implemented."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4347",
+      "relationship": "Closed record on shared payload hashes between sibling blocks in the optimistic and fork choice stores. It does not treat the fast confirmation store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4405",
+      "relationship": "Closed record on restart recovery of a saved confirmed root across two heads. It states that pruning is not modelled, and it has no invalidation step."
+    }
+  ],
+  "research_direction": "Audit of EthLib consensus state that refers to fork choice blocks after optimistic invalidation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Pinned EthLib revision of the track policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+        "title": "EthLib Consensus.ForkChoice.FastConfirmation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onFastConfirmation, which joins the update of the tracked variables and the confirmation step in one failing computation. It moves the tracked heads and checkpoints first, then the confirmed block."
+      },
+      {
+        "priority_evidence": "Pinned EthLib revision of the track policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib Consensus.ForkChoice.Optimistic",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onInvalidPayload and removeBlocks, which clear the records kept in the fork choice store only."
+      },
+      {
+        "priority_evidence": "The pinned module names this paper.",
+        "reference": "https://arxiv.org/abs/2405.00549v4",
+        "title": "A Fast Confirmation Rule for the Ethereum Consensus Protocol",
+        "authors": [
+          "Roberto Saltini",
+          "Mikhail Kalinin",
+          "Luca Zanolini",
+          "Francesco D'Amato",
+          "Aditya Asgaonkar",
+          "Chenyi Zhang"
+        ],
+        "relationship": "The paper that the module cites for the rule and its proof."
+      }
+    ],
+    "discovery_basis": "Searched the titles of all 4928 track pull requests and queried GitHub for onFastConfirmation, previousSlotHead, currentSlotHead, FastConfirmationStore and invalid payload terms on 2026-12-22, and read the fast confirmation and optimistic sync sections of SOUNDNESS.md. A second search on 2026-12-22 covered the titles and bodies of all 4981 open, merged and closed pull requests for onFastConfirmation, currentSlotHead and fast confirmation with invalid or optimistic. The nearest closed records are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fast-confirmation-stalls-after-invalid-head.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-fast-confirmation-stalls-after-invalid-head.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The universal part needs a confirmed block of the previous epoch on the chain of the head and a slot that does not start an epoch; it says nothing about a confirmed block of the current epoch, where the previous slot head may not be read. The run uses the minimal preset, abstract block roots as map keys, empty validator sets and a justified checkpoint at genesis while the store is in epoch 3, so it models a period of delayed justification. The specification does not define how the tracked roots react to an invalidated block; a literal in-place reading keeps the variable update when the second step raises, which the control models. The result concerns liveness of the rule. It does not show an unsafe confirmation."
+}
