@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The PQ fork pays the last Heze votes too much: a full mainnet state where each reward grows eightfold, and the exact growth for every state",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkRewardExample.result proves the following. The first part is an example, with no premise. There is a mainnet Heze state at epoch 1000, not in an inactivity leak, with four equal validators of 2,048 ETH that all voted in the last epoch, and one of them has a PQ registration. upgradeToPq succeeds on it with the mainnet configuration. The total active balance falls from 8,192 ETH to 2,048 ETH. getFlagIndexDeltas succeeds before and after, for each flag. The reward of each of the four validators for the target vote is 18,603,520 Gwei before the upgrade and 148,831,488 Gwei after it, and for the source and the head vote 10,017,280 and 80,140,032 Gwei. So each reward is eight times as large for the same votes. The second part is for every Heze state past the genesis epoch, outside a leak, that upgrades with success, on every preset. The voters and their stake are the same on both sides, the active stake after the upgrade is that of the registered validators or one increment, and both rewards are given exactly. If m * m times the active stake after is at most the stake before, each reward is at least m * m * m times as large.",
+  "novelty": "The rewards for the votes of the last Heze epoch are paid at the end of the fork epoch, after the upgrade has made each unregistered validator exit. The voting stake still counts them and the active stake does not, so their ratio can pass one. EthLib bounds the issuance of a reward pass under the premise that no voting balance is above the total (processRewardsAndPenalties_balanceSum_le_of_participating_le). The example shows that the upgrade breaks this premise on a state that satisfies all conditions of EthLib's own success theorem for the upgrade, upgradeToPq_exists_ok. The draws of the aggregation committees, which that theorem assumes to end, are proved to end here, since each validator is at the cap. EIP-8530 says that a low registration shrinks the active set and weakens finality. It does not name rewards, and SOUNDNESS.md does not record the effect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3813",
+      "relationship": "Merged: errors and values of the flag and inactivity deltas from Altair to PQ, for one state. It does not compare the two sides of the upgrade or bound the growth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: the stake that leaves at the upgrade, against the weak subjectivity period. It gives the same total after the upgrade and does not treat rewards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1152",
+      "relationship": "Closed: how PQ balances follow from given reward and penalty deltas. It takes the deltas as input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4665",
+      "relationship": "Merged: the ideal rewards of the Beacon API are computed when the rewards step succeeds. It is about success, not amounts across a fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/773",
+      "relationship": "Merged: exactly when the upgrade to PQ succeeds. It says nothing on rewards. The example here checks the conditions of EthLib's own success theorem on one state."
+    }
+  ],
+  "research_direction": "Composes the PQ upgrade with the reward step and compares the pay for the same votes on each side of the fork.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 and 2026-12-25 for upgradeToPq, getFlagIndexDeltas, attestation rewards, unregistered validators and base reward. The nearest hits are 3813, 773, 817, 1152 and 4665. None compares the rewards for the last Heze epoch before and after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators ends the unregistered validators at the fork epoch; upgradePqFields copies the participation of the previous epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 and 2026-12-25 for upgradeToPq, getFlagIndexDeltas, attestation rewards, unregistered validators and base reward. The nearest hits are 3813, 773, 817, 1152 and 4665. None compares the rewards for the last Heze epoch before and after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochRewards.lean",
+        "title": "EthLib, epoch rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getFlagIndexDeltas and addFlagDelta."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 and 2026-12-25 for upgradeToPq, getFlagIndexDeltas, attestation rewards, unregistered validators and base reward. The nearest hits are 3813, 773, 817, 1152 and 4665. None compares the rewards for the last Heze epoch before and after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+        "title": "EthLib, proofs on epoch rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getFlagIndexDeltas_reward, used in the proof, and the issuance bound whose premise is discussed here."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 and 2026-12-25 for upgradeToPq, getFlagIndexDeltas, attestation rewards, unregistered validators and base reward. The nearest hits are 3813, 773, 817, 1152 and 4665. None compares the rewards for the last Heze epoch before and after the upgrade.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the exit of unregistered validators at the fork epoch."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 and 2026-12-25 for upgradeToPq, getFlagIndexDeltas, attestation rewards, unregistered validators and base reward. The nearest hits are 3813, 773, 817, 1152 and 4665. None compares the rewards for the last Heze epoch before and after the upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-inflates-last-heze-rewards.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-inflates-last-heze-rewards.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The example is a state with all fields given except the PQ key of the one registration, which is only shown to exist: a key that is not a legacy key of the four validators. It is not derived from genesis by blocks. Its registry is small so that the numbers can be checked; the second part gives the same formulas for any registry. The comparison is for the reward deltas on the state right before and right after the upgrade, and the side without the upgrade is a hypothetical Heze epoch end. The theorem does not follow the blocks of the fork epoch, which can add registered votes for the last Heze epoch, and does not apply the deltas to the balances. The surplus is limited to one epoch. EthLib follows the text of EIP-8530, so the gap is in the migration rule and not only in EthLib."
+}
