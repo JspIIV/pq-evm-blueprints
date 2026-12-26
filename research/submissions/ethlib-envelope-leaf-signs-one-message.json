@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A leanXMSS leaf used for a payload envelope signs one message: two accepted envelopes at one leaf are equal, or a search names a hash collision",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibOneEnvelope.result proves the following. Take a validator from the PQ fork on that draws the leaves of its duties from one signer run and signs the envelopes of its self-built payloads. Suppose that two such envelopes pass verifyExecutionPayloadEnvelope, each against the state after its own block, that the block hash of each payload is the hash of its execution header, and that both use one leaf. Then the two states are equal, the two envelopes are equal in every field, and both signatures are the signature of one root at that leaf. Otherwise a named search over the values that the checks themselves hash returns two different inputs with one digest: SHA-256 inputs of the two states, headers, request lists or withdrawals, or Keccak-256 inputs of the two execution headers, transaction tries or block access lists.",
+  "novelty": "SOUNDNESS.md says at L8639-8645 that a leaf signs one message only if an honest validator signs at most one message for each duty. It lists proofs for votes and for blocks, and then says: for the other duties it is not proved. The envelope of a self-built payload is one of those duties. An EIP-3076 record does not cover it, since that record holds only votes and blocks. This proof needs no record. The duty is named by a beacon block root, so one leaf gives one root. That root fixes the header, the header fixes the state, the state fixes the bid, and the bid fixes the block hash and the root of the requests. The block hash then fixes the execution header and with it all remaining fields of the payload, including each transaction byte and the block access list. The proof also gives the statement for any builder and any fork from Gloas, as the helper one_envelope: one beacon block root has one accepted envelope.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/XmssLeaves.lean",
+      "relationship": "XmssDuty.leaf_ne gives different duties different leaves. It states that one message per duty is not proved there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/XmssSlashingProtection.lean",
+      "relationship": "Proves one root per leaf for votes and for blocks under an EIP-3076 record. Envelopes are not covered. XmssDuty.eq_of_leaf_eq is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Payload.lean",
+      "relationship": "verifyExecutionPayloadEnvelope_ok_iff lists the checks of one envelope. It does not compare two envelopes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/ExecutionEngine.lean",
+      "relationship": "envelopeBlockHash_eq_of_toBlock ties the block hash of an envelope to its execution header. It says nothing about a second payload with that hash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4043",
+      "relationship": "Merged: the exact outcomes of the match between one envelope and a block. No second envelope, no hash binding and no leaf."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/515",
+      "relationship": "Merged: EIP-3076 protection for votes and blocks at one leaf. The record has no entry for envelopes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3679",
+      "relationship": "Closed: signing roots of two distinct duties of one kind differ. Here the duty is one and the question is whether it can have two messages."
+    }
+  ],
+  "research_direction": "Closes a gap that SOUNDNESS.md states for leaf reuse, for the envelope duty.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for envelope, leaf, XmssDuty, SignedAt, envelopeBlockHash, one envelope for a block root and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request proves that an envelope leaf signs one message. The nearest ones classify the outcomes of the envelope checks for one envelope, 4043, or give the EIP-3076 result for votes and blocks, 515.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Payload.lean",
+        "title": "EthLib, the payload envelope checks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verifyExecutionPayloadEnvelope and checkEnvelopeMatchesBlock."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for envelope, leaf, XmssDuty, SignedAt, envelopeBlockHash, one envelope for a block root and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request proves that an envelope leaf signs one message. The nearest ones classify the outcomes of the envelope checks for one envelope, 4043, or give the EIP-3076 result for votes and blocks, 515.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L8639-8645 states the open obligation for the duties other than votes and blocks."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for envelope, leaf, XmssDuty, SignedAt, envelopeBlockHash, one envelope for a block root and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request proves that an envelope leaf signs one message. The nearest ones classify the outcomes of the envelope checks for one envelope, 4043, or give the EIP-3076 result for votes and blocks, 515."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-envelope-leaf-signs-one-message.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-envelope-leaf-signs-one-message.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It covers the envelope duty only. Aggregates, payload attestations and proposer preferences stay open. The envelopes must pass the checks; a signer that signs an envelope which fails them is not covered. The block hash check is a premise, given by EthLib's envelopeBlockHash, because EthLib's concrete execution layer accepts no payload from Heze on; the execution layer in the checks is otherwise arbitrary. The keys in each state must fit the layout of the fork, an invariant that EthLib names, and the lengths that the preset gives must be positive, as in both presets. All leaves come from one signer run of one key. Collisions are named by a search and are not excluded. The theorem is about EthLib's definitions, not about another client."
+}
