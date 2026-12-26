@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An attester duty fetched one epoch ahead stays the same on every branch and across every fork before PQ, and its aggregate still names a real committee",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibDutyAcrossForks.result proves the following. Take any EthLib beacon state, and an epoch at most one after its current epoch. Let slots, blocks and fork upgrades lead from it to two states, on one branch or on two, each at any fork before PQ. Both must still hold the RANDAO mix that the seed of the epoch reads, and the epoch after the current one of each must fit in 64 bits. Then getCommitteeAssignment gives each validator the same answer in both states for that epoch, errors included. Every beacon committee of the epoch and the number of committees per slot are the same too. Now let a validator fetch its duty in the first state, and build its vote later at the slot of the duty, at any fork, also one after the fork of the duty state. An aggregate on that data names only committee indices below the count of the second state. Before Electra this is the index in the data, and from Electra it is each index that the committee bits name.",
+  "novelty": "SOUNDNESS.md of EthLib says of its theorems on this bound that the duty state, the attestation data and the aggregate must be at one fork, so a duty computed from a state of the previous fork is not covered. This result removes that condition for every fork before PQ. It also says that a block on another branch is not covered, and here the two states may be on two branches. It also shows more than the bound: the whole duty and the members of every committee stay the same. EthLib had this for the members of committees only inside one fork. The missing part was the RANDAO mixes. The proof shows that each of the eight upgrades before PQ keeps them, also the ones to Altair, Electra and Gloas, which run loops over the state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestAggregateIndex.lean",
+      "relationship": "index_lt_of_constructAggregate_of_chainSteps and its Electra form give the bound when the duty state, the data and the aggregate share one fork. getCommitteeCountPerSlot_eq_of_chainSteps gives the equal count, which this proof uses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RunKept.lean",
+      "relationship": "RunKept.committeesKept keeps the committees along slots and blocks of one fork. It has no upgrade step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3584",
+      "relationship": "Merged: the committee, index and slot of a validator in closed form, in one state. It does not compare two states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4176",
+      "relationship": "Merged: the seat in the payload timeliness committee across the upgrade to PQ. It is another committee, and not the attester duty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5625",
+      "relationship": "Merged after this work was checked: it keeps the committees and the committee count along one chain with fork upgrades before PQ, to carry an attestation into a block after an upgrade. This result has that step too, with its own proof. It adds that the duty answer of getCommitteeAssignment, errors included, is equal on two different branches, and the bound for an aggregate built from a duty of an earlier fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4596",
+      "relationship": "Merged: the duties count the seats of a validator in one state. It does not compare two states."
+    }
+  ],
+  "research_direction": "Shows that validators can keep the attester duties they fetched when the chain passes a fork or changes branch.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for attester duties, committee assignment, getCommitteeCountPerSlot, constructAggregate, dependent root, fork epoch and chain steps, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 3584, 4179, 4176 and 4596. None compares the duties of two states at different forks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestValidator.lean",
+        "title": "EthLib, the duties of an honest validator",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getCommitteeAssignment and the aggregates, which the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for attester duties, committee assignment, getCommitteeCountPerSlot, constructAggregate, dependent root, fork epoch and chain steps, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 3584, 4179, 4176 and 4596. None compares the duties of two states at different forks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, the fork upgrades of the beacon state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the upgrades that the chain may run between the duty and the vote."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for attester duties, committee assignment, getCommitteeCountPerSlot, constructAggregate, dependent root, fork epoch and chain steps, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 3584, 4179, 4176 and 4596. None compares the duties of two states at different forks.",
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/64763d44e4ed09eef432c5b94d9688a444064b13/apis/validator/duties/attester.yaml",
+        "title": "Beacon APIs, getAttesterDuties",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ],
+        "relationship": "Lets a validator fetch duties one epoch ahead and keep them while the dependent root stays the same."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for attester duties, committee assignment, getCommitteeCountPerSlot, constructAggregate, dependent root, fork epoch and chain steps, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 3584, 4179, 4176 and 4596. None compares the duties of two states at different forks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-attester-duty-same-on-branches-and-forks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-attester-duty-same-on-branches-and-forks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The upgrade to PQ is excluded, since it exits validators and changes the number of committees. The theorem assumes the shared state itself; it does not derive it from equal dependent roots. It covers the attester duties, not the proposer, sync committee or payload timeliness duties. The bound on the index is for a state on the chain, not for the state in the middle of a block."
+}
