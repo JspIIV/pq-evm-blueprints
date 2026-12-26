@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A beacon state fixes the chain behind it: every validated run to it passes through each slot state of any chain to it, or a named collision (SOUNDNESS.md:8386)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibChainDeterminesRun.result proves the following. Fix any preset, config and signature checks, and a first state whose latest block header is at its own slot, as genesis and every state right after a block are. Consider the states of every chain of steps from that first state to one last state; many chains may lead there, with blocks that nobody validated. Then one of four cases holds. Two different such states of one fork have one root; or the latest block headers of two such states differ and have one root; or such a state has the zero root; or the history part holds: take any validated run (Run) from a state x of a chain to the last state, any chain to the last state, and any state of that chain, at or after the slot of x, that the chain leaves by a slot step. The run passes through exactly that state: the run equals a run from x to it followed by a run from it to the last state. This holds at every fork, across every upgrade, PQ included, with no premise on the fork schedule. It is the run premise that accountable_safety_slack_of_runs asks for each window state: given one validated run from x to the head, the run to each window state of every chain is a prefix of it.",
+  "novelty": "SOUNDNESS.md says of accountable_safety_slack_of_runs that no theorem gives the run to each window state from the chain, even for a chain that comes from a run, since Run.chainSteps goes one way (8386). This theorem is that missing converse. Upstream shows that a run is a chain; no lemma shows that two chains to one state agree, or that a run follows a given chain. The merged 4570 is the negative half (no run reaches an earlier chain state) and the closed 4546 split a run only at states the run itself visits. Here the state is taken from an arbitrary, unvalidated chain. The proof walks back from the last state. A slot step writes the state root into an empty header and a block names the root of the header before it, so equal headers after a slot give equal states before it, through any number of empty slots, where the header does not change and the forward step is a function. The fork before a step is not read from the root; it is derived from the slot along both chains.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4570",
+      "relationship": "Merged: the negative half of the same passage. No run from x reaches an earlier state of a chain. It constructs no run and leaves the run premise of the safety theorem in place; here that run is constructed for every later state of the window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4527",
+      "relationship": "Merged: an order on recorded roots for two runs that fork at x, for the theorem over two runs. It takes runs as given and does not show that a chain to one state follows a given run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4546",
+      "relationship": "Closed: a run splits at a state that the run itself visits. That state is already on the run; here the state comes from any chain to the same last state, which nobody validated, and the split is derived from the roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2758",
+      "relationship": "Merged: accountable safety across the upgrade to PQ, with its own drift bound. It does not derive the run premise of accountable_safety_slack_of_runs."
+    }
+  ],
+  "research_direction": "Closes the gap between unvalidated chains and validated runs in Casper FFG accountable safety for the beacon chain model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for accountable_safety_slack_of_runs, Run.chainSteps, WindowState, run splitting, uniqueness of the chain behind a state and SOUNDNESS 8386. The nearest hits are 4570, 4527, 4546 and 2758. None constructs a run to a state of an arbitrary chain. The sentence that states the gap is still in SOUNDNESS.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8386",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap: no theorem gives the run to a window state from the chain, and no theorem bounds the inherited exits from x."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for accountable_safety_slack_of_runs, Run.chainSteps, WindowState, run splitting, uniqueness of the chain behind a state and SOUNDNESS 8386. The nearest hits are 4570, 4527, 4546 and 2758. None constructs a run to a state of an arbitrary chain. The sentence that states the gap is still in SOUNDNESS.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgAccountableSafety.lean",
+        "title": "EthLib, accountable safety along a chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the window states and proves accountable_safety_slack_of_runs, whose run premise and per-state bounds are discharged here."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for accountable_safety_slack_of_runs, Run.chainSteps, WindowState, run splitting, uniqueness of the chain behind a state and SOUNDNESS 8386. The nearest hits are 4570, 4527, 4546 and 2758. None constructs a run to a state of an arbitrary chain. The sentence that states the gap is still in SOUNDNESS.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RootLinks.lean",
+        "title": "EthLib, header roots along a chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives what one slot or one block does to the latest block header, the facts on which the walk back rests."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for accountable_safety_slack_of_runs, Run.chainSteps, WindowState, run splitting, uniqueness of the chain behind a state and SOUNDNESS 8386. The nearest hits are 4570, 4527, 4546 and 2758. None constructs a run to a state of an arbitrary chain. The sentence that states the gap is still in SOUNDNESS.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Trace.lean",
+        "title": "EthLib, runs of the state transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Step and Run, and Run.chainSteps, the direction from runs to chains whose converse is proved here."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for accountable_safety_slack_of_runs, Run.chainSteps, WindowState, run splitting, uniqueness of the chain behind a state and SOUNDNESS 8386. The nearest hits are 4570, 4527, 4546 and 2758. None constructs a run to a state of an arbitrary chain. The sentence that states the gap is still in SOUNDNESS.md."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chain-history-determines-run.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-chain-history-determines-run.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The collision cases are alternatives of the theorem, not excluded: each names two states, or two headers, on chains between the two given states. The theorem speaks of states that a slot step leaves; a state between a slot and the block at that slot is not claimed. Two chains that end in different states are not compared. It discharges the run premise of accountable_safety_slack_of_runs, but the theorem does not restate the safety bound itself, and the other premises of that bound (churn caps, inherited exits, rise, slashed terms) are left as upstream states them."
+}
