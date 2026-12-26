@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the network delay two honest nodes hold the same chain and answer ancestry alike, or two honest stores name a block hash collision (SOUNDNESS.md:7147)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHonestAncestryAgreement.result proves the following. Take any execution of the honest fork choice in EthLib's network model, at any fork, partially synchronous with delay D after a stabilisation time. Two honest nodes start from the store of one anchor. Read the first store at any event and the second at least D after the later of that event and the stabilisation time, when the second node is up to date with its view. Then for every fork choice node of the first store whose chain holds the finalized checkpoint of the second store, three things hold. The second store holds the same block at its root. At every slot from the start of the finalized epoch on, getAncestor succeeds in both stores and gives the same node, with the same payload status. For every other such node, also one whose block is below that epoch start, isAncestor succeeds in both stores and gives the same answer, yes or no. The only alternative is that two honest stores hold two different blocks at one root by the end of the window, which findBlockCollision names.",
+  "novelty": "SOUNDNESS.md explains that a safety argument moves ancestry facts from the store of one node to the store of another, by getAncestor_transport_or_collision and isAncestor_transport_or_collision, which assume that the second store holds a block at each root that the walk visits, and ends: no theorem yet shows that the store of an honest node holds those blocks. This bundle proves it from the network model, so the two facts move with no premise on the second store's blocks. Upstream delivers one block, with its checkpoint blocks at the starts of epochs (Execution.blocks_of_partiallySynchronous). The new step shows that each block which a walk visits from the finalized epoch on is itself in the chain above the same finalized checkpoint, so delivery applies to every one of them, and that a walk which ends at one slot also ends at each higher slot, so success is a conclusion and not a premise. The case that needs care is an ancestor below the start of the finalized epoch, when the first slots of that epoch are empty: the walk then leaves the delivered range, and the proof shows that this ancestor is the finalized block itself and that both walks stop there. Payload statuses are kept, so the result covers Gloas and later forks, where a node is a block with a payload status.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Open: the finalized epoch passes from one honest store to another, and the heads and proposals of the second descend from it. It gives checkpoint reads at the finalized epoch. It does not show that two stores hold the same walk at each slot or give the same answer of isAncestor for any pair of nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Open: finality of an anchored epoch from the votes of a network execution. It rebuilds a run from a store and does not compare ancestry between stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4608",
+      "relationship": "Merged: an assumption on the head source of the honest vote check, on one reachable store. It does not relate two stores."
+    }
+  ],
+  "research_direction": "Joins block delivery in the network model with the ancestry rules of the fork choice, for the stores of two honest nodes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for ancestry of two honest nodes, getAncestor on two stores, blocks_of_partiallySynchronous, BlocksAdmitted and SOUNDNESS 7147. The nearest hits are 4969, 4947 and 4608. None proves that walks or ancestry answers agree between two honest stores. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7147",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap: the transport of ancestry needs the blocks of the walk in the second store, and no theorem shows that an honest store holds them."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for ancestry of two honest nodes, getAncestor on two stores, blocks_of_partiallySynchronous, BlocksAdmitted and SOUNDNESS 7147. The nearest hits are 4969, 4947 and 4608. None proves that walks or ancestry answers agree between two honest stores. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/SharedAncestry.lean",
+        "title": "EthLib, ancestry in two stores",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The two transport theorems whose premise on the held blocks is proved here, and findBlockCollision."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for ancestry of two honest nodes, getAncestor on two stores, blocks_of_partiallySynchronous, BlocksAdmitted and SOUNDNESS 7147. The nearest hits are 4969, 4947 and 4608. None proves that walks or ancestry answers agree between two honest stores. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+        "title": "EthLib, delivery of blocks in an execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Delivers one block of an honest store to another after the delay, which the proof applies to each block of a walk."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for ancestry of two honest nodes, getAncestor on two stores, blocks_of_partiallySynchronous, BlocksAdmitted and SOUNDNESS 7147. The nearest hits are 4969, 4947 and 4608. None proves that walks or ancestry answers agree between two honest stores. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoiceNetworkModel.lean",
+        "title": "EthLib, network model of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the executions and BlocksAdmitted, the assumption that a delayed valid block passes the block handler."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for ancestry of two honest nodes, getAncestor on two stores, blocks_of_partiallySynchronous, BlocksAdmitted and SOUNDNESS 7147. The nearest hits are 4969, 4947 and 4608. None proves that walks or ancestry answers agree between two honest stores. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-nodes-ancestry-agreement.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-nodes-ancestry-agreement.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem keeps the assumption BlocksAdmitted of the network model, that a delayed block which passes the checks of the receiver also passes the rest of its block handler. It speaks of nodes whose chain holds the finalized checkpoint of the second store; a node on a chain that conflicts with it is not covered, since the second store may refuse its blocks. The second node must be up to date with its view, and both nodes start from one anchor whose state keeps the invariant and has a nonzero root. The preset needs a positive number of slots in an epoch and a buffer of block roots that spans two epochs, as mainnet and minimal have. The theorem does not bound the time in which nodes catch up beyond the delay of the model, and it says nothing on the heads that the two stores choose."
+}
