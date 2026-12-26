@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A node that lacks the state of its justified checkpoint can never import another block: the block handler asks for the head first",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibStalledNode.result proves the following. In EthLib's fork choice, a store can lack the state of its own justified checkpoint. The theorem shows that this is permanent. Take such a store two epochs after the justified epoch, with a leaf block above the justified block whose stored justification is of that epoch. Then let anything follow, at any forks and in any order: ticks forward, any blocks, any attestations from the wire, slashings, votes of the payload committee and payload envelopes, and also attestations taken out of blocks, as long as those do not target the justified checkpoint. The node keeps exactly the blocks that it had, still lacks the state, has no head under the rules of any fork, and refuses every block that it does not hold, however valid the block is. Waiting does not help, and nothing from the wire repairs it. The theorem also shows how a node gets there: no tick and no block, in any store, ever stores the state of a checkpoint, although both can move the justified checkpoint.",
+  "novelty": "SOUNDNESS.md L11938 to L11943 describes the missing state and says that the weights of the head and the fork choice answer then fail. Pull request 4007 proved that much, for one store at one moment. Neither looks at the block handler, and there the effect is of another kind. Store.addBlock computes the head before it keeps a new block, to decide on the proposer boost. So a failed head is a failed import. That closes a circle: the justified checkpoint only moves on when a block is imported, and no block can be imported while the checkpoint lacks its state. The only other way out is an attestation with that target, and the wire refuses it once its epoch is older than the previous one. The proof follows the store through every handler and shows that each keeps the condition, so the result holds for all later times and not for one call.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4007",
+      "relationship": "Merged: for one store that lacks the state, it gives the exact outcome of the head and of the fork choice answer. It does not mention the block handler, and it follows no later event."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4798",
+      "relationship": "Open: which records stay when a block is removed from the store, the checkpoint states among them. It is about removal, not about a state that was never stored."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4028",
+      "relationship": "Merged: when the head computation fails before Gloas, for one store. The effect of a failed head on the import of blocks is not part of it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4516",
+      "relationship": "Merged: along handlers from an anchor, a store keeps one balance per validator. It uses the same handlers for another property."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean",
+      "relationship": "exists_leaf_above_mem_filterNodeTree keeps a block in the filtered tree when the leaf above it is viable. It is used here to show that the head walk must weigh a child."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "getHead_exists gives a head when the store holds the state of the justified checkpoint, which is a hypothesis there. This result is about the case where that hypothesis fails."
+    }
+  ],
+  "research_direction": "Turns the missing justified state of SOUNDNESS.md L11938 from a failed answer into its real effect: a node that imports no block again.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for addBlock, onBlock, unknownCheckpointState, checkpointStates, storeTargetCheckpointState, justified checkpoint, stall, stuck, halts and import, and the SOUNDNESS.md and proofs of EthLib. 4007 covers the head and the API answers of one such store. 4798 is about records of removed blocks. None follows the store over later events or reaches the block handler.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Store.addBlock, which computes the head before it keeps the block, and the other handlers of the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for addBlock, onBlock, unknownCheckpointState, checkpointStates, storeTargetCheckpointState, justified checkpoint, stall, stuck, halts and import, and the SOUNDNESS.md and proofs of EthLib. 4007 covers the head and the API answers of one such store. 4798 is about records of removed blocks. None follows the store over later events or reaches the block handler.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead, the filtered tree and the weights, which read the state of the justified checkpoint."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for addBlock, onBlock, unknownCheckpointState, checkpointStates, storeTargetCheckpointState, justified checkpoint, stall, stuck, halts and import, and the SOUNDNESS.md and proofs of EthLib. 4007 covers the head and the API answers of one such store. 4798 is about records of removed blocks. None follows the store over later events or reaches the block handler.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L11938 to L11943 describe how the justified checkpoint can move to one whose state no handler stored, and say that the weights and the answer then fail."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for addBlock, onBlock, unknownCheckpointState, checkpointStates, storeTargetCheckpointState, justified checkpoint, stall, stuck, halts and import, and the SOUNDNESS.md and proofs of EthLib. 4007 covers the head and the API answers of one such store. 4798 is about records of removed blocks. None follows the store over later events or reaches the block handler."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-node-without-justified-state-never-imports-again.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-node-without-justified-state-never-imports-again.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem starts from a store that lacks the state. It proves that ticks and blocks never store such a state, but it does not build a full run from genesis that ends in such a store; SOUNDNESS.md describes one in prose, and the gap in the head is already known upstream. The other premises are conditions of stores that the handlers build: parents have lower slots, full parents have their payload verified, and no later checkpoint is pending, as after the first tick of an epoch. The leaf must be of an earlier epoch and above both the justified and the finalized block. Attestations taken out of blocks are allowed except those with the justified checkpoint as target; one of those would store the state and end the stall. A node takes such attestations out of a block that it imports, and it imports none. Removing blocks after an invalid payload is not among the events. The theorem is about EthLib's definitions, not about a named client."
+}
