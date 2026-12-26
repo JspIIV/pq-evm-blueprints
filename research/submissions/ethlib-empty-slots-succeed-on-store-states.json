@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Attestation data never fails with code 500 on a mainnet store before Gloas: empty slots succeed from every held state and the head exists",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibEmptySlotsOnStores.result proves the following. SOUNDNESS.md says, at lines 11246 to 11247 and 11390 to 11392, that no theorem carries the success of the empty slots to the states of a store, so the head and those empty slots remain hypotheses of the attestation data answer. This theorem removes both on mainnet before Gloas. Take a store that the handlers build with real signature checks from an epoch-boundary anchor whose state keeps the chain facts of the totality theorems, with a clock before the next fork epoch and within 6500 epochs. Then every state the store holds goes through the empty slots to every later slot up to the current one, the store has a head, and no request for attestation data, for any slot, committee index and optimistic store, is refused with code 500. The conditions on blocks and states are stated on the entries of the store: held blocks within the mainnet limits, chains of blocks that spend at most the mainnet allowance, signers within the active balance and draws that end on the empty slots, and the state of the justified checkpoint held. On the way it bounds the active stake of the justified state, the case that line 11261 leaves without a theorem.",
+  "novelty": "The library has the two halves without the join. Its totality theorems speak of a chain of blocks from a state, and its store theorems speak of maps that the handlers fill; produceAttestationData_ne_internal_of_forwardReachable takes the head and the empty slots as assumptions. The new step is an induction over the held states that turns each one into the end of a ChainReaches chain, where the signer condition at each block comes from the condition on its parent's state. That chain gives more than the slots. It bounds the effective balances of the justified state by 2^57 Gwei, so the stake cap that getHead_exists assumes follows, and the viable nodes are computed for a single store, which the library shows only in a private lemma behind its network model. Merged pull request 5787 shows that a failure of the empty slots is the only cause of code 500 that remains on a store with a head, and leaves open whether it can happen. This theorem answers that on mainnet before Gloas: it cannot, for every held state and not only for the head.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/ValidatorDataReachable.lean",
+      "relationship": "Excludes code 500 with the head and the success of the empty slots as hypotheses. Both are discharged here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean",
+      "relationship": "Proves that the slots after a chain of bounded blocks succeed on mainnet. Applied here to the chain of each held state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "getHead_exists takes the viable nodes and a stake cap as hypotheses. Both are derived here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HonestHeads.lean",
+      "relationship": "Holds private lemmas that compute the viable nodes. Four helper lemmas of the bundle restate them with their proofs, since a private lemma cannot be imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5787",
+      "relationship": "Merged: with a head in the store, code 500 occurs exactly when the empty slots from the head state fail. Its limitations say that it does not prove that they succeed. This theorem proves that, on mainnet before Gloas under stated limits, and also that the head exists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4007",
+      "relationship": "Merged: the answers when the store lacks the state of the justified checkpoint. Here that state is a hypothesis, and the answer is treated when it is present."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4516",
+      "relationship": "Merged: stores reached from an anchor keep one balance per validator. It does not treat the success of empty slots or the attestation data answer."
+    }
+  ],
+  "research_direction": "Closing stated proof gaps on EthLib's Beacon API validator duties and state transition totality.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Pinned EthLib revision of the track policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, cases of code 500 and the attestation data answer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the missing link between the totality theorems and the states of a store."
+      },
+      {
+        "priority_evidence": "Pinned EthLib revision of the track policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean",
+        "title": "EthLib Consensus.Proofs.Transition.Totality.ChainRun",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the chain relation, its mainnet constants and the success of the slots after it."
+      },
+      {
+        "priority_evidence": "The interface that the pinned answer implements.",
+        "reference": "https://ethereum.github.io/beacon-APIs/#/Validator/produceAttestationData",
+        "title": "Beacon API: produceAttestationData",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ],
+        "relationship": "The request that a validator client makes for each attestation duty."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open and merged track pull requests on 2026-12-22 for produceAttestationData, ne_internal, ChainReaches, ChainHolds, processSlots exists_ok, totality and the SOUNDNESS lines 11246 and 11376 to 11392. No match states the empty slots or the answer on a store. Searched the pinned library for every use of the chain relation outside the totality folder."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-empty-slots-succeed-on-store-states.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-empty-slots-succeed-on-store-states.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is one consensus fork before Gloas and the clock is before the next fork epoch, so no upgrade is crossed. The facts of the chain at the anchor state, the limits and the allowance of the blocks, the signers within the active balance and the end of the random draws are hypotheses, as in the totality theorems. The state of the justified checkpoint must be held, which a reachable store can lack. The parent of the anchor block must not be held. The horizon is 6500 epochs from the first epoch of the chain, and that epoch is at most 2^40. Only code 500 is excluded; other refusals, such as a slot after the current one, remain."
+}
