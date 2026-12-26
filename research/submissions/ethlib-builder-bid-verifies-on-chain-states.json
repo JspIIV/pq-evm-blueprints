@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A bid that a builder signs from any state of a chain passes its signature check in every block of that chain, across forks (SOUNDNESS L7557)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBuilderBidOnChain.result proves the following. Take a config whose forks start in order, where two forks may share an epoch, and a chain that starts at a genesis built from deposits. Take a state of the chain at a fork from Gloas on, and a block that runs on it. An external builder makes a bid for the slot of that state and signs it from any state reached from the same genesis, which may lie on another branch or at an earlier fork. After the parent payload, header and withdrawal steps of the block, the bid step checks the bid under a root exactly when the builder signs that root. Let the builder of the bid be registered at that point. Then the check of the builder passes exactly when the builder is active, has the version of a payload builder, has a balance that covers the minimum deposit, its pending debts and the bid, and the root that it signed carries its signature. When the bid carries the signature that the honest builder makes, by a BLS key before PQ or a leanXMSS key from PQ on, whose signatures verify, the first three conditions alone decide.",
+  "novelty": "verifyExecutionPayloadBidSignature_of_sign and its leanXMSS counterpart prove that an honest bid passes, but under two premises on the state that checks it. That state must give its current epoch the version that the configuration schedules for the epoch of the bid, and it must have the genesis validators root of the signer. SOUNDNESS.md states both at the pinned commit, at line 7557 before PQ and at lines 8748 to 8752 from PQ. No theorem of the library shows that the states of a chain meet them. This lemma derives both from the genesis and the run, for the state inside the block at which the bid is really checked, and for a signer anywhere on a chain of the same genesis. With the root settled, the check of the builder becomes an exact condition, and for an honest builder a condition on three facts only, at both signature schemes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/340",
+      "relationship": "Merged: from PQ, one external bid passes the bid step. It assumes the scheduled version and the shared genesis validators root as premises, and covers leanXMSS only. This lemma derives those premises on a chain and also covers BLS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/829",
+      "relationship": "Merged: classifies the checks of the builder of a bid. The result of the signature check stays an input there; here it follows from the signature of the builder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2871",
+      "relationship": "Merged: classifies the root and the signature on the side of the builder. It says nothing on the state that checks them."
+    }
+  ],
+  "research_direction": "Discharges the fork version and genesis premises of the honest builder theorems on every chain from genesis.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for verifyExecutionPayloadBidSignature, getExecutionPayloadBidSignature, getExecutionPayloadBidXmssSignature, external builder, and builder with sign and earlier fork. The nearest hits are 340, 829, 2871 and 3625. None derives the version or the genesis validators root of the checking state from a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7543-L7557",
+        "title": "EthLib, soundness notes on the bid of an honest builder",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the bid passes in a state whose current epoch takes the scheduled version, on the same chain."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for verifyExecutionPayloadBidSignature, getExecutionPayloadBidSignature, getExecutionPayloadBidXmssSignature, external builder, and builder with sign and earlier fork. The nearest hits are 340, 829, 2871 and 3625. None derives the version or the genesis validators root of the checking state from a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8746-L8756",
+        "title": "EthLib, soundness notes on the bid of an external builder from PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the same two premises for the leanXMSS signature."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for verifyExecutionPayloadBidSignature, getExecutionPayloadBidSignature, getExecutionPayloadBidXmssSignature, external builder, and builder with sign and earlier fork. The nearest hits are 340, 829, 2871 and 3625. None derives the version or the genesis validators root of the checking state from a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestBuilder.lean",
+        "title": "EthLib, proofs on the honest builder",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves that the signature passes under the two premises."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for verifyExecutionPayloadBidSignature, getExecutionPayloadBidSignature, getExecutionPayloadBidXmssSignature, external builder, and builder with sign and earlier fork. The nearest hits are 340, 829, 2871 and 3625. None derives the version or the genesis validators root of the checking state from a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/OnForkSchedule.lean",
+        "title": "EthLib, proofs that a run stays on the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the fork of each state of a run, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for verifyExecutionPayloadBidSignature, getExecutionPayloadBidSignature, getExecutionPayloadBidXmssSignature, external builder, and builder with sign and earlier fork. The nearest hits are 340, 829, 2871 and 3625. None derives the version or the genesis validators root of the checking state from a chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-builder-bid-verifies-on-chain-states.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-builder-bid-verifies-on-chain-states.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The builder must be registered in the state after the steps before the bid. The lemma covers the check of the builder, not the other checks of the bid step on the blobs, the parent and the RANDAO mix. That signatures of the key verify is a premise at both schemes. For BLS the library proves it as Signatures.verify_sign, which the lemma does not import into its proof to keep the proof small. For leanXMSS it is an assumption on the scheme, the key and the leaf, as in the library. The chain starts at a genesis built from deposits, and the forks of the config start in order, as on mainnet."
+}
