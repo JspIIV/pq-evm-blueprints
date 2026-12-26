@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A chain started from a genesis file keeps every nonce within 64 bits and every code, so no later block aborts or misses a code",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGenesisFileNeverAborts.result proves the following. SOUNDNESS.md says at line 3376 that the nonce bound of EIP-2681 on the state before the first block is a hypothesis that the genesis allocation must meet, at line 3385 that BlockChain.Reaches.noncesFit and BlockChain.Reaches.hasCodes give the nonce bound and the code of every account before a block only if the initial state meets them, and at line 3387 that no single theorem states this combination. This lemma states it and discharges the initial premise for every chain whose state is the allocation of a genesis file. If GenesisFile.read accepts a file with parameters params and allocation alloc, the state of the chain is alloc, and ChainRunTo runs the chain through any list of blocks to a chain last, then last.state.NoncesFit and last.state.HasCodes hold, and for every next block at any fork, under the supply room and word bounds that stateTransition_eq_error_invalid takes, a failing stateTransition from last never aborts, never fails with an error of the state, fails a required system call only with an error that does not abort, and never rejects a transaction for a missing code. The proof reads the allocation: readAccount bounds each nonce with readBounded at 64 bits or takes 0, and readAlloc_accounts puts each account at its address with the hash of a code that the state holds under that hash, so State.getCode succeeds for it.",
+  "novelty": "ChainRunInvariants.lean keeps the initial nonce bound and code availability as hypotheses of BlockChain.Reaches.noncesFit and BlockChain.Reaches.hasCodes, and its doc says both must hold before the first block. No theorem shows that a genesis file meets them: the proofs of GenesisFile.lean place each account and its code in the state but say nothing about the nonce bound or State.getCode. The proof here bounds the nonce that readAccount returns, turns the allocation lemmas into State.NoncesFit and State.HasCodes, carries both along ChainRunTo.reaches, and joins them to stateTransition_eq_error_invalid at the end of the run.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ChainRunInvariants.lean",
+      "relationship": "BlockChain.Reaches.noncesFit and BlockChain.Reaches.hasCodes are the run theorems with the initial premises. The lemma here discharges both for a genesis read from a file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/NeverAborts.lean",
+      "relationship": "stateTransition_eq_error_invalid takes the nonce bound and code availability as hypotheses on the chain. The lemma here supplies them at every chain a genesis file reaches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/GenesisFile.lean",
+      "relationship": "read_alloc, readAlloc_accounts and mem_accounts_readAlloc describe the allocation state. The lemma here builds on them for the nonce bound and State.getCode."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4525",
+      "relationship": "Record on the hash integrity of the code table from the allocation and the IndicatorsStored premise. It does not bound nonces or give State.HasCodes for a genesis file, nor join them to a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4799",
+      "relationship": "Open record on the first failure of building an allocation. It is about which allocations fail, not about the invariants of an accepted one along a chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4465",
+      "relationship": "Merged record on the number reader of the genesis file reader and its storage reader. It does not reach the state invariants of a run."
+    }
+  ],
+  "research_direction": "Lifts the initial premises of the nonce bound and code availability along a run of execution blocks for chains that start at a genesis file.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the bodies of all open, merged and closed track pull requests on 2026-12-22 for ChainRunTo.reaches, Reaches.noncesFit, Reaches.hasCodes, stateTransition_hasCodes, stateTransition_eq_error_invalid, NoncesFit, HasCodes, ofAllocEntries, readAccount and genesis allocation nonce. The hits are 4525 and 4799 on the allocation, 4465 and 4930 on the genesis file reader and 1513 on genesis export; none bounds the nonces or the codes of a genesis file or joins them to a run.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, nonces within 64 bits",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 3376, 3385 and 3387 state the initial premise on the genesis allocation and that no single theorem states the combination."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open, merged and closed track pull requests on 2026-12-22 for ChainRunTo.reaches, Reaches.noncesFit, Reaches.hasCodes, stateTransition_hasCodes, stateTransition_eq_error_invalid, NoncesFit, HasCodes, ofAllocEntries, readAccount and genesis allocation nonce. The hits are 4525 and 4799 on the allocation, 4465 and 4930 on the genesis file reader and 1513 on genesis export; none bounds the nonces or the codes of a genesis file or joins them to a run."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-genesis-file-nonces-codes-premise.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-genesis-file-nonces-codes-premise.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The chain must start with the allocation of the genesis file as its state; a chain that starts from a later checkpoint still needs both premises. The supply room and word bounds of stateTransition_eq_error_invalid stay as hypotheses on the next block."
+}
