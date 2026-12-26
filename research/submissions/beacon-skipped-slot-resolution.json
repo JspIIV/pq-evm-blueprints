@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact Beacon block and state lookups across canonical skipped slots",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BeaconSkippedSlotResolution.result proves the following. Across the inclusive slot interval from a retained canonical child's retained parent to the child, both Beacon slot resolvers are exact. The block resolver gives the corresponding block root at either endpoint, the state resolver gives its stateAfterBlock value, and both give none at every strict interior slot.",
+  "novelty": "The theorem connects both Beacon API entry points to a parent-to-child edge on the canonical head path. It identifies every skipped slot and retains the endpoint state availability condition, giving a shared fact for both API consumers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2005",
+      "relationship": "Classifies identifier resolution cases. This theorem relates both public slot resolvers across an entire canonical parent-child interval."
+    }
+  ],
+  "research_direction": "Beacon API canonical slot resolution and fork-choice interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned resolveBlockId, resolveStateId, stateAfterBlock and Store.getAncestor lemmas.",
+        "priority_evidence": "Compared ETHPQ #2005 and searched for canonical parent-child skipped slot resolution."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #2005 and searched for canonical parent-child skipped slot resolution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-skipped-slot-resolution.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/beacon-skipped-slot-resolution.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The head and canonical child are witnessed, both blocks are retained, and their slots are strictly ordered. Endpoint state resolution follows the store's stateAfterBlock availability."
+}
