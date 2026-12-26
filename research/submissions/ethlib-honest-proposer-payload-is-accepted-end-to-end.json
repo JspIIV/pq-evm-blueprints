@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At Glamsterdam, a payload built from the proposer's own forkchoice update passes the whole envelope check, and nodes accept it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHonestPayload.result proves the following. Take a proposer at Glamsterdam that prepares its forkchoice update and payload attributes with prepareExecutionPayloadGloas. Its execution layer is on the head of that update, and buildPayload builds a payload from those attributes, with any transactions and builder choices. The builder puts that payload in its beacon form, makes the bid from it, and reveals it in an envelope whose signature passes the signature check. If the block with that bid passes block processing and commits to its post state, then the envelope passes verifyExecutionPayloadEnvelope in full, where the answer of the execution engine is that of the execution layer of the same chain. So every node with that execution layer that holds the block and finds its blob data accepts the envelope in its fork choice, and then counts the payload as verified. The time, the slot number, the withdrawals, the parent beacon root and the answer of the engine are all proved here. None of them is assumed.",
+  "novelty": "SOUNDNESS.md says twice that this part is missing: at L7513, no theorem covers the payload that the execution layer builds, and at L7603, the same for Gloas. At L7616 it adds that no theorem shows that an honest payload meets the slot, the time and the withdrawals. EthLib has the two halves. On the consensus side, verifyExecutionPayloadEnvelope_of_payloadForSlot takes the time, slot number and withdrawals as premises, and the answer of the engine as another one. envelopePayloadForSlot_of_prepareExecutionPayloadGloas derives the first three only for a payload that is assumed to carry the attributes. On the execution side, stateTransition_of_buildPayload and buildPayload_fields speak of a built block and know no beacon state. The new steps are these. The beacon form of the built payload is read back by payloadBlock as exactly the built block (block_back), at the active fork, with the requests, access list, slot number and parent beacon root in place. The parent root that the envelope names is that of the attributes, because the block passes the header step. And the parent of the built block is the head of the update, so the bid builds on that head. With them all four premises are discharged. The checks of the roots and of the bid come from getExecutionPayloadEnvelope_checks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestBuilder.lean",
+      "relationship": "verifyExecutionPayloadEnvelope_of_payloadForSlot assumes the time, slot number and withdrawals of the payload and the answer of the engine, and proves the signature check for a BLS signer. Here those premises are proved, and the signature check is the premise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/PreparePayload.lean",
+      "relationship": "envelopePayloadForSlot_of_prepareExecutionPayloadGloas assumes a payload that carries the attributes, and names no execution layer that builds one. It is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/BuildPayload.lean",
+      "relationship": "stateTransition_of_buildPayload, buildPayload_fields and toBlock_of_buildPayload describe the built block inside the execution layer. They have no beacon payload, bid or envelope."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/ExecutionEngine.lean",
+      "relationship": "executionEngine_accepts_iff_of_gloas says when the engine accepts a request. It does not show that a built payload gives such a request."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestPayloadEnvelope.lean",
+      "relationship": "onExecutionPayloadEnvelope_ok_iff_of_honest_pq lists the slot, time, withdrawals and engine answer as open conditions, for later forks. They are proved here at Glamsterdam."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5643",
+      "relationship": "Merged: when a bid on the prepared update passes the bid step. It stops at the bid, and has no built payload and no envelope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5887",
+      "relationship": "Open: the same question from Capella to Fulu, where a block carries its payload and there is no bid or envelope. It ends at the execution step of a block; here the bid, the envelope and the fork choice of Glamsterdam are covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5997",
+      "relationship": "Open: from Gloas on, envelope checks and fork choice admission from the prepared update. Its admission keeps the acceptance of the payload by the execution engine as a condition, and it builds no payload. Here buildPayload builds it and that acceptance is proved."
+    }
+  ],
+  "research_direction": "Closes the gap of SOUNDNESS.md L7513 and L7603: joins the payload build of the execution layer to the envelope check of the beacon chain.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for prepareExecutionPayloadGloas, buildPayload, stateTransition_of_buildPayload, EnvelopePayloadForSlot, honest proposer, honest builder and self-built payload, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests treat the update alone, such as 2654 and 2886, the bid step, 5643, or the build alone, such as 2480. None follows a built payload to the envelope check. Open pull requests near it were read again on 2026-12-26: 5887 covers Capella to Fulu, and 5997 keeps the answer of the engine as a condition.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/PreparePayload.lean",
+        "title": "EthLib, the forkchoice update of a proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines prepareExecutionPayloadGloas and its attributes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for prepareExecutionPayloadGloas, buildPayload, stateTransition_of_buildPayload, EnvelopePayloadForSlot, honest proposer, honest builder and self-built payload, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests treat the update alone, such as 2654 and 2886, the bid step, 5643, or the build alone, such as 2480. None follows a built payload to the envelope check. Open pull requests near it were read again on 2026-12-26: 5887 covers Capella to Fulu, and 5997 keeps the answer of the engine as a condition.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/BuildPayload.lean",
+        "title": "EthLib, the build of a payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines buildPayload, the build of the execution layer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for prepareExecutionPayloadGloas, buildPayload, stateTransition_of_buildPayload, EnvelopePayloadForSlot, honest proposer, honest builder and self-built payload, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests treat the update alone, such as 2654 and 2886, the bid step, 5643, or the build alone, such as 2480. None follows a built payload to the envelope check. Open pull requests near it were read again on 2026-12-26: 5887 covers Capella to Fulu, and 5997 keeps the answer of the engine as a condition.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L7513, L7603 and L7616 state that no theorem covers the payload that the execution layer builds."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for prepareExecutionPayloadGloas, buildPayload, stateTransition_of_buildPayload, EnvelopePayloadForSlot, honest proposer, honest builder and self-built payload, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests treat the update alone, such as 2654 and 2886, the bid step, 5643, or the build alone, such as 2480. None follows a built payload to the envelope check. Open pull requests near it were read again on 2026-12-26: 5887 covers Capella to Fulu, and 5997 keeps the answer of the engine as a condition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-proposer-payload-is-accepted-end-to-end.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-proposer-payload-is-accepted-end-to-end.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Only Glamsterdam is covered: buildPayload builds nothing from the next fork on, and before Glamsterdam there is no envelope. The block with the bid is assumed to pass block processing, and to commit to its post state. The signature of the envelope is a premise: that an honest BLS signature passes is already a theorem of EthLib, verifyExecutionPayloadEnvelopeSignature_of_sign. The checking node must have the same execution chain as the builder. The premises on the parent are those of the EthLib theorem used: the two hashes of the latest bid differ, and on a full parent the block carries the requests of the payload in the store. The count of the expected withdrawals must fit the word mixed into their root. The commitments must match the blob transactions, and the availability of the blob data is a premise. The payload must have an Engine API form, so its numbers must fit 64 bits. Delivery of the envelope in time is not covered. The theorem is about EthLib's definitions, not about another client."
+}
