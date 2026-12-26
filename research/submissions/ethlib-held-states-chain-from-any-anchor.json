@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every state a store keeps ends a chain from its anchor, also after invalid payload removals, and the finality answers are right exactly when the anchor is",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHeldStatesChain.result proves the following. Build an EthLib fork choice store from any anchor block and anchor state. Then run any handlers in any order, each at the fork of its own object, and remove invalid payloads with onInvalidPayload at any point, any number of times. (1) Each state that the store then keeps, for a block or for a checkpoint, is at the end of a chain of slots, upgrades and blocks from the anchor state. (2) Consider the finality checkpoints that the Beacon API answers for every state identifier, at every store of every such run. Each of them at epoch 0 has the zero root, as the Beacon API asks, if and only if the three checkpoints of the anchor state have this property. So a node that starts from a checkpoint sync state can decide this with three comparisons on that state, without knowing the chain behind it. An anchor whose three checkpoints are after epoch 0 always passes.",
+  "novelty": "SOUNDNESS.md of EthLib at the pinned commit says that no theorem yet ties the states that a store keeps, from any anchor, to a chain, so the finality answers of the API are not covered. Part 1 is that tie, for block states and checkpoint states alike, over every fork. The current development version of EthLib has since covered the answers of a reachable store when a chain from the Phase 0 genesis state reaches the anchor. It still lists two gaps: for a checkpoint sync anchor the node cannot check that chain, and stores after invalid payload removals are not covered. This theorem closes both. It replaces the chain from genesis by a condition on the anchor state alone, shows that no weaker condition works, and lets removals happen between any two steps. A checkpoint state can outlive its block after a removal, so the induction carries the chain itself and not a link to the block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/StateQueries.lean",
+      "relationship": "finalityCheckpoints_of_genesis_chainSteps covers each state on a chain from genesis. It does not speak of a store. The development version adds finalityCheckpoints_of_resolveStateId, for a store without removals whose anchor a chain from genesis reaches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4080",
+      "relationship": "Merged: answers by state root and light client bootstraps on stores with invalid payloads, at the fork of the anchor. It covers neither the finality checkpoints nor the checkpoint states nor other forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4516",
+      "relationship": "Merged: each held block state keeps one balance per validator, at the fork of the anchor and without removals. This result gives the whole chain behind each held state, from which such properties follow."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5564",
+      "relationship": "Open: a state query before Gloas never answers code 500. It is about the error code, not about the value of the checkpoints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4907",
+      "relationship": "Merged after this work was checked: a finality answer by state from a reachable store reports a zero root at epoch 0, when the anchor has a chain from deposit genesis and the handlers run at the fork of the anchor. Here the anchor is any state, handlers of later forks and removals of invalid payloads are allowed, and the property holds exactly when three checkpoints of the anchor state have it."
+    }
+  ],
+  "research_direction": "Ties each state that an EthLib store can serve to a chain from its anchor, and decides when the finality answers are right.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for finality checkpoints, onInvalidPayload, invalid payload, Store.Reachable, ChainStep and checkpoint sync, and the current EthLib sources. The nearest hits are 4080, 4516 and 5564. None ties the states of a store to a chain, and none covers the finality answers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/StateQueries.lean",
+        "title": "EthLib, the state queries of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines finalityCheckpoints, the answer that the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for finality checkpoints, onInvalidPayload, invalid payload, Store.Reachable, ChainStep and checkpoint sync, and the current EthLib sources. The nearest hits are 4080, 4516 and 5564. None ties the states of a store to a chain, and none covers the finality answers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib, the fork choice after an invalid payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onInvalidPayload, which the theorem allows between any two steps."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for finality checkpoints, onInvalidPayload, invalid payload, Store.Reachable, ChainStep and checkpoint sync, and the current EthLib sources. The nearest hits are 4080, 4516 and 5564. None ties the states of a store to a chain, and none covers the finality answers.",
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/apis/beacon/states/finality_checkpoints.yaml",
+        "title": "Beacon APIs, getStateFinalityCheckpoints",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ],
+        "relationship": "Asks for epoch 0 and the zero root when finality is not yet achieved."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for finality checkpoints, onInvalidPayload, invalid payload, Store.Reachable, ChainStep and checkpoint sync, and the current EthLib sources. The nearest hits are 4080, 4516 and 5564. None ties the states of a store to a chain, and none covers the finality answers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-held-states-chain-from-any-anchor.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-held-states-chain-from-any-anchor.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Each step of the chain may use its own setting of the signature checks and its own execution engine, as the handlers of the run do. The theorem does not say that an anchor state is honest. It covers the checkpoints at epoch 0 only, and not the encoding of the answer. The payload removal is that of the fork choice store."
+}
