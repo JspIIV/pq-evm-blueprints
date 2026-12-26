@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork choice: the block a proposer builds on, re-org or not, descends from the justified block unless the head is that block (SOUNDNESS.md:6317)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibProposerHeadOnJustified.result proves the following. Take any preset, any fork, any configuration and any store. Let getHead of the store return a head node, and let getProposerHead of the store return a node for that head at any slot. Then the root of that node descends from the root of the justified checkpoint of the store, as isAncestor reads it at pending status. The only exception is exact: the head root is the justified checkpoint root itself and the node is the parent of the head block. No hypothesis on how the store was reached is needed.",
+  "novelty": "SOUNDNESS.md says that the honest proposal duty ProposalAt fixes the head as the parent, and that the honest validator guide also lets a proposer build on the parent of a late head, which ProposalAt does not cover. EthLib proves that the head descends from the justified checkpoint block (isAncestor_getHead) and classifies the answer of getProposerHead (getProposerHead_ok_iff, getProposerHead_ok), but no theorem says where the re-org parent lies relative to justification. This lemma closes that ancestry question for both branches of getProposerHead, the late weak head branch and the equivocating proposer branch, and names the single case left, so a proposal on the re-org parent keeps the justified checkpoint on its chain whenever the head is not the justified block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1994",
+      "relationship": "Open: a classification of each test inside getProposerHead. It describes when the parent is chosen, not where the parent lies relative to the justified checkpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2917",
+      "relationship": "Closed: single-slot re-org and equivocation bypass classification of the proposer head. Same local view, no ancestry statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5314",
+      "relationship": "Open: getProposerHead has no answer while the store holds only its anchor. A failure case of the same function, disjoint from this ancestry result."
+    }
+  ],
+  "research_direction": "Extends the justification ancestry of the fork choice head to the block an honest proposer builds on, re-org included.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for getProposerHead, proposer head, re-org with justified, parent of a late head and SOUNDNESS 6317. The nearest hits are 1994, 2917, 1688 and 5314, all about the tests or failures of getProposerHead. None relates its answer to the justified checkpoint. The sentence on the uncovered re-org parent is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6317",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the proposal duty does not cover a proposer that builds on the parent of a late head."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for getProposerHead, proposer head, re-org with justified, parent of a late head and SOUNDNESS 6317. The nearest hits are 1994, 2917, 1688 and 5314, all about the tests or failures of getProposerHead. None relates its answer to the justified checkpoint. The sentence on the uncovered re-org parent is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/ProposerHead.lean",
+        "title": "EthLib, proposer head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getProposerHead with its two branches that return the parent node."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for getProposerHead, proposer head, re-org with justified, parent of a late head and SOUNDNESS 6317. The nearest hits are 1994, 2917, 1688 and 5314, all about the tests or failures of getProposerHead. None relates its answer to the justified checkpoint. The sentence on the uncovered re-org parent is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Head.lean",
+        "title": "EthLib, proofs on the fork choice head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives isAncestor_getHead, the head descends from the justified checkpoint block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for getProposerHead, proposer head, re-org with justified, parent of a late head and SOUNDNESS 6317. The nearest hits are 1994, 2917, 1688 and 5314, all about the tests or failures of getProposerHead. None relates its answer to the justified checkpoint. The sentence on the uncovered re-org parent is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Ghost.lean",
+        "title": "EthLib, proofs on ancestry",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives isAncestor_parentRoot_of_ne and isAncestor_getHead_root, used to move the ancestry to the parent."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for getProposerHead, proposer head, re-org with justified, parent of a late head and SOUNDNESS 6317. The nearest hits are 1994, 2917, 1688 and 5314, all about the tests or failures of getProposerHead. None relates its answer to the justified checkpoint. The sentence on the uncovered re-org parent is still in SOUNDNESS.md at the head of the pq branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-head-descends-from-justified.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-head-descends-from-justified.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma speaks of ancestry from the justified checkpoint block only, not of the finalized checkpoint or of viability under filterBlockTree. It does not decide whether the exceptional case, a head that is the justified block and is re-orged to its parent, can occur in a reachable store; it only names it. It does not extend ProposalAt itself to the re-org parent."
+}

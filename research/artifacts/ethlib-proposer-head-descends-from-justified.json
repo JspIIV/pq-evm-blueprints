@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.Proofs.ForkChoice.Ghost",
+    "EthLib.Consensus.Proofs.ForkChoice.ProposerHead"
+  ],
+  "source": "namespace EthLibProposerHeadOnJustified\n\nopen EthLib EthLib.Base EthLib.Consensus\n\nvariable {preset : Preset} {fork : Fork}\n\n/-- The block that a proposer builds on, from the head of its store, descends from the justified\ncheckpoint block, unless the head is that block itself and the proposer builds on its parent. -/\ntheorem result {config : Config} {store : Store preset}\n    {head chosen : ForkChoiceNode} {slot : Slot}\n    (found : store.getHead config fork = .ok head)\n    (built : store.getProposerHead config fork head slot = .ok chosen) :\n    store.isAncestor fork ⟨chosen.root, .pending⟩ ⟨store.justifiedCheckpoint.root, .pending⟩ = .ok true ∨\n      (head.root = store.justifiedCheckpoint.root ∧\n        ∃ block, store.blocks[head.root]? = some block ∧ chosen.root = block.parentRoot) := by\n  have onHead : store.isAncestor fork ⟨head.root, .pending⟩\n      ⟨store.justifiedCheckpoint.root, .pending⟩ = .ok true := by\n    rw [← Store.isAncestor_getHead_root found]\n    exact Store.isAncestor_getHead found\n  rcases Store.getProposerHead_ok built with rfl | ⟨block, parent, known, _, rfl, _⟩\n  · exact .inl onHead\n  · by_cases same : head.root = store.justifiedCheckpoint.root\n    · exact .inr ⟨same, block, known, rfl⟩\n    · obtain ⟨_, _, _, descends⟩ := Store.isAncestor_parentRoot_of_ne known onHead same\n      exact .inl descends\n\nend EthLibProposerHeadOnJustified\n",
+  "theorem": "EthLibProposerHeadOnJustified.result",
+  "dependencies": []
+}
