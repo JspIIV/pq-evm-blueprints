@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Following eth_getFilterChanges is as good as asking again: over any reorgs the client holds exactly the list that eth_getLogs returns",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPolledLogs.result proves the following. Take a client that installs a log filter with eth_newFilter, from a block number to the head of the chain, for any addresses and topics. It reads its first logs with eth_getFilterLogs, and then only polls with eth_getFilterChanges. At each answer it drops every log that is reported as removed, which it finds by block hash and log index, and appends the other reported logs. Between two polls the chain may grow, shrink or switch to another branch, any number of times, and the node may serve other requests. Then at every poll whose head reaches the first block of the range, the list of the client is exactly the answer of eth_getLogs for that filter at that moment, and of eth_getFilterLogs: the same logs, each as often, in the same order. No log is lost, none is left behind from an abandoned branch, and none comes twice.",
+  "novelty": "The theorems of EthLib speak of one poll. Filter.changes_removed_sound, changes_added_sound and their two completeness forms say which logs a single answer reports, as membership in a list. SOUNDNESS.md L10297 to L10310 describes the same. No theorem there relates a poll to eth_getLogs, says what a client has after several polls, or speaks of order or repeats. The new content is an invariant of the client over any number of polls. Its main step is fork_point: two canonical chains, linked by parent hashes from one height, are one shared first part followed by two ends with no block in common. So the blocks that left are exactly the end of the old chain, and those that entered are exactly the end of the new one (poll_split). This is why dropping and appending is enough, with no sorting, and why the list agrees in order and not only as a set (poll_step). The induction then runs through the filter table of the node, from the install over each poll.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean",
+      "relationship": "Says which logs one poll reports, by membership, and how the filter table moves. It has no run of polls, no client and no link to eth_getLogs. Its changes_eq_ok and find_install are used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean",
+      "relationship": "Describes the answer of eth_getLogs at one view. Its range theorem is used here for the final list; it does not speak of changes between views."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/View.lean",
+      "relationship": "Gives the numbers and parent hashes of one valid view. The comparison of two views at their fork point is new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4731",
+      "relationship": "Open: for one fixed block hash, the reports of its logs over the polls alternate between added and removed. It treats one block alone, and does not give the list of a client or the answer of eth_getLogs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5105",
+      "relationship": "Open: which blocks leave and enter in one poll, and when the methods succeed. It covers a single poll. 4810 is its earlier open form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4918",
+      "relationship": "Open: install, uninstall and poll as steps of the filter table. It does not say what the reported logs add up to."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5611",
+      "relationship": "Merged: compares two pending transaction filters on one batch. It has no logs and no reorg."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4735",
+      "relationship": "Closed: joins two intervals of eth_subscribe for pending transactions, with no log list over a reorg."
+    }
+  ],
+  "research_direction": "Joins two RPC methods of EthLib: the changes that a filter poll reports, summed over any reorgs, give the answer of eth_getLogs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_getFilterChanges, eth_getFilterLogs, eth_newFilter, FilterChanges, eth_getLogs, eth_subscribe and reorg, and the SOUNDNESS.md and proofs of EthLib. The nearest, 4731, follows the logs of one fixed block over the polls. 4810, 5105 and 4918 classify the filter table and one poll. None compares what a client has gathered with the answer of eth_getLogs.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean",
+        "title": "EthLib, the filters that a node keeps",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Filter.changes, FilterTable.install, FilterTable.poll and FilterTable.logs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_getFilterChanges, eth_getFilterLogs, eth_newFilter, FilterChanges, eth_getLogs, eth_subscribe and reorg, and the SOUNDNESS.md and proofs of EthLib. The nearest, 4731, follows the logs of one fixed block over the polls. 4810, 5105 and 4918 classify the filter table and one poll. None compares what a client has gathered with the answer of eth_getLogs.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean",
+        "title": "EthLib, the log filter and eth_getLogs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines ChainView.getLogs and the blocks that a range reads."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_getFilterChanges, eth_getFilterLogs, eth_newFilter, FilterChanges, eth_getLogs, eth_subscribe and reorg, and the SOUNDNESS.md and proofs of EthLib. The nearest, 4731, follows the logs of one fixed block over the polls. 4810, 5105 and 4918 classify the filter table and one poll. None compares what a client has gathered with the answer of eth_getLogs.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L10297 to L10310 describe one poll. No sentence there speaks of the sum of several polls."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_getFilterChanges, eth_getFilterLogs, eth_newFilter, FilterChanges, eth_getLogs, eth_subscribe and reorg, and the SOUNDNESS.md and proofs of EthLib. The nearest, 4731, follows the logs of one fixed block over the polls. 4810, 5105 and 4918 classify the filter table and one poll. None compares what a client has gathered with the answer of eth_getLogs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-polled-logs-equal-get-logs-over-any-reorgs.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-polled-logs-equal-get-logs-over-any-reorgs.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The filter starts at a block number and ends at the head, by an omitted bound or the tag latest. A filter that ends at the tag safe or finalized is not covered: a poll leaves that end open and reports logs above it. The views are valid chain views in the sense of EthLib. The node keeps one record for each block hash across two views in a row; this is a premise, since a record holds receipts and a state next to its block. No view has pruned the first block of the range, as eth_getLogs would then answer with an error. Each poll of the statement answers: a poll that fails leaves the filter as it was, so the client asks again. The client must see every answer once and in order. The result is about the lists of logs that EthLib writes as JSON, and does not include the reading of that JSON by the client. That a poll reports removed logs, with the flag, is EthLib's reading of the source. The theorem is about EthLib's definitions, not about another client."
+}
