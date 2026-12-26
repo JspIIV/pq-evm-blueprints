@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A run of blocks from the genesis of a genesis file keeps every base fee below 2^256, with no premise on the base fee of the genesis",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGenesisFileBaseFee.result proves the following. SOUNDNESS.md says at line 13057 that ChainRun.baseFee_lt_two_pow_256 bounds every base fee from London along a run only when the chain gives its first block a base fee below 2^256, and that this premise stays because a genesis can set any base fee. This lemma removes the premise for every chain that starts at the genesis of a genesis file. If GenesisFile.read accepts a file with parameters params and allocation alloc, genesis at any fork builds the block g from them, the last recent block of the chain is the header of g, and ChainRun holds for the chain and a list of blocks, then every block of the list at London or later has a base fee below 2^256. The reader bounds the base fee of the file at 2^256, the genesis header copies it and uses no gas, so the base fee it passes on does not rise above it, and before London the next block takes INITIAL_BASE_FEE. The second part shows that the file is what discharges the premise: for any parameters with a gas limit below 2, as the parameters of eth_genesis_block may give, the base fee that a London genesis passes on equals the base fee of its parameters, so a base fee of 2^256 or more there reaches the first block of the run.",
+  "novelty": "BaseFeeChain.lean keeps the premise first as a hypothesis of ChainRun.baseFee_lt_two_pow_256, and its doc says that a genesis can set any base fee. The genesis file reader bounds the base fee with readBounded at 256 bits, but no theorem reads that bound: the proofs of GenesisFile.lean cover only the allocation. The proof here gives the bound of readParams on the base fee, the gas used and base fee of the genesis header, the base fee that header passes on through calculateBaseFeePerGas_le_self, and joins them to the chain theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BaseFeeChain.lean",
+      "relationship": "ChainRun.baseFee_lt_two_pow_256 is the run theorem with the premise on the first base fee. The lemma here discharges that premise for a genesis read from a file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/GenesisFile.lean",
+      "relationship": "read_alloc and the lemmas after it describe the allocation that a genesis file reads. Nothing there reads the header fields; the lemma here reads the base fee bound of readParams."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4465",
+      "relationship": "Merged record on the number reader of the genesis file reader and its storage reader. It does not join the reader to the base fee of a run of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4930",
+      "relationship": "Open record on the mixHash spellings of a genesis file. It is about admission of the file, not about the base fee along the chain."
+    }
+  ],
+  "research_direction": "Lifts a premise of the base fee bound along a run of execution blocks for chains that start at a genesis file.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the bodies of all open, merged and closed track pull requests on 2026-12-22 for baseFee_lt_two_pow_256, ChainRun.baseFee, BaseFeeChain, expectedBaseFeeAcross, INITIAL_BASE_FEE, GenesisFile, readBounded and calculateBaseFeePerGas_lt_two_pow_256. The only hits are 4465 and 4930 on the genesis file reader and 2296 on header checks; none joins the genesis file to the base fee of a run.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, the base fee along a run of blocks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Line 13057 states that the premise on the first base fee stays because a genesis can set any base fee."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open, merged and closed track pull requests on 2026-12-22 for baseFee_lt_two_pow_256, ChainRun.baseFee, BaseFeeChain, expectedBaseFeeAcross, INITIAL_BASE_FEE, GenesisFile, readBounded and calculateBaseFeePerGas_lt_two_pow_256. The only hits are 4465 and 4930 on the genesis file reader and 2296 on header checks; none joins the genesis file to the base fee of a run."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-genesis-file-base-fee-premise.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-genesis-file-base-fee-premise.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The chain must hold the genesis header as its last recent block when the run starts; a chain that starts from a later checkpoint still needs the premise. The second part assumes a gas limit below 2 to fix the base fee exactly; it does not build a run that passes the transition from such a genesis."
+}
