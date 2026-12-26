@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact JSON-RPC batch response positions with repeated request IDs",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, RpcBatchResponsePositions.result proves the following. For an input item at position i whose answerJson result is some answer, ChainView.serve returns a response array. The answer occurs at the position equal to the number of responding inputs before i. The array is the input filtered and mapped through answerJson, and its size equals the count of responding items.",
+  "novelty": "The prefix count gives a positional correspondence for each response in the actual serve entry point, including mixed batches and repeated request IDs. It supports aligning responses with inputs without requiring unique IDs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4285",
+      "relationship": "Characterizes when serve is silent. This result determines the position of each response and the array size for a responding batch."
+    }
+  ],
+  "research_direction": "Execution JSON-RPC batch response ordering and interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned ChainView.serve and ChainView.answerJson in the execution JSON-RPC model.",
+        "priority_evidence": "Compared ETHPQ #4285 and searched for JSON-RPC batch prefix response positions."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #4285 and searched for JSON-RPC batch prefix response positions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/jsonrpc-batch-response-positions.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/jsonrpc-batch-response-positions.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The batch has a witnessed responding input. Position refers to the ordered array produced by EthLib, and the result makes no assertion about response order in other JSON-RPC implementations."
+}
