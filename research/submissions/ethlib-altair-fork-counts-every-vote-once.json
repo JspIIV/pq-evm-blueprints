@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The Altair fork loses no vote and credits no validator without one: its first flags are exactly those earned by the attestations of the last Phase 0 epoch",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibAltairForkVotes.result proves the following. Let one slot take a Phase 0 state to an Altair state, so the slot ends the last epoch of Phase 0 and runs the upgrade. Take the attestations that the Phase 0 state holds for its current epoch. Then the Altair state gives each of them a list of earned flags and a list of signers, with no error. For every position in the registry and each of the three flags, the flag of the previous epoch is set in the Altair state exactly when one of these attestations earns that flag and has the validator at that position among its signers. No flag of the new epoch is set. This holds for every preset, every configuration and every Phase 0 state from which the slot succeeds.",
+  "novelty": "Phase 0 stores votes as pending attestations. Altair stores three flags for each validator. The fork turns one form into the other once, right after the epoch step has moved the pending attestations from the current epoch to the previous one. EthLib proves that a target flag after the upgrade comes from some vote, and that a set flag belongs to an active validator. Both go one way and allow a vote to be lost. No theorem says that every vote reaches its signers, and none covers the source and head flags. This proof gives an equivalence for all three flags, over the whole slot and not only the upgrade, with flags and signers read from the final Altair state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/TargetUpgrades.lean",
+      "relationship": "TargetFlagsVoted.of_upgradeToAltair: a target flag of the first Altair state comes from a vote for the link of its epoch. One direction, target flag only."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/FlagsActive.lean",
+      "relationship": "Shows that the upgrade sets flags only at active signers. It does not say which flags, nor that each signer gets them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Committees.lean",
+      "relationship": "processEpoch_pendingRotation: the epoch step moves the pending attestations of the current epoch to the previous one. Used in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2327",
+      "relationship": "Closed: the stages of upgradeToAltair in order, with their first errors, and one step of the flag fold. It does not say which flags the whole fold leaves, and does not include the epoch step before it."
+    }
+  ],
+  "research_direction": "Shows that the change from pending attestations to participation flags at the Altair fork keeps every vote and invents none.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeToAltair, translateAttestation, Altair fork, first Altair, and pending attestations with flags, and the current SOUNDNESS.md of EthLib. The nearest hit is 2327, closed, on the stages of the upgrade. None proves which flags the first Altair state holds.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, the upgrades of the state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines upgradeToAltair and translateAttestation."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeToAltair, translateAttestation, Altair fork, first Altair, and pending attestations with flags, and the current SOUNDNESS.md of EthLib. The nearest hit is 2327, closed, on the stages of the upgrade. None proves which flags the first Altair state holds.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/ForkBoundary.lean",
+        "title": "EthLib, slots across a fork",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines advanceSlotAcross, which runs the epoch step and then the upgrade."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeToAltair, translateAttestation, Altair fork, first Altair, and pending attestations with flags, and the current SOUNDNESS.md of EthLib. The nearest hit is 2327, closed, on the stages of the upgrade. None proves which flags the first Altair state holds.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Participation.lean",
+        "title": "EthLib, the participation flags",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the flags that an attestation earns, and how a flag is set and read."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeToAltair, translateAttestation, Altair fork, first Altair, and pending attestations with flags, and the current SOUNDNESS.md of EthLib. The nearest hit is 2327, closed, on the stages of the upgrade. None proves which flags the first Altair state holds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-altair-fork-counts-every-vote-once.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-altair-fork-counts-every-vote-once.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It covers the attestations that the Phase 0 state holds for its current epoch. Those for the previous epoch are settled by the last epoch step of Phase 0, which this proof does not describe. It assumes that the slot succeeds, and does not show that it does. An attestation can earn no flag, when it is late or its roots do not match, and then it sets none. A position is an index in the registry, and the signers come from the committees of the Altair state."
+}
