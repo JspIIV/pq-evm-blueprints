@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Committees cut from a supplied shuffle seat every validator once exactly when no position repeats, and a repeat always leaves a validator out",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSuppliedShuffleSeats.result proves the following. EthLib's shuffledCommittee cuts one committee from shuffled positions that the caller supplies. Take a list of validators without repeats and a positive count, and suppose that every committee below the count is cut with success. Then three facts hold. (1) The committees together are a rearrangement of the list if and only if the supplied positions at the first n places are distinct, for n validators. (2) No validator has two seats if and only if those positions are distinct. (3) Some validator has no seat in any committee if and only if two of those positions are equal. No bound on the positions is assumed, since the cuts already imply it. The theorem also gives a case where the cuts succeed and the shuffle is wrong: for the validators 7 and 9, positions 0 and 0, and two committees, both cuts succeed, validator 7 sits in both and validator 9 in neither.",
+  "novelty": "SOUNDNESS.md of EthLib says that the reads of shuffledCommittee can succeed even if two positions are equal, so a successful cut alone does not show that the supplied shuffle is a permutation. It leaves open what then decides it. This theorem gives the exact test: once the cuts succeed, distinct positions are both enough and needed. EthLib's computeCommittee_partition covers only the shuffle that EthLib computes itself, where the positions are a permutation by construction. For supplied positions EthLib has the conditions for one cut to succeed or fail, and no statement on all committees together.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ShufflePermutation.lean",
+      "relationship": "computeCommittee_partition shows that the committees of the computed shuffle rearrange the list. shuffledCommittee_eq_ok_iff states when one cut from supplied positions succeeds, and this proof uses it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2471",
+      "relationship": "Closed, not merged: the committees of a supplied shuffle, joined, equal the reads of all places in order. It does not say when those reads hold every validator once, or that a repeat leaves a validator out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3584",
+      "relationship": "Merged: the committee, index and slot of one validator, in closed form, for the computed shuffle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1980",
+      "relationship": "Merged: the value and first error of the beacon committee of a state, for the computed shuffle."
+    }
+  ],
+  "research_direction": "Decides when committees cut from a cached or supplied shuffle give each validator exactly one seat.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for shuffledCommittee and for a permutation of the active indices, and the current EthLib sources and SOUNDNESS.md. The hits are 3584, 2471, 1980 and 610. None decides when committees from supplied positions seat every validator once.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Shuffle.lean",
+        "title": "EthLib, the shuffle and the committees",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines shuffledCommittee, the function that the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for shuffledCommittee and for a permutation of the active indices, and the current EthLib sources and SOUNDNESS.md. The hits are 3584, 2471, 1980 and 610. None decides when committees from supplied positions seat every validator once.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ShufflePermutation.lean",
+        "title": "EthLib, proofs on the shuffle and the committees",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the exact success condition of one cut, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for shuffledCommittee and for a permutation of the active indices, and the current EthLib sources and SOUNDNESS.md. The hits are 3584, 2471, 1980 and 610. None decides when committees from supplied positions seat every validator once."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-supplied-shuffle-seats-everyone-once.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-supplied-shuffle-seats-everyone-once.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The list of validators must have no repeats, as the active validators of a state do. The theorem does not say that distinct positions are the shuffle of the right seed; it says only that everyone then has one seat. EthLib's own callers compute the positions, so this is not a defect in them."
+}
