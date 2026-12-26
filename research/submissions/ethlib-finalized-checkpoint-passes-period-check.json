@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A client that starts from a checkpoint a chain finalized passes the root check with any settled state of that epoch, and no other root does",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFinalizedCheckpointPassesPeriodCheck.result proves the following. Take a preset whose buffer of block roots covers two epochs, and a chain that starts at a genesis built from deposits. Take a checkpoint that some state of the chain holds as justified or finalized, whose epoch starts after slot zero. Take any earlier state of this chain in the epoch of the checkpoint from which the chain moves on by a slot, so the state after the block of its slot, if there is one. Then checkpointBlockRoot gives the root of the checkpoint on that state. This holds at the first slot of the epoch and at every later one, with or without a block at the first slot. So isWithinWeakSubjectivityPeriod with this state succeeds exactly when the period and the current slot of the store can be computed and the end of the period fits in 64 bits, and it then answers whether the current epoch is at most that end. With the same state, every other root for that epoch is refused with blockRootMismatch, which names the refused root and the root of the checkpoint.",
+  "novelty": "SOUNDNESS.md, at lines 5715 to 5726 of the pinned commit, states the check and two theorems on the state that a client supplies: the post state of a block at the first slot, with the root of that block, and the state at an empty first slot, with the root of the last block before it. The second assumes that the state root of that block is not zero. Both speak of a block near the state, and neither says that a checkpoint which the chain later justifies or finalizes has this root. For a state after the first slot, the library only says that the check reads the buffer of roots. This lemma joins the check to finality. It covers all three cases at once, for the checkpoint that the chain really finalizes, across fork boundaries, and with no assumption on a zero state root, because the slot step fills the header by the same rule as the check. It also gives the converse: with such a state no other root passes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2247",
+      "relationship": "Merged: classifies the order of the checks in isWithinWeakSubjectivityPeriod for any state. It has no chain and no finalized checkpoint, and does not say that a finalized checkpoint passes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4530",
+      "relationship": "Merged: a run records one block root for each slot, used for the withhold rule of a builder. This lemma relates the root to the checkpoints and to the check at startup, also at the first slot, where the root is not recorded yet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4816",
+      "relationship": "Open: relates the recorded state roots of a run to its states. It is about state roots, not checkpoints or the check of a period."
+    }
+  ],
+  "research_direction": "Joins the startup check of a weak subjectivity checkpoint to the finality of the chain that it comes from.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for isWithinWeakSubjectivityPeriod, checkpointBlockRoot, weak subjectivity with header or state, ChainRoots, finalized checkpoint with block root, and lines 5715 to 5726 of the notes. The nearest hits are 2247, 4530 and 4816. None relates a justified or finalized checkpoint to the startup check.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5711-L5726",
+        "title": "EthLib, soundness notes on the check of a weak subjectivity checkpoint",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the check, its two theorems on the first slot and the assumption on the state root."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for isWithinWeakSubjectivityPeriod, checkpointBlockRoot, weak subjectivity with header or state, ChainRoots, finalized checkpoint with block root, and lines 5715 to 5726 of the notes. The nearest hits are 2247, 4530 and 4816. None relates a justified or finalized checkpoint to the startup check.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/WeakSubjectivity.lean",
+        "title": "EthLib, the weak subjectivity period and its check",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkpointBlockRoot and isWithinWeakSubjectivityPeriod."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for isWithinWeakSubjectivityPeriod, checkpointBlockRoot, weak subjectivity with header or state, ChainRoots, finalized checkpoint with block root, and lines 5715 to 5726 of the notes. The nearest hits are 2247, 4530 and 4816. None relates a justified or finalized checkpoint to the startup check.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean",
+        "title": "EthLib, proofs on the roots that a chain records",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives ChainRoots and its step lemma, on which the proof builds."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for isWithinWeakSubjectivityPeriod, checkpointBlockRoot, weak subjectivity with header or state, ChainRoots, finalized checkpoint with block root, and lines 5715 to 5726 of the notes. The nearest hits are 2247, 4530 and 4816. None relates a justified or finalized checkpoint to the startup check.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RootLinks.lean",
+        "title": "EthLib, proofs on the links between roots",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the header and the recorded root after one slot across forks."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for isWithinWeakSubjectivityPeriod, checkpointBlockRoot, weak subjectivity with header or state, ChainRoots, finalized checkpoint with block root, and lines 5715 to 5726 of the notes. The nearest hits are 2247, 4530 and 4816. None relates a justified or finalized checkpoint to the startup check."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-finalized-checkpoint-passes-period-check.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-finalized-checkpoint-passes-period-check.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The state must be the last one of its slot on the chain. At the first slot of the epoch, the state before the block of that slot still names the block before it, so it is excluded. The checkpoint of epoch zero is excluded too, since a genesis state holds it with a zero root. The lemma does not say that the period can be computed for every state, and it does not judge whether the state itself is honest. The chain starts at a genesis built from deposits."
+}
