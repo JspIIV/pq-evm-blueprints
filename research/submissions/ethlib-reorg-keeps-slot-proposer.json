@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork choice: a proposer that skips a late head and builds on its parent is still the proposer of its slot, across the upgrade to PQ too",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibReorgKeepsProposer.result proves the following. Take a store that the EthLib fork choice handlers build from an anchor whose parent block it does not know, at any fork, with one setting of the signature checks. Let getProposerHead return the node to build on for a slot, either the head or the parent of the head. Advance the state after the head and the state after the chosen block to that slot, across any upgrade on the way. Then getBeaconProposerIndex gives the same result on both states. So the validator that found itself proposer on the head is also the one that the chain of the parent expects at that slot. Two premises are on the run. The head block is before the next scheduled fork, while the slot itself may be the first slot of that fork, PQ included. And when the proposer of the head equivocated, shufflingAllowsReorg passes at the slot; from Fulu it always does. For a late head without equivocation nothing is asked, since the rule runs that test itself.",
+  "novelty": "EthLib gives the shuffling test of getProposerHead a reason in a comment: before Fulu the proposer shuffling could change at the start of an epoch, and from Fulu the proposers are fixed one epoch ahead, so the test always passes. No theorem of EthLib proves that this reason holds, that is, that a re-org which passes the test leaves the proposer of the slot in place. The library proves what the test computes, and that a single run keeps the proposers named by the lookahead. This lemma joins two branches: the state with the skipped block and the state without it. Both runs start from the state before the skipped block. From Fulu that state already names the proposer of the next slot, also when the slot starts an epoch or a fork. Before Fulu the proof shows that inside one epoch no block and no slot changes the seed, the active set or the effective balances that the draw reads. The lemma also shows where the rule alone is not enough: the branch for an equivocating proposer returns the parent without the shuffling test, so before Fulu that test must be asked for separately.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4335",
+      "relationship": "Open: characterizes the shuffling test as arithmetic, true off epoch starts and always from Fulu. Its limitations say that it does not prove proposer selection. This lemma proves the selection fact that the test stands for."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1994",
+      "relationship": "Open: classifies the tests of getProposerHead. It says when the parent is chosen, not who may propose on it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2917",
+      "relationship": "Closed: single-slot re-org and equivocation bypass of the proposer head. Same local view, no statement on the proposer of the slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5314",
+      "relationship": "Open: getProposerHead has no answer while the store holds only its anchor. A failure of the same function, disjoint from this result."
+    }
+  ],
+  "research_direction": "Proves the proposer duty stable under honest single-slot re-orgs, up to the first slot of the PQ fork.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for shufflingAllowsReorg, isShufflingStable, getProposerHead, proposer head, and a re-org together with the proposer index or duty. The nearest hits are 4335, 1994, 2917, 1688 and 5314. All describe the tests of the rule or its failures. None compares the proposer of the slot on the two branches.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/ProposerHead.lean",
+        "title": "EthLib, proposer head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getProposerHead and shufflingAllowsReorg, and gives in comments the reason that this lemma proves."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for shufflingAllowsReorg, isShufflingStable, getProposerHead, proposer head, and a re-org together with the proposer index or duty. The nearest hits are 4335, 1994, 2917, 1688 and 5314. All describe the tests of the rule or its failures. None compares the proposer of the slot on the two branches.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ProposerLookahead.lean",
+        "title": "EthLib, proofs on the proposer lookahead",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Shows that one run keeps the proposer that the lookahead names for a slot. Used here once on each branch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for shufflingAllowsReorg, isShufflingStable, getProposerHead, proposer head, and a re-org together with the proposer index or duty. The nearest hits are 4335, 1994, 2917, 1688 and 5314. All describe the tests of the rule or its failures. None compares the proposer of the slot on the two branches.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EffectiveKept.lean",
+        "title": "EthLib, proofs on effective balances inside an epoch",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Shows that a run inside one epoch keeps effective balances. Used before Fulu."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for shufflingAllowsReorg, isShufflingStable, getProposerHead, proposer head, and a re-org together with the proposer index or duty. The nearest hits are 4335, 1994, 2917, 1688 and 5314. All describe the tests of the rule or its failures. None compares the proposer of the slot on the two branches.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean",
+        "title": "EthLib, proofs on the block states of a store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Shows that each block state of a store comes from the state of its parent. Used to find the state that both branches share."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for shufflingAllowsReorg, isShufflingStable, getProposerHead, proposer head, and a re-org together with the proposer index or duty. The nearest hits are 4335, 1994, 2917, 1688 and 5314. All describe the tests of the rule or its failures. None compares the proposer of the slot on the two branches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reorg-keeps-slot-proposer.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-reorg-keeps-slot-proposer.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma is on the proposer index only. It does not prove that the rest of the block is valid on the parent, or that the new block becomes the head. The store is built at one fork, with one setting of the signature checks, and the head block comes before the next fork, so the first slot of the Fulu fork is not covered: there the test at the fork of the head does not pass. If the draw fails on one state, the lemma says that it fails the same way on the other, and it does not prove that it succeeds. It takes three facts of the preset, a nonzero epoch length, a nonzero seed lookahead, and a RANDAO history longer than the seed lookahead plus two epochs, which mainnet and minimal meet."
+}
