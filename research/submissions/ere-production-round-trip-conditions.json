@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "Accepted execution transitions do not guarantee ERE archive round trips",
+  "claim": "At block 8192, an accepted one-block Paris slice has an empty execution receipt list and meets alignment, row-count and running-total bounds with seed zero. No byte array decodes to its row with the total-difficulty column, for any header, body and receipt bytes. Another accepted Paris block at aligned height 2^64 has zero difficulty. The public writer cannot encode an archive at that start for any row data.",
+  "novelty": "Two symbolic witnesses connect execution acceptance to independent archive conditions. The reader requires pre-Paris history for the total-difficulty column, and the writer requires a representable starting block number even without that column.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6667",
+      "relationship": "Characterizes writer success. Here an accepted execution block at height 2^64 shows why execution acceptance alone does not imply index representability."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6980",
+      "relationship": "Proves round-trip rewriting after a successful read. The new counterexamples start from execution acceptance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1745",
+      "relationship": "Classifies the ERE reader. The new proof constructs an accepted execution witness for the archive column constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4566",
+      "relationship": "Proves byte uniqueness for accepted dynamic indexes. This result concerns start-number representability and reader column eligibility."
+    }
+  ],
+  "research_direction": "Execution history archive encoding and interoperability across Paris",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned stateTransition, runBody, decodeEreOf, encodeEreOf and the proof of the archive total-difficulty rule.",
+        "priority_evidence": "Reviewed the pinned execution transition, ERE exports and archive proofs alongside EthLib #6667 and #6980 and track #1745 and #4566."
+      }
+    ],
+    "discovery_basis": "Constructed witnesses from the public transition and archive entry points after comparing the existing writer success and successful-read rewrite results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ere-production-round-trip-conditions.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ere-production-round-trip-conditions.json --lean under the track Policy v7 pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The witnesses start from supplied recent parents and assume no reachability from genesis. For a pre-Paris start the running-total bound implies the index bound. Canonical header, body and slim-receipt encoding and compressed record size bounds from accepted execution remain open."
+}
