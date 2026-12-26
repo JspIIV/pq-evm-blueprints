@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon reorg depth stays above a stable finalized checkpoint (SOUNDNESS.md L11814)",
+  "claim": "A Beacon reorg emitted between two events of one receiver with a shared non-genesis finalized checkpoint has depth bounded by the old head's distance from that finalized block.",
+  "novelty": "The proof transports the old ancestor walk through block retention, derives descent to the checkpoint from both viable heads, and bounds the common-ancestor walk used to construct the public event.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1930",
+      "relationship": "The earlier proof gives exact walk depth. This theorem gives its finalized bound for reachable endpoint stores of one execution."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L11814",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11814",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L11814, public evidence, open PRs and local queue. Reviewed PR #1930."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L11814, public evidence, open PRs and local queue. Reviewed PR #1930."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-reorg-finalized-floor.json",
+    "reproduce": "Run pnp check research/submissions/beacon-reorg-finalized-floor.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "Both endpoints must have viable heads and a retained non-genesis finalized block. The result concerns emitted events for a fixed fork-choice execution."
+}
