@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork choice: the order in which attestations arrive never changes the head, across the Gloas change from epoch votes to slot votes too",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibVoteOrder.result proves the following. Take any EthLib fork choice store and two lists of attestations with the same members, in any order and with any repeats. Record the votes of each list with updateLatestMessages, each attestation at its own fork. Assume that each attestation is at the fork of its target epoch, that this epoch is the one of its slot, that the votes already held are at their forks, and that a validator that is not a known equivocator votes once for each target epoch. Then each validator has the same latest vote after both runs, and getHead gives the same result on both stores, the same head or the same error, for every configuration and at every fork rule, PQ included. The lists may mix votes from before Gloas, which are ordered by target epoch, with votes from Gloas, which are ordered by slot.",
+  "novelty": "From Gloas EthLib orders the votes of a validator by slot, before Gloas by target epoch, and between the two by epoch. A comment calls the last rule EthLib's own choice, since the source leaves it open, and says that the epoch order never contradicts the order of each fork. No theorem of EthLib proves this, and its lemmas on the record of votes take votes of one fork. This lemma proves it in the form that matters: the three rules act as one order on votes at their forks, so the vote that is kept is a function of the set of votes received. The lemma then carries this to the head. The head computation reads the votes through a tally, the weak head test and a recursive walk; the proof shows that all of it depends on the votes only by lookup, so equal lookups give an equal head, although the two maps can differ as trees. The library has no such congruence for getHead.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4033",
+      "relationship": "Closed: classifies what one recorded vote and one list of attesters do to the map. It does not compare two orders of arrival, and says nothing of the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4022",
+      "relationship": "Closed: the same update at the level of the store, with the case of two attestations. No statement for any set of attestations, and none on the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3389",
+      "relationship": "Closed: a pointwise classification of recordVote for one vote."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1304",
+      "relationship": "Merged: the choice among the children of a node does not depend on the order in which they are listed. That is the order of blocks in one store, while this lemma is on the order in which votes arrive."
+    }
+  ],
+  "research_direction": "Proves that honest nodes with the same votes share one head while the vote format changes at Gloas and on to PQ.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for updateLatestMessages, recordVote, latest message, order of attestations or votes, arrival order and order independence. The nearest hits are 4033, 4022, 3389 and 1304. The first three classify a single update, and 1304 is on the order of the children of a node. None shows that the head depends only on the set of votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Store.lean",
+        "title": "EthLib, store of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the rule by which a vote replaces an older one, and claims in a comment that the rule across Gloas never contradicts the others."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for updateLatestMessages, recordVote, latest message, order of attestations or votes, arrival order and order independence. The nearest hits are 4033, 4022, 3389 and 1304. The first three classify a single update, and 1304 is on the order of the children of a node. None shows that the head depends only on the set of votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, handlers of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines recordVote and updateLatestMessages, which record the votes of an attestation."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for updateLatestMessages, recordVote, latest message, order of attestations or votes, arrival order and order independence. The nearest hits are 4033, 4022, 3389 and 1304. The first three classify a single update, and 1304 is on the order of the children of a node. None shows that the head depends only on the set of votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead, the tally of votes and the walk whose dependence on the votes the lemma settles."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5438, for updateLatestMessages, recordVote, latest message, order of attestations or votes, arrival order and order independence. The nearest hits are 4033, 4022, 3389 and 1304. The first three classify a single update, and 1304 is on the order of the children of a node. None shows that the head depends only on the set of votes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-vote-order-never-changes-head.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-vote-order-never-changes-head.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma is on the step that records votes, updateLatestMessages, after an attestation has passed its checks. It does not prove that the checks of onAttestation pass at the same time in both runs, and it does not reorder blocks, ticks or attester slashings. The fork, target and single vote conditions are premises. A validator that breaks the last one before its slashing is known can leave the two stores with different votes, since a tie keeps the older vote. The number of slots per epoch must not be zero."
+}
