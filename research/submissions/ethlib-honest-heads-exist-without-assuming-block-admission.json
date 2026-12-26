@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib's honest nodes always have a head and admit delayed blocks: BlocksAdmitted is no longer assumed, both facts are proved together by induction on time",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHeadsExist.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. The theorem proves two facts together, up to a time. Every up-to-date honest store can compute its head. And BlocksAdmitted holds: a delayed block that passes validation at an honest store also passes the rest of the block handler there. Neither fact is a premise. The only alternatives are that two honest stores collide on one root, or that an honest store has two runs from the anchor that give direct-safety evidence. The other premises are those that EthLib's own theorem on honest heads takes, with one addition: the configuration gives the model's fork at the epochs of the honest stores.",
+  "novelty": "SOUNDNESS.md says at L6296-6303 that BlocksAdmitted is assumed and that success of the receiver's head and of the other handler steps remains unproved. EthLib's theorem that honest heads exist takes BlocksAdmitted as a premise, while the handler itself computes a head when it adds a block. So the two facts depend on each other, and neither could be used to remove the other. This proof breaks the circle by strong induction on time. A head at time t needs the state of the justified checkpoint, which comes from an honest vote. EthLib delivers the head block of that vote at the first instant of the next slot, which can be t itself, so its proof does not give an induction. Here the block is delivered one millisecond before that slot, where the store is up to date too, so admission is needed only strictly before t. The second half shows that a receiver with a head completes the handler: the sender's own run fixes the reached state, the justification step and the walks to the dependent slots.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoiceNetworkModel.lean",
+      "relationship": "Defines BlocksAdmitted. The premise is taken there and never derived."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "Execution.blocks_of_partiallySynchronous delivers held blocks between honest stores, from BlocksAdmitted. The induction here uses it with admission at earlier times only."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "Store.getHead_exists gives a head from the justified state and the viable nodes. It is the last step for each store here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HonestHeads.lean",
+      "relationship": "Execution.honestHeadsExist_or_evidence gives honest heads but takes BlocksAdmitted, inside DutyCtx, as a premise. The proof here follows its argument for the justified state, with the delivery moved before the slot start, and removes that premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Merged: finality across honest stores and the descent of honest heads. It is about finalized checkpoints, not about the success of the block handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3109",
+      "relationship": "Closed: the cases of computePulledUpTip on one store. It does not show that the step succeeds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2806",
+      "relationship": "Open: the cases of the proposer boost update on one store. No second store and no delivery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5307",
+      "relationship": "Closed: a block that a store accepted is accepted again by that store. Here another store accepts it for the first time."
+    }
+  ],
+  "research_direction": "Removes a premise of EthLib's network theorems and proves honest heads and block admission together.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, delayed block, block admission and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request names any of the three declarations. The nearest hits classify single steps of the handler on one store, such as 3109 and 2806, or replay a block on the store that accepted it, 5307.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onBlock, addBlock and each step after validation."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, delayed block, block admission and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request names any of the three declarations. The nearest hits classify single steps of the handler on one store, such as 3109 and 2806, or replay a block on the store that accepted it, 5307.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6296-6303 states the open obligation. L6519-6526 describe the theorem on honest heads."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, delayed block, block admission and the SOUNDNESS.md lines, and the SOUNDNESS.md of EthLib. No pull request names any of the three declarations. The nearest hits classify single steps of the handler on one store, such as 3109 and 2806, or replay a block on the store that accepted it, 5307."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-heads-exist-without-assuming-block-admission.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-heads-exist-without-assuming-block-admission.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas; from Gloas the handler also records votes of the payload committee, which are not covered. Delivery is synchronous from the start, as in EthLib's theorem on honest heads, so there is no unstable period first. An honest signer of each later justified checkpoint is a premise, as there; EthLib derives it from a bound on Byzantine stake in Execution.justifiedHonestlySigned. The committee check of honest votes, nonzero state roots, the absent anchor parent and the stake floors and ceilings are also premises, as there. BlocksAdmitted covers blocks that an honest store held earlier, and not a block that its proposer has not imported. The theorem is about EthLib's definitions, not about another client."
+}
