@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-3155 projection to opcode-tracer JSON for a shared step",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, TraceViewFieldAgreement.result proves the following. Given one StructLog, the opcode-tracer JSON equals a projection of its EIP-3155 step fields using the StructLog's recording and presence information. The projection reads the opcode name, converts gas and gasCost quantities to JSON numbers, and reproduces the optional error, refund, stack, memory, return-data and storage fields.",
+  "novelty": "The equality reconstructs one wire representation from the other view of the same step, with an explicit map for numeric encodings and absent or empty values. It gives cross-format trace consumers a common field agreement theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2333",
+      "relationship": "Characterizes EIP-3155 line layout. This result connects those step fields to the opcode-tracer renderer."
+    }
+  ],
+  "research_direction": "Execution trace format interoperability for EIP-3155 and opcode debug tracing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned eip3155Fields and structLogJson renderers, plus the pinned JSON quantity round trip.",
+        "priority_evidence": "Compared ETHPQ #2333 and searched for a theorem connecting eip3155Fields and structLogJson."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #2333 and searched for a theorem connecting eip3155Fields and structLogJson."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip3155-debug-trace-field-agreement.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip3155-debug-trace-field-agreement.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "Both views share the same typed StructLog. The projection uses its recording and value-presence information, and compares one step rather than independent execution runs or trace summaries."
+}
