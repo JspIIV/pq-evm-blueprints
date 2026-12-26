@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "On eth/68 the receipts of every valid block complete against its header, and any other list that completes gives a Keccak-256 collision",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibEth68Receipts.result proves the following. Take a block that passes EthLib's stateTransitionWith, at any fork, with the seal check on or off and any proof verifiers. Each of its receipts then has a form of eth/68: the RLP list for a legacy receipt, and otherwise the byte string of the type byte and the RLP form. A list of those forms, in order, sent whole on eth/68, completes in receiveReceiptsPart against the receipts root of the header, whatever sizes and gas limits the node reads. In the other direction, take any list that completes against that header, on any version. It reads as some receipts. Either these are the receipts of the block, and on eth/68 the list is exactly the list of forms, or the search over the bytes of the two lists of receipts finds a Keccak-256 collision.",
+  "novelty": "SOUNDNESS.md of EthLib says of receiveReceiptsPart_of_stateTransitionWith and receiveReceiptsPart_binding_of_stateTransitionWith that these two statements do not cover eth/68. Both ask for eth/69 or later, where a receipt has another wire form and no Bloom filter. This result gives both for eth/68. For that it shows that every receipt of a valid block has a type of the fork and the form of its type, so its eth/68 bytes read back, and that two items that read as one receipt on eth/68 are the same item. The second direction also drops the premise that the list reads as receipts, on every version, since a list that completes always reads.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/ReceiptBinding.lean",
+      "relationship": "Holds the two statements from eth/69 on. receiveReceiptsPart_bytes_of_stateTransitionWith there covers eth/68 too, but only says that the encoded bytes agree, not that the block's receipts pass or that the list is theirs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Receipts.lean",
+      "relationship": "consensusOfItem_eth68_eq_ok_iff states how one item reads on eth/68. This proof uses it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/703",
+      "relationship": "Merged: binds the receipts that a block executes to their wire forms on eth/69 to eth/72. It does not cover eth/68, whose wire form differs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/711",
+      "relationship": "Merged: the receipts of a block sent in several parts, from eth/70 on. On eth/68 there is one part, so this proof does not need it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4088",
+      "relationship": "Merged: from Glamsterdam the receipts of a valid block fit the size checks of EIP-7975. It says that the eth/68 form is not covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5124",
+      "relationship": "Open: the same size checks from London to BPO5, for the eth/69 wire forms."
+    }
+  ],
+  "research_direction": "Shows that a node on eth/68 accepts the receipts of every valid block and no others, up to a hash collision.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth/68, receiptsResponse, receiveReceiptsPart, receipts and Bloom filter, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 703, 711, 4088, 5124, 4494 and 3144. None proves that the receipts of a valid block complete on eth/68.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Receipts.lean",
+        "title": "EthLib, the receipts of the eth protocol",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines consensusOfItem, receiptsMatch and receiveReceiptsPart, which the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth/68, receiptsResponse, receiveReceiptsPart, receipts and Bloom filter, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 703, 711, 4088, 5124, 4494 and 3144. None proves that the receipts of a valid block complete on eth/68.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Receipt.lean",
+        "title": "EthLib, the receipts of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines encodeReceipt and decodeReceipt, the bytes of a receipt with its type byte."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth/68, receiptsResponse, receiveReceiptsPart, receipts and Bloom filter, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 703, 711, 4088, 5124, 4494 and 3144. None proves that the receipts of a valid block complete on eth/68.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/eth.md",
+        "title": "Ethereum Wire Protocol",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Section Receipt Encoding and Validity asks a node to check a list of receipts against the receipts root of the header."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth/68, receiptsResponse, receiveReceiptsPart, receipts and Bloom filter, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 703, 711, 4088, 5124, 4494 and 3144. None proves that the receipts of a valid block complete on eth/68.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7642",
+        "title": "EIP-7642: eth/69",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Removes the Bloom filter from the receipts of the protocol, which is why eth/68 has another form."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for eth/68, receiptsResponse, receiveReceiptsPart, receipts and Bloom filter, and the current EthLib sources and SOUNDNESS.md, which still lists the gap. The nearest hits are 703, 711, 4088, 5124, 4494 and 3144. None proves that the receipts of a valid block complete on eth/68."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eth68-receipts-complete-for-valid-blocks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-eth68-receipts-complete-for-valid-blocks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The first part takes the whole list at once, as eth/68 sends it, with the flag clear. The second part names a collision and does not bound the chance to find one. It covers the check of the receipts against a header, not the rule for the size of an answer, and the header must be that of a block that passes its transition."
+}
