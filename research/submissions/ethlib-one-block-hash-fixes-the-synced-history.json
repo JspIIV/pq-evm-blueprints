@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One trusted block hash fixes the history a node syncs over eth: falling header answers and checked bodies are those of the chain, or Keccak-256 collides",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHistoryFromOneHash.result proves the following. Take a run of blocks that pass EthLib's stateTransition, at any forks, and a node that trusts only the hash of the last header. It asks peers for headers block by block, falling, in as many requests as it likes: the first starts at the trusted hash, each later one at the parent hash of the last header received. Each answer passes checkHeaders, and each body passes checkBody against the received header at its place. Then, counted back from the trusted hash, the bytes of every received header are the encoding of the header of the block at that place, and every received body is the encoding of the body of that block: its transactions, ommers and withdrawals, in order. Otherwise the theorem names a Keccak-256 collision: a received header and the header of its block, or, for one body, the pair that EthLib's search over the transactions or the withdrawals returns, or the two lists of ommers.",
+  "novelty": "EthLib proves facts about one answer and about one body: neighbours in an answer are linked by the parent hash (headerParent_of_checkHeaders), and two bodies that pass for the same header are equal or give a collision (checkBody_binding). No theorem ties an answer to the blocks of a chain, joins several answers, or carries trust from one hash to the headers and then to the bodies. This proof does all three, over any number of answers from any peers and across forks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Blocks.lean",
+      "relationship": "checkHeaders_eq_ok_iff and headerParent_of_checkHeaders: what one passing answer satisfies. Used here for each answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Bodies.lean",
+      "relationship": "checkBody_binding and checkBody_complete: two bodies for one header, and the body of a valid block. Used here for each body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4905",
+      "relationship": "Merged: the headers of a validated run pass the check of a rising request by number. That is the other direction, for an honest server. Here any answer that passes is shown to be the chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2148",
+      "relationship": "Merged: classifies the check of one body. It has no chain and no headers from a peer."
+    }
+  ],
+  "research_direction": "Proves that a node which syncs blocks back from one trusted hash can only end up with the history of that chain.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for checkHeaders, headerParent, followAll, checkBody, checkBody_binding, BlockHeaders, GetBlockHeaders, header sync, backfill and trusted head, and the SOUNDNESS.md of EthLib. The hits classify one check, cover what a server may send (2498, 4905), or treat beacon blocks (4115, 5039). None proves that answers from peers equal the blocks of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Blocks.lean",
+        "title": "EthLib, the block messages of eth",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines HeaderRequest, checkHeaders and the hash and parent hash of a received header."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for checkHeaders, headerParent, followAll, checkBody, checkBody_binding, BlockHeaders, GetBlockHeaders, header sync, backfill and trusted head, and the SOUNDNESS.md of EthLib. The hits classify one check, cover what a server may send (2498, 4905), or treat beacon blocks (4115, 5039). None proves that answers from peers equal the blocks of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Bodies.lean",
+        "title": "EthLib, the check of a block body",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkBody and bodyOf, the check of a received body against its header."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for checkHeaders, headerParent, followAll, checkBody, checkBody_binding, BlockHeaders, GetBlockHeaders, header sync, backfill and trusted head, and the SOUNDNESS.md of EthLib. The hits classify one check, cover what a server may send (2498, 4905), or treat beacon blocks (4115, 5039). None proves that answers from peers equal the blocks of a chain.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/eth.md",
+        "title": "Ethereum Wire Protocol (ETH)",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Describes the sync of headers and bodies and the messages that carry them."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for checkHeaders, headerParent, followAll, checkBody, checkBody_binding, BlockHeaders, GetBlockHeaders, header sync, backfill and trusted head, and the SOUNDNESS.md of EthLib. The hits classify one check, cover what a server may send (2498, 4905), or treat beacon blocks (4115, 5039). None proves that answers from peers equal the blocks of a chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-one-block-hash-fixes-the-synced-history.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-one-block-hash-fixes-the-synced-history.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The trusted hash is that of a block whose run passes its transitions; how the node came to trust it is not covered. The body check is made at the fork of the block, and choosing that fork from the header is left to the caller. The theorem says nothing about headers past the start of the run, about blocks for which no header or body arrived, or about whether a peer answers. Received items are assumed to keep the bytes that they were read from. The equality of a body is stated for the block's own body when it has an encoding, which RLP gives below 2^64 bytes. The theorem is about EthLib's definitions, not about another client."
+}
