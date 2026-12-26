@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib chains: the list of deposit contract votes always has room for the next block, a premise that the honest block and liveness theorems assume",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibEth1VoteRoom.result proves the following. Take any run of slots, upgrades and blocks of EthLib's forked chain, from genesis or from any anchor whose own votes on the deposit contract number at most the slots of the voting period that may have cast one. At every state of the run before Heze, the votes number at most the position of the slot in its voting period, plus one if the block of that slot is already in. So whenever the block of the slot is not in yet, the list has room for one more vote, and processEth1Data accepts every block body. The same holds at any later slot that processSlotsAcross reaches. The lemma needs only that a voting period has a slot and that its number of slots fits in 64 bits. It covers empty slots, epoch transitions, every operation of a block and each fork upgrade up to Heze.",
+  "novelty": "A block before Heze adds one vote to a list with a fixed limit, and a vote past the limit makes the block invalid. The honest block theorems and the liveness theorems of EthLib therefore take the room in this list as a premise, votesRoom, on each state where a block is built. The library never proves this premise. Its comment on the vote step only says that the list holds at most one vote per slot of the period. This lemma proves the premise for every chain. The proof is an invariant that joins the size of the list, the slot and the slot of the latest block. It shows that the epoch transition empties the list exactly when the position in the period returns to zero, that a block adds exactly one vote, and that no other part of a block, an epoch or an upgrade writes the list. The frame laws of the library cannot give the last part, since they allow any write of these votes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/776",
+      "relationship": "Merged: replays processEth1Data on one state, with the majority threshold and the error on a full list. It says what happens when the list is full, not that a chain never gets there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/973",
+      "relationship": "Merged: failure cases and replays of single reset steps of an epoch, the vote reset among them. No statement on the number of votes along a chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3053",
+      "relationship": "Closed: classifies the vote step of one block. The room in the list is an input there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2507",
+      "relationship": "Closed: classifies the vote reset of one epoch. It does not count votes."
+    }
+  ],
+  "research_direction": "Closes a premise of block liveness before Heze, so that liveness arguments on the way to PQ rest on proved facts.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5451, for eth1DataVotes, processEth1Data, tooManyEth1Votes, votesRoom and Eth1 vote. The nearest hits are 776, 973, 3053 and 2507. Each concerns one step on one given state. None bounds the number of votes along a chain, and none proves the premise votesRoom.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib, block transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processEth1Data, which adds the vote of a block and fails once the list is full."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5451, for eth1DataVotes, processEth1Data, tooManyEth1Votes, votesRoom and Eth1 vote. The nearest hits are 776, 973, 3053 and 2507. Each concerns one step on one given state. None bounds the number of votes along a chain, and none proves the premise votesRoom.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LivenessBlock.lean",
+        "title": "EthLib, liveness of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Assumes the room for one more vote as the field votesRoom of the conditions of a proposal."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5451, for eth1DataVotes, processEth1Data, tooManyEth1Votes, votesRoom and Eth1 vote. The nearest hits are 776, 973, 3053 and 2507. Each concerns one step on one given state. None bounds the number of votes along a chain, and none proves the premise votesRoom.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestBlock.lean",
+        "title": "EthLib, validity of an honest block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Assumes the same room as the premise votesRoom of its theorems on honest blocks."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5451, for eth1DataVotes, processEth1Data, tooManyEth1Votes, votesRoom and Eth1 vote. The nearest hits are 776, 973, 3053 and 2507. Each concerns one step on one given state. None bounds the number of votes along a chain, and none proves the premise votesRoom.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Chain.lean",
+        "title": "EthLib, steps of a chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines ChainStep, the slots, upgrades and blocks over which the lemma holds."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5451, for eth1DataVotes, processEth1Data, tooManyEth1Votes, votesRoom and Eth1 vote. The nearest hits are 776, 973, 3053 and 2507. Each concerns one step on one given state. None bounds the number of votes along a chain, and none proves the premise votesRoom."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eth1-vote-list-never-full.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-eth1-vote-list-never-full.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma holds before Heze, where the votes exist. It concerns this one premise: the other premises of the honest block and liveness theorems remain. It does not restate those theorems without the premise. The acceptance by processEth1Data is stated on the state at the slot of the block, before the earlier parts of that block run; these parts keep the votes, which the proof shows but the statement does not mention. The anchor must meet the same bound, as a genesis state with no votes does."
+}
