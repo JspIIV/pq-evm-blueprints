@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When two forks start at one epoch, a chain checks every signature of an earlier epoch under a version that no epoch uses (SOUNDNESS L9223-9224)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibVersionsReadAcrossForks.result proves the following. Take a config whose forks start in order, where two forks may start at one epoch, and any state that a chain reaches from a genesis built from deposits. Let previous be the consensus fork just before the fork of the state, and start its first epoch. Then the state holds the first epoch of its own fork, and at every earlier epoch each of its signature domains takes the version of previous and the genesis validators root of the chain. From start on, this is the domain of the fork schedule. If no fork before previous has the version of previous, the state reads the scheduled version at an epoch before its fork exactly when that epoch is at or after start. So let the two forks start at one epoch, and let no other fork of the config share the version of previous. Then the version that the state reads at each earlier epoch is not the scheduled version of that epoch, nor of any other epoch.",
+  "novelty": "SOUNDNESS.md says at lines 9223 and 9224 of the pinned commit that a state reads its previous version before its fork epoch, and that this version is one that no epoch uses when two forks share an epoch. It is prose, and no theorem of the library states it. The nearest theorem, Run.versionAt_of_genesis, says that a state reads one of two versions, but not which one at which epoch, nor whether it is the version of the schedule. Line 9338 adds that no theorem states what happens to a vote from before the fork at the turn. This lemma gives the exact set of earlier epochs at which the state and the schedule agree, on every chain from genesis, and the statement on domains that every signature check uses. The case of two forks at one epoch comes out as the case where that set is empty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4952",
+      "relationship": "Open: accepts attester slashings of one validator across upgrades, for votes checked in a state of the fork just before. It assumes the epochs at which the vote was read, and has no statement on the schedule or on two forks at one epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5414",
+      "relationship": "Open: compares the fork entry of a store with the active entry of the schedule at the current epoch. It does not treat the version read at an earlier epoch, or signature domains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2859",
+      "relationship": "Open: classifies the export of the fork schedule. It has no state and no chain."
+    }
+  ],
+  "research_direction": "States exactly which signatures from before a fork a chain can still check after it, for every fork schedule.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for previousVersion, versionAt, two forks or upgrades with one epoch, double upgrade, share an epoch, and votes or sync messages across a fork with version or domain. The nearest hits are 4952, 5414 and 2859. None states at which earlier epochs the version of a state is the scheduled one.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9220-L9224",
+        "title": "EthLib, soundness notes on the versions that a run reads",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States in prose the fact that this lemma proves."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for previousVersion, versionAt, two forks or upgrades with one epoch, double upgrade, share an epoch, and votes or sync messages across a fork with version or domain. The nearest hits are 4952, 5414 and 2859. None states at which earlier epochs the version of a state is the scheduled one.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9335-L9338",
+        "title": "EthLib, soundness notes on a vote at the turn of a fork",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Says that no theorem covers a vote read under the previous version."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for previousVersion, versionAt, two forks or upgrades with one epoch, double upgrade, share an epoch, and votes or sync messages across a fork with version or domain. The nearest hits are 4952, 5414 and 2859. None states at which earlier epochs the version of a state is the scheduled one.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ForkVersions.lean",
+        "title": "EthLib, proofs on the fork versions of a chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the versions that an upgrade writes and the two versions that a state can read."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for previousVersion, versionAt, two forks or upgrades with one epoch, double upgrade, share an epoch, and votes or sync messages across a fork with version or domain. The nearest hits are 4952, 5414 and 2859. None states at which earlier epochs the version of a state is the scheduled one.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkSchedule.lean",
+        "title": "EthLib, proofs on the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the fork at an epoch and the order of the forks, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for previousVersion, versionAt, two forks or upgrades with one epoch, double upgrade, share an epoch, and votes or sync messages across a fork with version or domain. The nearest hits are 4952, 5414 and 2859. None states at which earlier epochs the version of a state is the scheduled one."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-forks-at-one-epoch-lose-earlier-signatures.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-forks-at-one-epoch-lose-earlier-signatures.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The behaviour follows the specification of the chain, so the lemma reports a property of fork schedules and not a fault of the library. The lemma is about versions and domains. That a signature under one domain does not verify under another is an assumption on hashes and signatures and is not part of it. Forks with equal versions are excluded where the statement needs it. The chain starts at a genesis built from deposits, and the forks of the config start in order. On mainnet no two forks after genesis share an epoch."
+}
