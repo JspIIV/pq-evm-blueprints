@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The refund counter of a successful transaction is never negative on any chain from Dencun to before Hegota (SOUNDNESS L14064-14070)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRefundNeverNegativeOnChains.result proves the following. Take a first state in which each code has the hash under which it is read, and in which no account with nonce 0 has the code hash of a delegation indicator. Take any chain of blocks that pass their transition from it, at forks from Dencun to before Hegota, and any transaction that the body of a further block at such a fork comes to. Let the message of that transaction end with no error. Then its refund counter ends at zero or more, and the refund that is settled is that counter, plus the refund of the authorizations for a call, with nothing cut at zero. The lemma asks one fact of the state just before the transaction, and only of some accounts: an account that held storage in the first state with nonce 0 and no code is not empty there. When the first state has no such account, nothing is asked of any later state.",
+  "novelty": "TransactionRun.refundCounter_nonneg takes three facts of the block state from which the transaction runs, and SOUNDNESS.md lists them at lines 14065 to 14067 of the pinned commit as assumptions. That state changes with each transaction, so the library asks for them again at every position of every block. This lemma moves the first two to one state before the chain, and narrows the third from all empty accounts to a set that is fixed by that first state and which no block enlarges. No theorem of the library, and none found among the track pull requests, states the sign of the refund counter for the transactions of a chain. The carrying of the block facts along a body and a chain is not claimed as new: open pull request 5153 proves such an invariant between blocks, and here it is proved again as a helper, together with the states inside a body, which the refund needs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5153",
+      "relationship": "Open, earlier: proves that the same facts on codes, delegations and plain accounts hold at each state between the blocks of a chain, and applies them to block access lists. It does not mention refunds or the state inside a body. The helper lemmas here overlap with its first part."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3764",
+      "relationship": "Merged: gives the refund that a transaction realizes in terms of its counter. It takes the counter as given and does not treat its sign."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4680",
+      "relationship": "Open: gives the cap on the refund from the counter and the calldata floor, for any counter."
+    }
+  ],
+  "research_direction": "Lets the sign of the refund be read from one state before a chain and not from each transaction.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for the refund counter, its sign and its clamp, DelegationsHaveNonce, EmptyAccountsHoldNoStorage, RebuildReady, Rebuildable, EIP-7610 and SOUNDNESS lines 14062 to 14066. The nearest hits are 5153, 3764 and 4680. None states that the refund counter is not negative.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L14064-L14073",
+        "title": "EthLib, soundness notes on the refund counter",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lists the three facts of the block state that this lemma moves or narrows."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for the refund counter, its sign and its clamp, DelegationsHaveNonce, EmptyAccountsHoldNoStorage, RebuildReady, Rebuildable, EIP-7610 and SOUNDNESS lines 14062 to 14066. The nearest hits are 5153, 3764 and 4680. None states that the refund counter is not negative.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Refund.lean",
+        "title": "EthLib, proofs on the refund counter",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the theorem for one transaction, which the proof applies."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for the refund counter, its sign and its clamp, DelegationsHaveNonce, EmptyAccountsHoldNoStorage, RebuildReady, Rebuildable, EIP-7610 and SOUNDNESS lines 14062 to 14066. The nearest hits are 5153, 3764 and 4680. None states that the refund counter is not negative.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BodyFollow.lean",
+        "title": "EthLib, proofs on the calls of a block body",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Shows that each call of a body keeps the facts on the block state."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for the refund counter, its sign and its clamp, DelegationsHaveNonce, EmptyAccountsHoldNoStorage, RebuildReady, Rebuildable, EIP-7610 and SOUNDNESS lines 14062 to 14066. The nearest hits are 5153, 3764 and 4680. None states that the refund counter is not negative.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Reaches.lean",
+        "title": "EthLib, proofs on chains of blocks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the induction over the blocks of a chain."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for the refund counter, its sign and its clamp, DelegationsHaveNonce, EmptyAccountsHoldNoStorage, RebuildReady, Rebuildable, EIP-7610 and SOUNDNESS lines 14062 to 14066. The nearest hits are 5153, 3764 and 4680. None states that the refund counter is not negative."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-refund-never-negative-on-chains.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-refund-never-negative-on-chains.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Hegota and later forks are left out: there the fact on delegations needs an assumption on Keccak-256 for each transaction. Forks before Dencun are left out, since a transaction can delete old accounts there. The facts on the first state are assumed and not derived from a genesis. That the 28 mainnet accounts hold a balance is not proved. The lemma covers a message that ends with no error; when the message fails, the counter is not settled."
+}
