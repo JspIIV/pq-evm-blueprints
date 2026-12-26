@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A gas limit from eth_estimateGas is enough on chain: the signed transaction succeeds in its block and returns the data that eth_call answered",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibCallIsTransaction.result proves the following. Take a request that names a fee and the call that an EthLib node prepares for it at some gas limit, on the state after a block that the node holds. Let the sender sign the transaction of that call, and let a block with the environment of the call include it on that same state. If eth_estimateGas answered this gas limit, the transaction succeeds, its receipt has status 1 from Byzantium, and it returns exactly the data that eth_call answers. If eth_call answers a revert, the transaction reverts with the same data. In general, whenever the call runs, the transaction has the same error or none, the same output, the same logs, and the gas used that eth_createAccessList would report for that run. This holds at every fork at which the call prepares, for calls and for contract creations.",
+  "novelty": "EthLib proves facts about eth_call and eth_estimateGas on one side, and facts about the transactions of a block on the other. No theorem joins them for these two methods. For eth_simulateV1 there is one, stateTransition_of_simulateBlock, on a whole simulated block of signed transactions with validation, from Paris. That method builds a new block and runs its calls again with no observer, so its proof never has to remove hashGuard, and it says nothing about eth_call, about its reverts or about an estimate. The estimate is proved to be a limit at which the call completes, but not a limit at which the signed transaction succeeds. SOUNDNESS.md gives the reason why the two could differ: at L10427-10428 the node runs the call under the observer hashGuard, which can stop the run, while a block runs with no observer. It then says that the answer of a call is that of the run. That sentence has no theorem. The existing observer theorems cover only observers that record in a state and never stop a run, so they do not apply to hashGuard. The first part of this proof fills that hole: for any observer that may stop a run, a message, a creation or a transaction message that finishes under it ends the same with no observer. It is an induction over the frames and over the nested calls. The second part shows that the preparation of a call that names a fee buys the gas and builds the message by the steps of a signed transaction, whose signature the run never reads.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Estimate.lean",
+      "relationship": "estimateGas_completes says that the call completes at the estimate. It does not speak of a signed transaction or of a block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Call.lean",
+      "relationship": "ethCall_eq_ok_iff describes the answer, and runTransaction_eq_transactionStart unfolds a transaction. The two are not joined there. Both are used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Observe.lean",
+      "relationship": "processTransactionWith_modify removes an observer that only records in a state. It does not cover hashGuard, which can stop the run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Unsigned.lean",
+      "relationship": "processTransaction_unsigned says that a run never reads the signature. It is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/SimulateBlocks.lean",
+      "relationship": "stateTransition_of_simulateBlock compares a validated eth_simulateV1 block with the state transition. It does not cover eth_call or eth_estimateGas, and it does not treat hashGuard."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2312",
+      "relationship": "Closed: classifies the top level of eth_call and its ancestor walk. It has no transaction of a block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4734",
+      "relationship": "Open: when the estimate is the least gas limit at which the call completes. It stays inside the RPC method."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3788",
+      "relationship": "Merged: counterexamples for the RPC methods, one on the gas of a call at Glamsterdam. It proves no agreement with a block."
+    }
+  ],
+  "research_direction": "Joins the wallet side of the execution JSON-RPC to the state transition, and proves a sentence that SOUNDNESS.md states without a theorem.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_call, eth_estimateGas, hashGuard, runCall, prepareCall, signed transaction and inclusion in a block, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests classify the call and the estimate alone, such as 2312, 4734 and 4847, or report defects of the RPC methods, such as 3788. None relates an answer to the transaction that is later included.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Call.lean",
+        "title": "EthLib, the call of the execution JSON-RPC",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines prepareCall, runCall and ethCall, which run under hashGuard."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_call, eth_estimateGas, hashGuard, runCall, prepareCall, signed transaction and inclusion in a block, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests classify the call and the estimate alone, such as 2312, 4734 and 4847, or report defects of the RPC methods, such as 3788. None relates an answer to the transaction that is later included.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Estimate.lean",
+        "title": "EthLib, eth_estimateGas and eth_createAccessList",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines estimateGas and callGasUsed."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_call, eth_estimateGas, hashGuard, runCall, prepareCall, signed transaction and inclusion in a block, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests classify the call and the estimate alone, such as 2312, 4734 and 4847, or report defects of the RPC methods, such as 3788. None relates an answer to the transaction that is later included.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L10422-10456 describe the block hashes that stop a call and the meaning of an estimate."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for eth_call, eth_estimateGas, hashGuard, runCall, prepareCall, signed transaction and inclusion in a block, and the SOUNDNESS.md and proofs of EthLib. Existing pull requests classify the call and the estimate alone, such as 2312, 4734 and 4847, or report defects of the RPC methods, such as 3788. None relates an answer to the transaction that is later included."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gas-estimate-holds-when-the-transaction-is-mined.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gas-estimate-holds-when-the-transaction-is-mined.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The transaction must run on the same state and in the same block environment as the call. In a real block, earlier transactions, or the system calls that start a block from Dencun, may change what it reads, and then the result does not apply. A request that names no fee is not covered, since the node then runs it at a base fee of 0. The inclusion of the transaction in the block is a premise: a sender must also hold the fee at its caps, which a call does not check. A call that stops because the node lacks a block hash gives no answer, and nothing is claimed for it. The theorem is about EthLib's definitions, not about another client."
+}
