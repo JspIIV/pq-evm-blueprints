@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth_subscribe: one frame transaction in a new block makes any transactionReceipts subscription fail, and with it every newHeads and logs notification",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFrameReceiptSubscription.result proves the following. Take any subscription table of a node, any two chain views old and new, and any arrival lists. Suppose the table holds an active transactionReceipts subscription, with any filter of transaction hashes or none, and that one block entering the canonical chain between the two views stores the receipt of a frame transaction of EIP-8141. Then SubscriptionTable.notifications fails as a whole for that update: no subscriber of the node gets any notification, not even those of newHeads, whose own notifications for the same two views are the headers of the entered blocks and never fail. The cause has two steps. First, the transactionReceipts kind builds the receipt objects of every entered block with receiptInfos before it applies the hash filter, and receiptInfos fails on any frame receipt, since a frame receipt has no status. So the filter does not help: a subscriber who asked only for the receipt of one ordinary transaction, whose single receipt eth_getTransactionReceipt returns without error, still fails. Second, the table maps every active subscription in one Except computation, so the error of that one kind replaces the notifications of all the others. A single frame transaction, which any sender can place in a block from Hegota, therefore silences the whole subscription service of every node where one client asked for receipts.",
+  "novelty": "After an earlier report that frame receipts broke receipt and log methods, EthLib repaired the log path and the receipt of an ordinary transaction, but not this sibling. No lemma and no pull request treats it: the receipt subscription never isolates a frame receipt, its hash filter runs too late to skip one, and the result reaches every other subscriber. The theorem is a defect that holds for every table, every filter and every block that stores a frame receipt, not a classification of the error paths. The log path shows that EthLib meant frame blocks to work in subscriptions: receiptLogs reads the logs of a frame receipt without its status. The code is unchanged on the current pq branch of EthLib.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4735",
+      "relationship": "Closed: composition laws for eth_subscribe notifications, including that one failing subscription masks the table. It does not show that any reachable block makes a subscription fail, and it does not mention frame transactions or the order of filter and receipt building."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4767",
+      "relationship": "Merged: the eth_subscribe lifecycle, the parse of the four kinds, identifiers and restore laws. It does not treat notifications for blocks that hold frame receipts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1344",
+      "relationship": "Merged: at an earlier EthLib commit, a frame receipt made receiptInfos fail and so broke eth_getBlockReceipts, eth_getTransactionReceipt and eth_getLogs for every transaction of the block. EthLib then made the log path and the single receipt of an ordinary transaction work in such blocks. The transactionReceipts subscription was left on receiptInfos of the whole block, and that pull request does not mention subscriptions or the table that one failing subscription takes down."
+    }
+  ],
+  "research_direction": "Follows a block with a frame receipt through the eth_subscribe notifications of a node and shows that one receipt subscription silences all of them.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for eth_subscribe, transactionReceipts, SubscriptionTable, subscription notifications, frame receipt errors and receipt objects of frame transactions. The nearest hits are 1344, 4735, 4767 and 4459; none states that a frame receipt in an entered block makes the notifications fail. Checked that Subscribe.lean and receiptOutcome are unchanged on the EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Subscribe.lean",
+        "title": "EthLib, eth_subscribe",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The transactionReceipts kind builds receiptInfos for each entered block before it filters by hash, and the table fails when one subscription fails."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for eth_subscribe, transactionReceipts, SubscriptionTable, subscription notifications, frame receipt errors and receipt objects of frame transactions. The nearest hits are 1344, 4735, 4767 and 4459; none states that a frame receipt in an entered block makes the notifications fail. Checked that Subscribe.lean and receiptOutcome are unchanged on the EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Receipt.lean",
+        "title": "EthLib, receipt objects of the RPC",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "receiptOutcome fails on a frame receipt, so receiptInfo and receiptInfos fail on any block that stores one, while receiptLogs reads its logs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for eth_subscribe, transactionReceipts, SubscriptionTable, subscription notifications, frame receipt errors and receipt objects of frame transactions. The nearest hits are 1344, 4735, 4767 and 4459; none states that a frame receipt in an entered block makes the notifications fail. Checked that Subscribe.lean and receiptOutcome are unchanged on the EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EIPs/blob/2a8d5a46622e01fe04eb602965c33fdd1cc6d57f/EIPS/eip-8141.md#receipt-encoding",
+        "title": "EIP-8141, receipt encoding",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Defines the receipt of a frame transaction, with a payer and frame receipts and no status of its own."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23 for eth_subscribe, transactionReceipts, SubscriptionTable, subscription notifications, frame receipt errors and receipt objects of frame transactions. The nearest hits are 1344, 4735, 4767 and 4459; none states that a frame receipt in an entered block makes the notifications fail. Checked that Subscribe.lean and receiptOutcome are unchanged on the EthLib pq branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-receipt-subscription-blackout.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-frame-receipt-subscription-blackout.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "No published API schema defines the receipt of a frame transaction yet, so the error of a frame receipt is EthLib's own choice; the defect is that this choice, made for one method, takes down every subscription. The theorem needs an active transactionReceipts subscription in the table; a node with only newHeads and logs subscriptions is not affected. It states that the notifications fail, not which error is returned. The pending transaction subscription is not part of the statement."
+}
