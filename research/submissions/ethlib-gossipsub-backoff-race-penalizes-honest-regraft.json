@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub: the two ends of a PRUNE backoff differ by its travel time, so a router that waits it out can still be penalized for its GRAFT",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGossipBackoffRace.result proves the following. After a PRUNE, gossipsub v1.1 keeps both sides from a GRAFT for the backoff, and asks to wait some slack on top. EthLib starts the backoff of the sender when it sends the PRUNE and that of the receiver when it reads it, and adds no slack. The lemma gives the exact cost. Let router a leave topic t at time T with peer b in its mesh, and let W be the unsubscribe backoff. Part 1: the leave sends b a PRUNE that carries W, and a may GRAFT b again exactly from T + W on, if b is not explicit and has no negative score. A join at such a time sends the GRAFT when b announces t, no fanout is cached and a has at most D peers of the topic. Part 2: b reads the PRUNE at V and waits until V + W. Part 3: take any later state of b that still holds this backoff, and let the GRAFT of a arrive at R. Then b names the behaviour penalty graftInBackoff for a exactly when R < V + W. If the PRUNE took x to arrive, a waited w beyond its own backoff, and the GRAFT took y, that is exactly when w + y < x. So with w = 0 the honest router is penalized whenever its GRAFT travels faster than its PRUNE did, and a wait of w >= x always avoids it. In the penalized case b also keeps a out of its mesh, extends the backoff and answers with a PRUNE. The theorem also exhibits such a run. Two routers use the parameters of the consensus layer and a backoff of 10 s. Router a leaves at time 0, its PRUNE arrives after 80 ms, a joins again at 10,000 ms, when its own backoff has ended, and its GRAFT arrives 20 ms later. The join sends the GRAFT and b names graftInBackoff for a.",
+  "novelty": "The library proves for one router that a leave sets a backoff and that a GRAFT within a backoff is penalized. No theorem compares the two clocks of one PRUNE, and SOUNDNESS.md does not mention the slack of v1.1 or that EthLib leaves it out. The lemma composes leave, receiveRpc and join over two routers and gives an equivalence with no unknown constant: the penalty depends only on w + y < x. The library lemma on leaves gives a lower bound for the end of the backoff; the lemma here gives its exact value. The second part of the theorem runs the whole exchange from two explicit router states, with no hypothesis left, and the penalty appears.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Membership.lean",
+      "relationship": "leave_backoff bounds from below the backoff that a leave sets on the leaving router. The lemma here gives its exact end and compares it with that of the peer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3597",
+      "relationship": "Classifies when a GRAFT is accepted at its receiver and shows that a backoff never gets shorter. It has one router and no sender that waited."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4085",
+      "relationship": "Shows that along a run no mesh of a router holds a peer inside its backoff. It says nothing on whether the peer agrees that the backoff has not ended."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3122",
+      "relationship": "Classifies the leave of one router, with its PRUNEs and backoff. It does not follow the PRUNE to its receiver."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4364",
+      "relationship": "Shows other penalties of the scored router, for repeated publishes. None concerns the end of a backoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5440",
+      "relationship": "Open: the exact backoff that a leave sets on the leaving router, and whom two joins reach. It has one router, so it does not compare the two ends of a PRUNE or reach the penalty."
+    }
+  ],
+  "research_direction": "Compares the clocks of the two routers of one PRUNE and gives the exact condition under which an honest router is penalized.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for backoff, slack, graftInBackoff, penalty, P7, unsubscribe backoff, leave and join, rejoin, extendBackoff and receivePrune. The nearest hits are 3597 with 2479 and 3872, 4085, 3122, 3383, 3021 and 4364. None compares the backoffs of two routers or mentions the slack.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, the gossipsub router",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 4300 to 4303 state the penalty and the removal for a GRAFT within the backoff, and line 4633 the backoff that a leave sets."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for backoff, slack, graftInBackoff, penalty, P7, unsubscribe backoff, leave and join, rejoin, extendBackoff and receivePrune. The nearest hits are 3597 with 2479 and 3872, 4085, 3122, 3383, 3021 and 4364. None compares the backoffs of two routers or mentions the slack.",
+        "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md",
+        "title": "gossipsub v1.1, PRUNE Backoff and Peer Exchange",
+        "authors": [
+          "libp2p/specs contributors"
+        ],
+        "relationship": "Asks a peer to wait the full backoff plus slack before it grafts again, and recommends 10 s for the unsubscribe backoff."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for backoff, slack, graftInBackoff, penalty, P7, unsubscribe backoff, leave and join, rejoin, extendBackoff and receivePrune. The nearest hits are 3597 with 2479 and 3872, 4085, 3122, 3383, 3021 and 4364. None compares the backoffs of two routers or mentions the slack."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-backoff-race-penalizes-honest-regraft.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gossipsub-backoff-race-penalizes-honest-regraft.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Times are read from one global clock; a difference in clock rate is not modelled. Part 3 takes as a premise that the backoff of b for a did not change between the PRUNE and the GRAFT, that b is still in the topic, and that a is neither explicit nor graylisted there. The sending of the GRAFT in part 1 is stated for a join with few candidates; with more, the choice of peers is random. A caller of EthLib can add the slack itself by joining later. The penalty is an option of v1.1, and the weight of it is set by the client."
+}
