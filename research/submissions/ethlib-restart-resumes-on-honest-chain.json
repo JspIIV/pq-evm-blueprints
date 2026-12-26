@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A restart of fast confirmation keeps safety: from a safe saved root, a node resumes on a root that every later honest head extends (SOUNDNESS.md:7125)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRestartKeepsConfirmation.result proves the following. Take an execution of honest validators in EthLib's network model, synchronous up to a time limit, at any fork, PQ included. Let a root be saved that is safe from some time on: the head of every honest up-to-date store extends it from then through the limit, which is what the safety theorem of the fast confirmation rule concludes for each root that a call confirms. From that time on, let any honest validator restart the rule at the start of a slot: its fast confirmation store is made afresh from the finalized checkpoint of its fork choice store, and getRestartResilientConfirmedRoot is given the saved root and any root as the head. First, whatever root it returns, the saved one or the fresh one, is again safe from the start of the next slot through the limit. This has the form of the premise, so it covers any number of restarts, one after another. Second, with the head that the fork choice finds, the restart rule returns the saved root exactly when the saved block is newer than the finalized block and is not yet due for finality, and else the finalized root: its test of the chain never decides. The only alternatives are that two honest stores hold two blocks under one root, or that the cross-store accountable-safety evidence holds.",
+  "novelty": "SOUNDNESS.md says of the restart rule that the saved root and the head are inputs, and that no theorem relates them to a block that an earlier store confirmed, or to the head that the fork choice finds. This lemma relates both to the honest stores of an execution. The restart rule can return one of two roots, and each needs its own reason. The saved root keeps its safety. The fresh root is the finalized checkpoint of the restarted node, which no call has confirmed, so nothing in the safety of the rule speaks of it; for it the proof uses that later honest heads descend from the finalized checkpoint of an honest store. The result is a closure property: safety before the restart gives safety after it, in the same form, so restarts compose. The second part shows that one of the three reasons for which the rule can drop a saved block, that it is off the chain of the head, cannot occur in such an execution, which reduces the rule to two comparisons.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2335",
+      "relationship": "Merged: the exact cases and errors of getRestartResilientConfirmedRoot on given inputs. It states that no claim is made that either root is safe. This lemma proves that the rule keeps safety."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4405",
+      "relationship": "Closed: recovery against the last common block of two fork-choice heads. It gives a condition on two given stores and excludes network reachability, while here the ancestry follows from the execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4208",
+      "relationship": "Merged: the runs of the rule under the duty of the network model form consecutive calls. It does not treat a restart."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5159",
+      "relationship": "Open: the exact slot from which a block is due for finality, the test whose answer the second part of this lemma reads."
+    }
+  ],
+  "research_direction": "Joins the restart rule of fast confirmation with the finality of honest stores in the network model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for a restart of fast confirmation, a saved confirmed root, getRestartResilientConfirmedRoot, the two theorems used and SOUNDNESS 7125. The nearest hits are 2335, 4405, 4208 and 5159. None proves that the root after a restart is on the chain of honest nodes. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7125",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap: no theorem relates the saved root to a block that an earlier store confirmed, or the head to the one of the fork choice."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for a restart of fast confirmation, a saved confirmed root, getRestartResilientConfirmedRoot, the two theorems used and SOUNDNESS 7125. The nearest hits are 2335, 4405, 4208 and 5159. None proves that the root after a restart is on the chain of honest nodes. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+        "title": "EthLib, fast confirmation rule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the restart rule, the fresh store of the rule and the test of finality."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for a restart of fast confirmation, a saved confirmed root, getRestartResilientConfirmedRoot, the two theorems used and SOUNDNESS 7125. The nearest hits are 2335, 4405, 4208 and 5159. None proves that the root after a restart is on the chain of honest nodes. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmationSafety.lean",
+        "title": "EthLib, safety of the fast confirmation rule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The safety theorem of a call before PQ. Its conclusion has the form of the premise of this lemma on the saved root; the proof here does not import it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for a restart of fast confirmation, a saved confirmed root, getRestartResilientConfirmedRoot, the two theorems used and SOUNDNESS 7125. The nearest hits are 2335, 4405, 4208 and 5159. None proves that the root after a restart is on the chain of honest nodes. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalReads.lean",
+        "title": "EthLib, finality across honest stores",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Later honest heads descend from the finalized checkpoint of an honest store, which gives the case of the fresh root."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5394, for a restart of fast confirmation, a saved confirmed root, getRestartResilientConfirmedRoot, the two theorems used and SOUNDNESS 7125. The nearest hits are 2335, 4405, 4208 and 5159. None proves that the root after a restart is on the chain of honest nodes. The sentence that states the gap is still in SOUNDNESS.md at the head of the pq branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-restart-resumes-on-honest-chain.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-restart-resumes-on-honest-chain.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The safety of the saved root is a premise. EthLib proves it for a root that the rule confirms at forks before PQ, under further assumptions on the calls and on the stake, and this lemma does not compose the two in Lean, since the joint proof exceeds the export bound of the verifier. The network model has no restart as an event: a restarted node is an honest node whose fork choice store is up to date again and whose store of the rule is new, so the loss and the recovery of the fork choice store itself are not modeled. The execution is synchronous, and the anchor, the stake floors and the horizon before the next fork are assumptions, as in the finality theorem that the proof uses. The first part assumes that the restart rule returned a root, and speaks of heads from the slot after the restart. The second part takes the reads of the two blocks and the answer of the test of finality as premises. The lemma covers the root right after the restart and not the later calls of the rule from the new store. The names held, clock and Ready in the statement are fixed by equations and stand for the stores, the times and the readiness of the execution."
+}
