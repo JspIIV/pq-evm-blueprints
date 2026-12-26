@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the PQ fork, the last votes of exited validators stay in the fork choice, can never be replaced by PQ votes, and can outweigh every PQ validator",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkFrozenVotes.result proves the following. upgradeToPq exits every validator without a PQ registration at the fork epoch. The fork choice still weighs votes by the state of the justified checkpoint, which is a Heze state until a checkpoint after the fork is justified. In that state the exited validators are active, so their last votes keep full weight. The theorem takes a set of validators that hold no PQ registration, and any sequence of accepted onAttestation calls with PQ votes, whose target states come from runs after an upgrade, on any branches, mixed with any steps that record no vote. First, the latest vote of each validator of the set is the same at the end as at the start: no accepted PQ vote can come from them, so nothing replaces it. Second, while the justified checkpoint is one of Heze, take a block before the current slot that is viable and that those old votes support. If their stake is more than half of the Heze stake plus the proposer boost, every successful getHead returns a head that descends from that block, whatever the registered validators voted after the fork, even if all of them vote for another branch.",
+  "novelty": "The new point is that votes which can no longer change still decide the head. In normal operation a wrong or late vote is replaced when its validator votes again in the next epoch. At this fork a whole class of validators loses the ability to vote in one step, while the weight of its last votes stays. The theorem proves both halves over the real handlers and the real head rule: the record cannot change under any sequence of accepted PQ votes, and it fixes the subtree of the head. EIP-8530 says that a low registration weakens finality and lowers the cost of attacks. It does not say that validators who left still hold the head against all who remain. The head lemma for a majority in EthLib takes the votes as given and does not relate them to the upgrade. SOUNDNESS.md has no statement on the votes of validators that leave at this fork.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: how much stake leaves the active set at the upgrade, compared with the weak subjectivity period. It reads the PQ state. It has no store, no votes and no head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/643",
+      "relationship": "Merged: which payload choices missing payload committee votes can change for a PQ block of the previous slot, for any tally. It does not treat the block votes or the validators that left."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4582",
+      "relationship": "Merged: after a newer vote of a validator is recorded, its old vote cannot return. Here no newer vote can arrive at all."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/553",
+      "relationship": "Merged: justification and finalization with slack hold across the upgrade. It is about checkpoints and not about the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5010",
+      "relationship": "Open: the order of weighted nodes in the head rule, with ties. It does not relate the weights to a fork."
+    }
+  ],
+  "research_direction": "Joins the exit of unregistered validators at the PQ upgrade with the head rule: what their votes do after they are gone.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for unregistered head, latest messages at PQ, frozen votes, withheld branch, LMD, getHead with upgradeToPq and justified Heze state, and SOUNDNESS.md for the votes and weights of validators that leave at the upgrade. The nearest hits are 817, 643, 4582, 553 and 5010. None states that votes of exited validators stay and decide the head.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators exits each validator without a registration at the fork epoch. The proof file Transition/ExitStep.lean shows that a run never moves a set exit epoch to a later one."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for unregistered head, latest messages at PQ, frozen votes, withheld branch, LMD, getHead with upgradeToPq and justified Heze state, and SOUNDNESS.md for the votes and weights of validators that leave at the upgrade. The nearest hits are 817, 643, 4582, 553 and 5010. None states that votes of exited validators stay and decide the head.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "justifiedTally and getWeight count the latest votes of the validators active in the justified state. The proof file ForkChoice/PayloadGhost.lean shows that the child toward a node with a majority outweighs each rival."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for unregistered head, latest messages at PQ, frozen votes, withheld branch, LMD, getHead with upgradeToPq and justified Heze state, and SOUNDNESS.md for the votes and weights of validators that leave at the upgrade. The nearest hits are 817, 643, 4582, 553 and 5010. None states that votes of exited validators stay and decide the head.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "onAttestation records a vote for the attesters read in the state of the target."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for unregistered head, latest messages at PQ, frozen votes, withheld branch, LMD, getHead with upgradeToPq and justified Heze state, and SOUNDNESS.md for the votes and weights of validators that leave at the upgrade. The nearest hits are 817, 643, 4582, 553 and 5010. None states that votes of exited validators stay and decide the head.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Background: the exit of unregistered validators at the fork."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for unregistered head, latest messages at PQ, frozen votes, withheld branch, LMD, getHead with upgradeToPq and justified Heze state, and SOUNDNESS.md for the votes and weights of validators that leave at the upgrade. The nearest hits are 817, 643, 4582, 553 and 5010. None states that votes of exited validators stay and decide the head."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-frozen-heze-votes-hold-head.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-frozen-heze-votes-hold-head.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The majority of the old votes is a hypothesis, and so is that the justified checkpoint is still one of Heze; once a checkpoint after the fork is justified, the theorem says nothing. It covers votes of the PQ fork only: a Heze vote with a target in the last Heze epoch can still be accepted during the first PQ epoch and is outside the steps. The epoch of each PQ vote is assumed to be at or after the epoch of the upgrade in its chain. The old votes count only for validators that are not in the list of equivocators and not slashed in the justified state. The block must be before the current slot and viable. The theorem does not say how the last Heze votes came to support a branch, and it gives no attack by itself: if all honest validators follow the head, they follow that branch too. EIP-8530 names a low registration as a risk in general. No client was tested."
+}
