@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 proposer boost: votes on the parent's rival payload node never move the head, however much stake they hold",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBoostRivalPayload.result proves the following. SOUNDNESS.md says at lines 6408 and 6409 that the weight hypothesis of EthLib's Gloas boost theorem also counts votes for the other payload node of a parent of the previous slot, and that this is stronger than the head needs. This theorem removes the excess and makes the result an equivalence. Take a store from Gloas whose clock is in the slot of a viable boosted block without children, whose parent is of the previous slot, and let the payload node of the parent that the store extends be viable. Suppose the conflicting votes weigh less than the boost after leaving out every vote on the rival payload node of the parent or on any node below it, or suppose the score is positive and every conflicting vote is there, with any stake. Then the head is the block exactly when the block builds on the payload node that the store extends. So a block on the right node keeps the head against all the stake on the rival payload branch, and a block on the wrong node never gets it.",
+  "novelty": "The library's Store.getHead_root_eq_of_boost_of_gloas is one direction and counts all conflicting votes, so it says nothing once the votes on the rival payload node reach the boost. The new hypothesis leaves out the whole subtree of that node, not only the node itself: blocks of the same slot that build on the rival payload are covered as well. The converse, that a boosted block on the node that the store does not extend is not the head, is described in prose only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ProposerBoost.lean",
+      "relationship": "Proves the one-directional theorem with the stronger weight hypothesis. The walk argument here follows its structure."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadReveal.lean",
+      "relationship": "Shows which payload node the head goes through in the slot after a block. The converse direction uses it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3763",
+      "relationship": "Merged record on a failure of shouldApplyProposerBoost on mixed-fork stores. This record assumes that the check succeeds."
+    }
+  ],
+  "research_direction": "Closing stated proof gaps on EthLib's Gloas fork choice under EIP-7732.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, proposer boost from Gloas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the weight hypothesis is stronger than the head needs.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/PayloadVotes.lean",
+        "title": "EthLib Consensus.ForkChoice.PayloadVotes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the previous-slot payload decision and its tiebreaker.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "EIP-7732 authors"
+        ],
+        "relationship": "Defines the payload nodes and the previous-slot rule.",
+        "priority_evidence": "The proposal that the pinned revision implements."
+      }
+    ],
+    "discovery_basis": "Searched the titles of the track pull requests for boost and queried GitHub for stakeAgainstNode, SOUNDNESS 6408 and proposer boost Gloas head payload votes on 2026-12-22, and read the proposer boost section of SOUNDNESS.md."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-boosted-block-beats-rival-payload-votes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-boosted-block-beats-rival-payload-votes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The result is about one store. It takes the boost, its score and the success of shouldApplyProposerBoost as hypotheses, and it assumes that the block has no child and that both the block and the extended payload node are viable. The network form for a timely honest proposal is not restated: the library's boosted_leaf_of_proposal supplies the boost, the leaf and the parent order. Votes on other branches must still weigh less than the boost. The clock must be in the slot of the block; in later slots the votes on both payload nodes count. No concrete store is exhibited."
+}
