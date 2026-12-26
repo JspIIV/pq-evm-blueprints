@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A light client update for a block of a chain finalizes a root that the chain recorded, or SHA-256 collides (SOUNDNESS L8092-8106)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLightClientFollowsTheChain.result proves the following. Take a config whose forks start in order and a preset whose buffer of block roots covers two epochs. Take a chain that starts at a genesis built from deposits and any signed block of it at a fork from Altair to Heze. A light client of that fork or a later one reads headers that carry the slot and the state root of this block. First, a bootstrap that initializes a store gives it the current sync committee of the state after the block. Second, an accepted update with a committee branch carries the next sync committee of that state. Both are equalities of hash tree roots. Third, take an accepted finality update. The root that it proves, which is the root of its finalized beacon header, or zero for the empty header, is the root in the finalized checkpoint of that state. If the first slot of the epoch of this checkpoint is after slot zero, that slot is before the slot of the block, and some state of the chain records this root as its block root at that slot. In each of the three cases the only alternative is that findBranchCollision, on the branch that the client got and the branch of the state itself, returns two different 64-byte messages with one SHA-256 digest.",
+  "novelty": "The library proves the three equalities for any state whose root is the state root of the header, under an assumption that SOUNDNESS.md states at the pinned commit at lines 8100 and 8106: the client must read the state at the index of the state's own fork. stateForkAtSlot_gindices gives that index for a slot whose scheduled fork is known, but the library does not connect the two on a chain. This lemma does it. The assumption, the slot of the state and its root all follow from the block and the run that leads to it. It then goes one step further than the state. The library shows separately that the checkpoints of a state on a run name roots that the run recorded. Joined to the client, this says what a user of a light client wants to know: the finalized header that it accepts for a block of the chain is a block of that chain, and not only a value in some state. No theorem of the library on light clients speaks of a run.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4105",
+      "relationship": "Merged: classifies the state layout and the three indices that the client computes from a slot. It has no state, no update and no chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3740",
+      "relationship": "Merged: states when the finality check of an update passes, by the branch and the fields that it reads. It does not relate the proved root to a chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4316",
+      "relationship": "Merged: on one chain a full node derives one update per signature slot. It is about the updates that an honest node makes, not about what an accepted update proves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6066",
+      "relationship": "Open: a client accepts one honest update in each of consecutive periods below PQ, so it shows that honest updates pass. Here the direction is the other one: whatever update a client accepts for a block of the chain, its committees and finalized root are those of the chain."
+    }
+  ],
+  "research_direction": "Discharges the layout premise of the light client theorems on every chain from genesis, and extends finality from the state to the chain.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for light client, LightClientUpdate, LightClientStore, finalizedRootGindex, gindexAtSlot, Run.Records, ChainRoots, finalized header with chain or block, and lines 8090 to 8109 of the notes. The nearest hits are 4105, 3740 and 4316. None relates an accepted update to a chain or derives the layout premise on a run. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8092-L8110",
+        "title": "EthLib, soundness notes on what an accepted light client update proves",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the assumption on the index that this lemma derives."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for light client, LightClientUpdate, LightClientStore, finalizedRootGindex, gindexAtSlot, Run.Records, ChainRoots, finalized header with chain or block, and lines 8090 to 8109 of the notes. The nearest hits are 4105, 3740 and 4316. None relates an accepted update to a chain or derives the layout premise on a run. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Authenticate.lean",
+        "title": "EthLib, proofs on the authentication of light client updates",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the three equalities under that assumption."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for light client, LightClientUpdate, LightClientStore, finalizedRootGindex, gindexAtSlot, Run.Records, ChainRoots, finalized header with chain or block, and lines 8090 to 8109 of the notes. The nearest hits are 4105, 3740 and 4316. None relates an accepted update to a chain or derives the layout premise on a run. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean",
+        "title": "EthLib, proofs on the roots that a chain records",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives ChainRoots.of_run and defines Run.Records, on which the finality part is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for light client, LightClientUpdate, LightClientStore, finalizedRootGindex, gindexAtSlot, Run.Records, ChainRoots, finalized header with chain or block, and lines 8090 to 8109 of the notes. The nearest hits are 4105, 3740 and 4316. None relates an accepted update to a chain or derives the layout premise on a run. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/OnForkSchedule.lean",
+        "title": "EthLib, proofs that a run stays on the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the fork of each state of a run, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for light client, LightClientUpdate, LightClientStore, finalizedRootGindex, gindexAtSlot, Run.Records, ChainRoots, finalized header with chain or block, and lines 8090 to 8109 of the notes. The nearest hits are 4105, 3740 and 4316. None relates an accepted update to a chain or derives the layout premise on a run. The assumption is still in SOUNDNESS.md on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-follows-the-chain.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-follows-the-chain.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The attested block is taken to be a block of the chain. That a majority of the sync committee signs only such blocks is an assumption on the committee and is not part of the lemma. The finalized header of an update that proves the zero root is empty, and the lemma then says only that the checkpoint of the state has the zero root. A checkpoint whose epoch starts at slot zero has no recorded root in the statement. The chain starts at a genesis built from deposits, the forks of the config start in order and the state type is lawful, as at the mainnet and minimal presets. PQ is not covered, since light clients stop at Heze."
+}
