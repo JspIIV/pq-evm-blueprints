@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Block rewards plus the sync committee entry are the whole balance change of a proposer that holds sync committee seats (SOUNDNESS L11682)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSeatedProposerBlockBalance.result proves the following. Take a fork from Altair to Heze and a block that applies, whose proposer holds one or more seats in the current sync committee. Let the Beacon API answer the block rewards of the block, and let the sync committee rewards, read from the state after the operations, hold an entry for the proposer. Assume that the balance of the proposer before the operations covers one participant reward for each of its seats, that the block does not slash the proposer, and that it holds no deposit to its key before Electra and no consolidation request from its key from Electra to Fulu. Then, over the operations and the sync aggregate, the balance of the proposer moves by exactly the total of the block rewards plus its entry of the sync committee rewards. The entry is negative when the proposer missed more of its seats than it signed. In Wei, the change is the reported consensus value of the block plus that entry.",
+  "novelty": "The library proves blockRewards_balance and consensusBlockValue_balance only for a proposer with no seat in the sync committee, and SOUNDNESS.md lists that assumption at line 11682 of the pinned commit. For a proposer with a seat no theorem says how the reported total relates to its balance. This lemma removes the assumption and gives the exact relation: the two answers of the API are disjoint parts and add up to the whole change. The library also has syncCommitteeRewards_balance_of_proposer, which covers the sync aggregate step alone and does not mention the block rewards. The helper lemmas on the slashing parts restate private lemmas of the library, since a separate module cannot use those; the main theorem and the lemma signed_seats are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5496",
+      "relationship": "Open, by the same author: shows that the block rewards never fail by overflow on mainnet. It does not compare them with the balance of the proposer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4516",
+      "relationship": "Merged: shows that each state of a store keeps one balance per validator, and which errors the block rewards can give. It has no statement on the balance change or on the sync committee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2776",
+      "relationship": "Merged: classifies the export of the consensus block value, its decoding and errors. It has no statement on balances."
+    }
+  ],
+  "research_direction": "Makes the two reward answers of the Beacon API add up to the balance change for every proposer, seated or not.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for blockRewards, blockRewards_balance, consensusBlockValue, a proposer with a seat or in the sync committee, and SOUNDNESS lines 11670 to 11689. The nearest hits are 5496, 4516 and 2776, and 3514 with its closed earlier version 2097 on a proposer that slashes itself. None relates the block rewards to the balance of a proposer that holds a seat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11678-L11682",
+        "title": "EthLib, soundness notes on the block rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lists the assumption that the proposer holds no seat, which this lemma removes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for blockRewards, blockRewards_balance, consensusBlockValue, a proposer with a seat or in the sync committee, and SOUNDNESS lines 11670 to 11689. The nearest hits are 5496, 4516 and 2776, and 3514 with its closed earlier version 2097 on a proposer that slashes itself. None relates the block rewards to the balance of a proposer that holds a seat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean",
+        "title": "EthLib, proofs on the rewards answers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the theorem for a proposer with no seat, and the balance of a proposer over the sync aggregate step."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for blockRewards, blockRewards_balance, consensusBlockValue, a proposer with a seat or in the sync committee, and SOUNDNESS lines 11670 to 11689. The nearest hits are 5496, 4516 and 2776, and 3514 with its closed earlier version 2097 on a proposer that slashes itself. None relates the block rewards to the balance of a proposer that holds a seat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Produce.lean",
+        "title": "EthLib, proofs on block production",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the consensus value of a block as the total of the block rewards in Wei."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for blockRewards, blockRewards_balance, consensusBlockValue, a proposer with a seat or in the sync committee, and SOUNDNESS lines 11670 to 11689. The nearest hits are 5496, 4516 and 2776, and 3514 with its closed earlier version 2097 on a proposer that slashes itself. None relates the block rewards to the balance of a proposer that holds a seat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ProposerBalance.lean",
+        "title": "EthLib, proofs on the balance of the proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the balance of the proposer over the operations of a block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5507, for blockRewards, blockRewards_balance, consensusBlockValue, a proposer with a seat or in the sync committee, and SOUNDNESS lines 11670 to 11689. The nearest hits are 5496, 4516 and 2776, and 3514 with its closed earlier version 2097 on a proposer that slashes itself. None relates the block rewards to the balance of a proposer that holds a seat."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-rewards-of-a-seated-proposer.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-block-rewards-of-a-seated-proposer.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The balance is that of the state before the operations, so withdrawals of the block and the later epoch processing are not part of the change. The balance must cover the participant reward once for each seat, since a balance stops at zero. A block that slashes its proposer, deposits to its key before Electra or holds a consolidation request from its key is left out, as in the theorem of the library. The lemma assumes that the API answers and that the block applies. PQ has no sync committee and is not covered."
+}
