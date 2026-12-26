@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub: a heartbeat sends one IHAVE per topic in join order, so past the peer's cap the gossip of the last topics is ignored every time",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGossipIhaveStarvation.result proves the following. A gossipsub router tells peers outside its mesh of its messages with IHAVEs, and a receiver reads at most maxIHaveMessages of them per peer and heartbeat. An EthLib heartbeat sends one IHAVE per topic, each in an RPC of its own, in the order in which the node joined the topics, and an EthLib receiver counts each one. The lemma composes both sides. Let router a have joined topic t after the topics before, and let its heartbeat send peer b an IHAVE for at least as many of those as the cap of b. Part 1: the heartbeat keeps the order of the topics, so the same topics come late next time. Part 2: whatever the state of b, its scores and the times of arrival, if b reads the RPCs of the heartbeat in turn, the one that names t gets no answer: b sends no IWANT, whatever messages it offers. Part 3: this is due to the cap alone. When b has joined t, listens to a and is below both caps, the same kind of RPC with an unseen message gets an IWANT for it. So between two honest routers that share many topics, lazy gossip on the last joined topics never works while the earlier ones have traffic. The theorem witness shows the premises on 11 topics with one message each, a full mesh of 6 other peers and the default cap of 10.",
+  "novelty": "The library proves each side alone: whom a heartbeat tells of a topic, and that a receiver counts IHAVEs up to its cap. No theorem relates the number of topics of a sender to the cap of its peer, and SOUNDNESS.md, which documents that each IHAVE entry counts once, does not say that EthLib's own heartbeat then exceeds the default cap from the eleventh topic on, or that the loss always falls on the same topics. The proof tracks the count of b through every RPC of the heartbeat, for any state of b, and the statement is about the whole exchange and not one call.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean",
+      "relationship": "receiveRpc_ihave_count bounds the count of one receiver by the cap. It says nothing on what a heartbeat of a sender adds to it or which topic loses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3193",
+      "relationship": "Classifies receiveIHave, one IHAVE at one receiver, with its caps. It has no sender and no heartbeat."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2974",
+      "relationship": "Classifies gossipOf, the IHAVEs of one topic at the sender. It does not count them over topics or follow them to a receiver."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3303",
+      "relationship": "Shows that the caps matter only when an RPC is received. It does not say when an honest sender meets them."
+    }
+  ],
+  "research_direction": "Composes the heartbeat of one router with the receive step of another and shows that an honest sender loses the gossip of fixed topics to the spam cap.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for IHAVE, receiveIHave, maxIHaveMessages, IHAVE cap topics, IHAVE limit starvation, gossip per topic and spam limit. The nearest hits are 3193, 2974, 2661 and 3303. None composes a heartbeat with a receiver or compares the number of topics with the cap.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, the gossipsub router",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 4421 to 4430 state how EthLib counts IHAVEs against the cap: every one of the peer, whatever its topic, one per entry."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for IHAVE, receiveIHave, maxIHaveMessages, IHAVE cap topics, IHAVE limit starvation, gossip per topic and spam limit. The nearest hits are 3193, 2974, 2661 and 3303. None composes a heartbeat with a receiver or compares the number of topics with the cap.",
+        "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md",
+        "title": "gossipsub v1.1, Spam Protection Measures",
+        "authors": [
+          "libp2p/specs contributors"
+        ],
+        "relationship": "Gives the cap per peer and heartbeat with a default of 10. It does not say how a sender with more topics should act."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for IHAVE, receiveIHave, maxIHaveMessages, IHAVE cap topics, IHAVE limit starvation, gossip per topic and spam limit. The nearest hits are 3193, 2974, 2661 and 3303. None composes a heartbeat with a receiver or compares the number of topics with the cap.",
+        "reference": "https://github.com/libp2p/go-libp2p-pubsub/blob/1ea9b5857a04af60ccfa3aee4d937be5142058d8/gossipsub.go",
+        "title": "go-libp2p-pubsub, handleIHave, enqueueGossip and flush",
+        "authors": [
+          "libp2p/go-libp2p-pubsub contributors"
+        ],
+        "relationship": "Counts once per RPC, puts the IHAVEs of all topics for a peer in one RPC, and visits the topics in random order, so it does not have this loss."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for IHAVE, receiveIHave, maxIHaveMessages, IHAVE cap topics, IHAVE limit starvation, gossip per topic and spam limit. The nearest hits are 3193, 2974, 2661 and 3303. None composes a heartbeat with a receiver or compares the number of topics with the cap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-ihave-cap-starves-late-topics.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gossipsub-ihave-cap-starves-late-topics.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The premise asks that b be chosen for gossip on at least as many earlier topics as its cap, each with a message in the gossip windows; the choice is random, so it holds with some probability when a topic has many candidates. The cap is a client choice, and a client can raise it. The lemma covers the RPCs of one heartbeat read in the order in which they are sent, with no heartbeat of b in between. Mesh peers still get messages in full, and other gossip peers of b may order their topics differently."
+}
