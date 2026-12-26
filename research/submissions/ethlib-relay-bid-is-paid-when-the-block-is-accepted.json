@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A proposer that signs a relay's bid blind is paid: once the full block is accepted, its fee recipient has gained the value of the bid",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRelayPaysTheProposer.result proves the following. From Deneb to Fulu, a proposer can take a payload from a relay. It signs a blinded block that holds only the header of the payload, and sees the payload later. Take a relay that follows the block scoring rule: it runs the submitted payload, measures the change of the balance of the registered fee recipient, and serves the bid only when that change is the value of the bid plus the withdrawals to that address. Let the proposer sign a blinded block with the header of that bid, and let anyone reveal any payload that opens it. If a node at the same execution state accepts the full block, then in the state after the payload on that node the fee recipient has what it had before, plus the value of the bid, plus those withdrawals, to the wei. The only other case is a Keccak-256 collision between the state that the relay simulated and the state of that node, and a search over the two states returns it.",
+  "novelty": "SOUNDNESS.md L12292 states the gap. Its theorem feeRecipient_unblind_of_processBid shows that the payload names the fee recipient, not that the fee recipient receives the value of the bid, which is a fact of the execution layer. L12514 adds that the balance change in the relay's check is an input. So in EthLib the value of a bid is a number that nothing ties to a payment. The theorem ties it. The change is measured on a real run of the payload by the execution layer of the relay, and the result speaks of the run by the node that accepts the block. The step between them is new. The relay may have run one payload and the block may hold another one, since a reveal is only checked against the header. Both have the header of the bid, so they have one state root (header_stateRoot, unblind_payload). The block that the execution layer reads from a payload keeps that root (block_stateRoot), and a run that passes ends in a state with it. By the binding of the state root, the two states agree on every account, or a collision is found. No equality of transactions is needed, and none is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BuilderApi/Flow.lean",
+      "relationship": "feeRecipient_unblind_of_processBid shows that the unblinded payload names the checked address. Its own text says that it does not show that the address receives the value. That part is proved here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/RelayApi.lean",
+      "relationship": "servable_iff turns the relay rule into an equation on a balance change that is an input. It is used here, with the change measured on a run of the payload."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/Root.lean",
+      "relationship": "stateRoot_binding: two states with one root agree on every account, or a search returns a collision. It is used here for the simulated and the final state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/ExecutionEngine.lean",
+      "relationship": "Describes the block that the execution layer reads from a payload, and when the engine accepts it. It does not speak of bids or of balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3893",
+      "relationship": "Merged: restates the bid value check as an equation on its numbers. It has no payload run, no blinded block and no accepted block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4898",
+      "relationship": "Open: the relay rule holds always before Deneb, and is that equation from Deneb on. It ends at the rule of the relay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2284",
+      "relationship": "Open: classifies the exports of the relay API and their order of checks. It has no payment."
+    }
+  ],
+  "research_direction": "Closes the gap of SOUNDNESS.md L12292: a bid of a relay is tied to the payment that the execution layer makes when the block is accepted.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for verifyBidValue, servable, SubmitBlockRequest, processBid, feeRecipient_unblind, bid value, blinded, unblind, proposer payment and relay, and the SOUNDNESS.md and proofs of EthLib. 3893 and 4898 restate the relay rule as arithmetic on its inputs. 2284 and 2036 classify the relay exports. None runs the payload or reaches an accepted block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean",
+        "title": "EthLib, the relay API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines SubmitBlockRequest.bid, servable and the check of the bid value."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for verifyBidValue, servable, SubmitBlockRequest, processBid, feeRecipient_unblind, bid value, blinded, unblind, proposer payment and relay, and the SOUNDNESS.md and proofs of EthLib. 3893 and 4898 restate the relay rule as arithmetic on its inputs. 2284 and 2036 classify the relay exports. None runs the payload or reaches an accepted block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BuilderApi.lean",
+        "title": "EthLib, the builder API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the blinded block and SignedBlindedBeaconBlock.unblind."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-25 for verifyBidValue, servable, SubmitBlockRequest, processBid, feeRecipient_unblind, bid value, blinded, unblind, proposer payment and relay, and the SOUNDNESS.md and proofs of EthLib. 3893 and 4898 restate the relay rule as arithmetic on its inputs. 2284 and 2036 classify the relay exports. None runs the payload or reaches an accepted block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L12292 states that no theorem shows that the fee recipient receives the value of the bid, and L12514 that the balance change is an input."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-25 for verifyBidValue, servable, SubmitBlockRequest, processBid, feeRecipient_unblind, bid value, blinded, unblind, proposer payment and relay, and the SOUNDNESS.md and proofs of EthLib. 3893 and 4898 restate the relay rule as arithmetic on its inputs. 2284 and 2036 classify the relay exports. None runs the payload or reaches an accepted block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-relay-bid-is-paid-when-the-block-is-accepted.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-relay-bid-is-paid-when-the-block-is-accepted.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Deneb, Electra or Fulu. Before Deneb the relay source sets no rule on the value, and from Gloas another protocol takes over. The relay is assumed honest in one point: the bid passed the rule with the change that its own run gives. The relay and the node are at the same execution state when they run the payload; this is a premise, as both build on the same parent. The theorem does not say that a payload is revealed, or that the block is delivered in time or becomes canonical: it speaks of a block that a node accepts. A fee recipient that spends ether in the same block is covered only through the net change that the rule reads. The withdrawals counted are those of the submitted payload. The collision case is stated on the two states, and is not given a probability. The signatures on the bid and the registration are not used. The theorem is about EthLib's definitions, not about another client."
+}
