@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two lists of execution requests merge into one valid list exactly when they share no request type, and each list can be read back from the result",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EngineRequestMerge.result proves the following. Take two lists of execution requests that both pass the check of the Engine API. Merge them in the order of their type bytes. The merged list passes the check exactly when no request of one list has the type byte of a request of the other. In that case, a filter of the merged list by the types of either input gives back exactly that input.",
+  "novelty": "Pinned work characterizes validity of a single request list. This composes two independently checked producers, gives a necessary collision test, and shows that an accepted interleaving can be projected back without information loss.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2393",
+      "relationship": "Characterizes when one list passes the check. It has a single list and no merge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1504",
+      "relationship": "Classifies the encoding of execution requests. It concerns the bytes of one request, not the join of two lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3735",
+      "relationship": "Closed: the order of the malformed request error and the unsupported fork error in newPayload. It has one list and concerns error precedence."
+    }
+  ],
+  "research_direction": "Engine API execution-request validation and composition",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned validRequests and validRequests_iff, plus the Lean stable list merge."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-request-merge.json",
+    "reproduce": "Run pnp check research/submissions/engine-request-merge.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Each input must already pass validRequests. The theorem concerns the list gate, without asserting that unrelated newPayload checks succeed."
+}
