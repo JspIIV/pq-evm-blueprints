@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas through PQ, honest nodes always have a head and take each other's delayed blocks, payload votes included: BlocksAdmitted is proved, not assumed",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGloasHeads.result proves the following. Take EthLib's network model of the honest fork choice at Gloas or any later fork, PQ included, with synchronous delivery and honest stores that start from one anchor. The theorem proves two facts together, up to a time. Every up-to-date honest store can compute its head. And BlocksAdmitted holds: a delayed block that passes validation at an honest store also passes the rest of the block handler there, which from Gloas includes the votes of the payload committee that the block carries. Neither fact is a premise. The only alternatives are that two honest stores collide on one root, or that an honest store has two runs from the anchor that give direct-safety evidence. The other premises are those that EthLib's own theorem on honest heads from Gloas takes, with one addition: the configuration gives the model's fork at the epochs of the honest stores.",
+  "novelty": "SOUNDNESS.md says at L6296-6303 that BlocksAdmitted is assumed and that the remaining obligation of the block handler is not discharged. PR 6073 discharged it before Gloas only, and its limitations name the payload committee votes as the part left open. From Gloas a block writes votes about its parent into the store, and a vote that finds no entry, a wrong size or a member outside the committee makes the whole block fail. This proof shows that those writes succeed at the receiver whenever they succeeded at the sender: each vote that a valid block carries names the parent of the block, both stores hold the same state of that parent, so they read the same committee, and every reachable store holds a full-size vote entry for each known block. It then handles the payload deadline, and it reruns the induction on time with the Gloas head: the weak-head test reads equivocators, registry sizes and reorg thresholds, and each of these reads is shown to succeed. From PQ blocks carry no such votes, and the same theorem covers that case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoiceNetworkModel.lean",
+      "relationship": "Defines BlocksAdmitted. The premise is taken there and never derived."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "Execution.blocks_of_partiallySynchronous delivers held blocks between honest stores, from BlocksAdmitted. The induction here uses it with admission at earlier times only."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "Store.getHead_exists_of_gloas gives a head from the justified state, the viable nodes and the registered equivocators. It is the last step for each store here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HonestHeads.lean",
+      "relationship": "Execution.honestHeadsExist_or_evidence_of_gloas gives honest heads from Gloas but takes BlocksAdmitted as a premise. The proof here follows its argument for the justified state and the equivocators, with the delivery moved before the slot start, and removes that premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged: the same two facts at forks before Gloas. Its limitations exclude Gloas because the handler then also records payload committee votes. This theorem starts at Gloas, so the two statements do not overlap; the induction on time is shared, the vote transfer and the Gloas head reads are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5487",
+      "relationship": "Merged: a reachable Gloas store registers every active equivocator, so its head read succeeds. One store only, with no delivery of blocks and nothing on the block handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Merged: finality across honest stores and the descent of honest heads. It is about finalized checkpoints, not about the success of the block handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2806",
+      "relationship": "Open: the cases of the proposer boost update on one store. No second store and no delivery."
+    }
+  ],
+  "research_direction": "Proves honest heads and block admission together from Gloas on, payload committee votes included.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, recordBlockPtcVotes, payload committee votes, honest heads and block admission from Gloas. Only 6073 names BlocksAdmitted as its result, and it is limited to forks before Gloas. 5487 gives a head for one reachable store and has no second store and no block handler.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onBlock, addBlock and each step after validation."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, recordBlockPtcVotes, payload committee votes, honest heads and block admission from Gloas. Only 6073 names BlocksAdmitted as its result, and it is limited to forks before Gloas. 5487 gives a head for one reachable store and has no second store and no block handler.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6296-6303 states the open obligation. L6519-6526 describe the theorems on honest heads, before and from Gloas."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for BlocksAdmitted, HonestHeadsExist, honestHeadsExist_or_evidence, recordBlockPtcVotes, payload committee votes, honest heads and block admission from Gloas. Only 6073 names BlocksAdmitted as its result, and it is limited to forks before Gloas. 5487 gives a head for one reachable store and has no second store and no block handler."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-honest-nodes-have-heads-and-take-delayed-blocks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-honest-nodes-have-heads-and-take-delayed-blocks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Gloas or later; earlier forks are PR 6073. All honest stores of one execution are at one fork, so a block that crosses a fork boundary is not covered. Delivery is synchronous from the start, as in EthLib's theorem on honest heads. From PQ, the absence of a collision among the legacy keys deposited on the run to the anchor is a premise. An honest signer of each later justified checkpoint is a premise, as there. The committee check of honest votes, nonzero state roots, the absent anchor parent, the room in the anchor's registry and the stake floors and ceilings are also premises, as there. BlocksAdmitted covers blocks that an honest store held earlier, and not a block that its proposer has not imported. It does not cover payload envelopes. The theorem is about EthLib's definitions, not about another client."
+}
