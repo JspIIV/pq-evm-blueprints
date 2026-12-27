@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator that follows the guide never loses its vote: the vote always passes the committee check and every honest node counts it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, HonestVotePasses.result proves the following. SOUNDNESS.md says, at lines 6193 and 6911, that the safety of fast confirmation assumes validated honest duty votes: that each honest vote passes the committee check in the state of its target. This theorem proves that premise at every fork from Electra, for the network model of the honest fork choice. Suppose that each honest validator votes at the deadline of its duty, reads its duty in the state of its own head, and builds the vote there with the function of EthLib from one single attestation. Then ValidatedDutyVotes holds: whatever block the target names, the committee check passes in the state of the target. The second part is the promise to the validator. From the start of the next slot, each up-to-date honest node whose finalized block is under the voted block holds, as the latest vote of that validator, one that it signed in that slot or later. The only alternative is two honest stores that show a collision of block roots.",
+  "novelty": "The validator and the fork choice read different states. The validator reads its committee in the state of its head at the slot of the duty. The handler reads it in the state of the target checkpoint, which may be many blocks behind. EthLib states the passing of the check at the second state as a hypothesis, and its theorems on fast confirmation and on the latest votes carry it through. Here it is derived. The state of the target is shown to run on to the state of the validator, both when the head block is older than the epoch and when it is inside it, so the two states share the shuffling of the epoch and the number of committees. The vote built from a single attestation is then shown to pass the check in the first state, and the check is moved back to the target. The delivery theorem of EthLib then applies with no assumption on the check. No theorem of the library or earlier contribution known to us concludes ValidatedDutyVotes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6184",
+      "relationship": "Shows that an attester duty fetched one epoch ahead is the same on two branches that share a state. It is about duties and names no vote, no store and no target state, and it does not reach the committee check or the fork choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6411",
+      "relationship": "Shows that the honest votes of a slot name the block of an honest proposer before Gloas. It is about which block the vote names. It does not show that the vote passes the committee check at its target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5917",
+      "relationship": "Merged: an attestation joined by a proposer passes the committee check exactly when each part passes alone. The passing of each part is its input, and here it is proved for the votes of honest validators."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6430",
+      "relationship": "Finality from honest votes that a chain includes. It starts from the votes in blocks and does not treat the check of a vote at the target state in the fork choice."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "Delivers an honest vote to each up-to-date honest node, with the committee check at the target as a hypothesis. That hypothesis is discharged here, and the theorem is used for the second part."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalStatements.lean",
+      "relationship": "Defines ValidatedDutyVotes, which the theorems on fast confirmation take as a hypothesis. No theorem of the library concludes it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestAttestations.lean",
+      "relationship": "Shows that a block accepts the aggregate of honest members of a committee in the state in which it is built. It does not move the check to the state of the target of a fork choice store."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CommitteeAgreement.lean",
+      "relationship": "Compares the committees of the target state and a head state for a vote that already passed the check at its target. Here the passing is the conclusion."
+    }
+  ],
+  "research_direction": "Discharging the validated duty votes premise of the honest fork choice and fast confirmation theorems",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for ValidatedDutyVotes, checkAttestationCommittees, VotesInSlots, latest_signed_of_duty, constructAggregateOfSingleAttestations, honest vote, committee check and fast confirmation safety; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, premises of the fast confirmation endpoint (L6193, L6911) and of vote delivery (L6160-6176)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6193 and L6911 list validated honest duty votes among the premises of the endpoints, and L6160-6176 describe the premises of the delivery of an honest vote."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for ValidatedDutyVotes, checkAttestationCommittees, VotesInSlots, latest_signed_of_duty, constructAggregateOfSingleAttestations, honest vote, committee check and fast confirmation safety; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestAggregation.lean",
+        "title": "EthLib, the construction of attestations and aggregates by an honest validator",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the function that builds the vote from single attestations in the state of the validator."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for ValidatedDutyVotes, checkAttestationCommittees, VotesInSlots, latest_signed_of_duty, constructAggregateOfSingleAttestations, honest vote, committee check and fast confirmation safety; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-duty-votes-pass-and-count-at-every-honest-node.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-duty-votes-pass-and-count-at-every-honest-node.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Electra or later, and no upgrade is crossed: up to the horizon the epoch of each honest store is before the next fork. That each honest validator votes at its deadline is a hypothesis, as VoteAt, which includes that it can read its own vote at the target. That it reads an index below the count of committees and builds the vote with the function of the library in the state of its head is a hypothesis too. Nonzero state roots of held blocks, and a ring of RANDAO mixes longer than the lookahead, are assumed. The delivery part also assumes synchrony, block admission and prompt processing, as in the library, that the receiver is up to date at the start of the next slot, and that the finalized block of the receiver is the checkpoint of the voted block. The latest vote held may be a later vote of the same validator. A collision between two honest stores stays an alternative there. The other hypotheses of fast confirmation, such as the agreement of assignment windows, are not discharged."
+}
