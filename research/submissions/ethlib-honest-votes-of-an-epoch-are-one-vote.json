@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "If honest attesters agree on the first block of an epoch, all their finality votes of the epoch are the same, and no other block can be justified there",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, OneCheckpointPerEpoch.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. Suppose that at the attestation deadline of the first slot of an epoch E every up-to-date honest head is one block B of that slot or descends from it. Suppose also that until the last attestation deadline of E, B is viable in each up-to-date honest store, or the justified block is on it, and that the votes against B plus the proposer boost weigh less than some honest validators that already had a duty since that slot. Then there is one source checkpoint such that every vote that an honest validator signs for a slot of E goes from that source to the target (E, B). And no up-to-date honest store, to the end of the time covered, has a justified checkpoint of epoch E other than (E, B). The only alternatives are two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md says of the condition that every honest head stays on one block (L5989): the cover is the one assumption on the adversary, and no theorem derives it for a whole epoch. This theorem derives it for a whole epoch from the agreement at one deadline, a viability premise and a bound on the opposing votes in each store, and draws the consequence for finality. EthLib's liveness theorems also let every honest vote of an epoch name one target and one source. SOUNDNESS.md (L8762) says that this is assumed of the model: the honest attesters see the chain that carries the vote, with no reorganization within the epoch. EthLib's link_of_anchored_duty derives the target and the source of one duty, but takes as a premise that every honest head is on the block during the whole stretch (HonestHeadsCover). Here that premise is replaced by the agreement at one deadline, and the rest of the epoch is proved by induction on time. The sources are then joined across nodes: two voters in two stores have one source, since their stores agree on the state of B. The second half is new as well: a justified checkpoint of E at any honest node, at any later time covered, is (E, B), since an honest validator signed for it and all honest votes of E name (E, B).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/DutyWindows.lean",
+      "relationship": "EthLib: link_of_anchored_duty gives the target and source of one duty when every honest head stays on the block for the whole stretch. That stretch is proved here from one deadline, the source is one for all voters, and rival checkpoints are excluded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Open, by another author: finality from two epochs whose votes are included in blocks. It takes as a premise that honest heads stay on the first block of each epoch (HonestHeadsCover). This theorem derives that from one deadline; inclusion in blocks is not treated here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LivenessContinuation.lean",
+      "relationship": "EthLib: exists_epochContinuation builds an epoch of honest blocks in which each honest vote has one source and one target by definition (HonestVote). Here this is a result about votes in the network execution, with an adversary present."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged, by another author: honest stores read one vote state for one given target. It does not say that honest voters choose the same target, or the same source, which is the content here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6411",
+      "relationship": "Open, by the same author: at the deadline of its slot the block of an honest proposer is the head of an honest attester. That can supply the agreement at the first slot; it says nothing about the later votes of the epoch or about justification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6391",
+      "relationship": "Open, by the same author: after a quiet delay all honest nodes name one justified block. It needs a delay with no new messages and compares nodes at the end; here the epoch is running and the rival votes go on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: honest nodes have heads and accept delayed blocks. It does not speak of votes or of justification. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6106",
+      "relationship": "Merged, by the same author: a root that was safe stays safe over a restart of fast confirmation. The safety of the root in the past is a premise there, and the finality votes are not treated."
+    }
+  ],
+  "research_direction": "Derives from the network model that honest votes of an epoch share one source and one target, which the liveness theorems of EthLib assume.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, link_of_anchored_duty, HonestVote, honest votes of an epoch, same target, same source, supermajority link, justified checkpoint, FFG, JustifiedHonestlySigned, attestation deadline and SOUNDNESS.md L5984, L6499 and L8762, and the theorems of EthLib. Pull requests 4947, 5716 and 6411 come closest; none derives one source and one target for all honest votes of an epoch, or excludes a rival checkpoint.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, honest votes of an epoch",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L5984-5992 describe the votes of an anchored epoch, and L5989 says that no theorem derives the cover for a whole epoch; L8762 says that the liveness model assumes no reorganization within the epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, link_of_anchored_duty, HonestVote, honest votes of an epoch, same target, same source, supermajority link, justified checkpoint, FFG, JustifiedHonestlySigned, attestation deadline and SOUNDNESS.md L5984, L6499 and L8762, and the theorems of EthLib. Pull requests 4947, 5716 and 6411 come closest; none derives one source and one target for all honest votes of an epoch, or excludes a rival checkpoint.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, duties of honest validators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the vote that an honest validator may sign, HonestVoteData and MaySign, from which the source and the target are read."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, link_of_anchored_duty, HonestVote, honest votes of an epoch, same target, same source, supermajority link, justified checkpoint, FFG, JustifiedHonestlySigned, attestation deadline and SOUNDNESS.md L5984, L6499 and L8762, and the theorems of EthLib. Pull requests 4947, 5716 and 6411 come closest; none derives one source and one target for all honest votes of an epoch, or excludes a rival checkpoint."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-votes-of-an-epoch-are-one-vote.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-votes-of-an-epoch-are-one-vote.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas, and delivery is synchronous from the start. The agreement at the first deadline is a premise, and the first slot of the epoch must have a block; pull request 6411 gives the agreement for an honest proposer under its own conditions. Viability of the block and the weight condition on opposing votes are premises for each up-to-date store until the last deadline of the epoch. That the block becomes justified is not claimed: this also needs two thirds of the stake and blocks that include the votes. That a justified checkpoint has an honest signer is a premise (JustifiedHonestlySigned). The epoch starts after the anchor and after its justified epoch. The other premises are those of pull request 6073: the committee check of honest votes, nonzero state roots, the absent parent of the anchor, stores up to date at slot starts, and floors and ceilings on stake."
+}
