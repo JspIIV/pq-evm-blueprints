@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "How many children fit in one DNS discovery branch: for a text budget of B characters the limit is exactly (B - 14) / 27, and it is reached",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, DnsBranchTextCapacity.result proves the following. Take any budget of at least 15 characters. A branch entry of EIP-1459 that EthLib parses and whose text fits the budget holds at most (budget - 14) / 27 subtree hashes. For each count up to that limit there is a branch text that EthLib parses, that fits the budget and that holds exactly that many hashes.",
+  "novelty": "The proof gives both a universal bound on parsed branch text and constructive attainment for any budget and child count. It derives the exact separator overhead from the real EIP-1459 parser and renderer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1662",
+      "relationship": "Open: classifies the DNS discovery entries and the layout of a branch text. It has no bound on the number of children for a text budget and no witness that reaches it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1655",
+      "relationship": "Order of the parse errors of an entry. It concerns which error comes first, not how much an accepted branch can hold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6094",
+      "relationship": "Open: a branch with no hashes parses and is emitted. That is the empty case only. Here the count is bounded for each budget and each count up to the bound is reached."
+    }
+  ],
+  "research_direction": "EthLib EIP-1459 text transport capacity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned DNS branch parsing and rendering and Base32 label-length lemmas."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/dns-branch-text-capacity.json",
+    "reproduce": "Run pnp check research/submissions/dns-branch-text-capacity.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The budget is a caller-supplied character bound on the joined branch text. No DNS packet size or deployment policy is assumed."
+}
