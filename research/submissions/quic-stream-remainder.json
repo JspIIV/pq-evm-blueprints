@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A QUIC STREAM frame without a length swallows whatever follows it as stream data, while one with a length leaves it alone",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, QuicStreamRemainder.result proves the following. Take a STREAM frame that its packet type allows, written once with the length field and once without, and add any bytes after it, with the longer frame still in bounds. EthLib reads the first back to the same frame and leaves the added bytes. It reads the second to a frame whose data has the added bytes at its end, and leaves nothing. The second gives back the original frame and the added bytes only if nothing was added.",
+  "novelty": "The baseline round trip requires permitsFollowing. This proves the complementary behavior on arbitrary appended bytes and then compares it to the explicit-length mode at the public ByteArray frame decoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1906",
+      "relationship": "General order of the checks in the QUIC frame codec. It does not say what happens to bytes after a frame without a length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4914",
+      "relationship": "Open: which decode error of a frame comes first, by truncation, format and packet type. It is on refused input, and here both frames are accepted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5946",
+      "relationship": "Open: a whole packet payload splits into frames, and a frame without a length can only be the last one. It starts from a payload that was read. Here the writer's side is fixed, and the exact data and rest that the reader returns are given for each suffix."
+    }
+  ],
+  "research_direction": "EthLib QUIC framing and packet-boundary interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned STREAM renderer and public Frame.decode, and the conditional round-trip proof."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quic-stream-remainder.json",
+    "reproduce": "Run pnp check research/submissions/quic-stream-remainder.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The packet type must allow STREAM, and the enlarged data must fit the offset-plus-size bound in Frame.Valid."
+}
