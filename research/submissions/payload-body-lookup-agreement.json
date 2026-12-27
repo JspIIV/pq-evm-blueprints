@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Asking for block bodies by hash or by range gives the same answer exactly when the two lookups agree at each height of the range",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, PayloadBodyLookupAgreement.result proves the following. Take a valid range request to the Engine API and a list of hashes as long as the part of the range that the node really serves. For version 1 and for version 2, the answer by hash equals the answer by range exactly when, at each place of the list, the body found by the hash and the canonical body at that height agree in the fields that the version shows, missing bodies included.",
+  "novelty": "Pinned theorems classify each request independently. Their combination gives a necessary and sufficient matching condition across the two independently served lookups, including truncation at the latest height.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1537",
+      "relationship": "Merged: when each of the two requests is refused or cut. It treats them one by one and does not compare the answers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3758",
+      "relationship": "Merged: two pages of range requests join to one. It stays inside the range method."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5731",
+      "relationship": "Closed: the version 2 answer projected to version 1 is the version 1 answer, for one method at a time. It never compares the hash method with the range method."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5140",
+      "relationship": "Open: a shortest suite of version 2 range requests for tests. It does not state when both methods agree."
+    }
+  ],
+  "research_direction": "EthLib Engine API payload body range and hash lookup consistency",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned BodyStore, rangeLength and all four Engine payload body service functions."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/payload-body-lookup-agreement.json",
+    "reproduce": "Run pnp check research/submissions/payload-body-lookup-agreement.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The store can serve different data through the two lookups. The hash list must have the length of the range actually returned, and equality compares the visible fields of the requested API version."
+}
