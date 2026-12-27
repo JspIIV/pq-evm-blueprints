@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The Beacon API tells a validator the same seat twice: its attester duty is exactly its first row in the committee answer",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BeaconCommitteeDutyAgreement.result proves the following. Take one beacon state and one epoch, and suppose that both the committee request without filters and the attester duty request for a list of distinct validators succeed. Then the duty answer can be rebuilt from the committee answer. Each requested validator takes the first committee row that contains it, and that row gives the slot, the committee index, the committee length and the position in it. A requested validator has exactly one duty when some row contains it, and none otherwise.",
+  "novelty": "EthLib computes the two answers by different code: one lists all committees, the other searches for one validator and stops. The theorems at the pin treat each answer alone. This one shows that the two JSON answers always tell the same.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4596",
+      "relationship": "Merged: a duty answer counts the active seats in the committee answer. It gives the number of seats, not which seat each validator has."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5773",
+      "relationship": "Merged: merging selection streams keeps the duties. It is about aggregator selections, not about the committee answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5101",
+      "relationship": "Merged: rebuilds committee seats and PQ aggregation bits from the committee JSON. It does not involve the attester duty answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5715",
+      "relationship": "Closed: describes the attester duty answer alone. It does not compare it with the committee answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1980",
+      "relationship": "Merged: the errors and values of one beacon committee. It is about the function under both answers."
+    }
+  ],
+  "research_direction": "Shows that the committee and the attester duty answers of the Beacon API agree on every seat.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Pull requests, open and closed, were searched for committees endpoint, attester duties, validator positions, committee duty and agree.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean",
+        "title": "EthLib, validator duties of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines dutiesResponse and the attester duty."
+      },
+      {
+        "priority_evidence": "Pull requests, open and closed, were searched for committees endpoint, attester duties, validator positions, committee duty and agree.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Committees.lean",
+        "title": "EthLib, committee answers of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the facts on the committee answer that the proof uses."
+      }
+    ],
+    "discovery_basis": "Pull requests, open and closed, were searched for committees endpoint, attester duties, validator positions, committee duty and agree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-committee-duty-agreement.json",
+    "reproduce": "Run pnp check research/submissions/beacon-committee-duty-agreement.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Both answers are assumed to succeed, and both come from the same state and epoch. The committee request has no slot or index filter. The requested validators are distinct."
+}
