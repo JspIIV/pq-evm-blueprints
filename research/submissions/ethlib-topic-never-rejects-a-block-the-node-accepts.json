@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "On mainnet a node never rejects on the network a block that its own chain accepts: no honest peer is penalized for passing on a valid block",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, GossipKeepsValidBlock.result proves the following. A node judges a new block twice. The topic rules (validateBeaconBlock) decide whether to pass it on, and a reject also penalizes the peer that sent it. The block handler (onBlock) decides whether to add it to the chain. The two read the proposer in different places: the handler reads the registry of the parent of the block, while the topic reads the registry of the current head, which may be on another branch. The library proves in validateBeaconBlock_reject that after Capella a topic reject of a block that the handler accepts can have only two reasons left, \"proposer index out of range\" and \"invalid proposer signature\", and both come from this read of the head. This theorem proves that neither can happen, on mainnet at each fork from Electra and before PQ: whatever the reason, the seen blocks, the payload statuses and the time of arrival, the topic does not reject a new block that the handler accepts. The store may hold any branches, and the head may be on another branch than the block. The limits are explicit: the block is at most four epochs after its parent, and the finalized block is of the finalized epoch or of the one before.",
+  "novelty": "The new core is that two branches of a store agree on who the proposer is and on the key. New keys from pending deposits can enter the registry in a different order on each branch, so an index alone does not name the same validator. The proof follows a new validator through the chain steps: from the epoch in which a key enters the registry, its eligibility epoch is at least two later, and its activation a full lookahead later. The expected proposer is active, so when the block is at most four epochs after its parent, the parent already held its assigned activation, and so its eligibility was finalized by then. A key added after the finalized block would be eligible later than that. So the proposer was already in the registry of the finalized block, which is an ancestor of both the head and the parent, and both keep it at the same index under the same key. The signature check then gives the same answer on both states, since the fork versions and the genesis validators root agree. No theorem of the library relates the registries of two branches in this way, and the library leaves both reasons open.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Gossip/BlockHandler.lean",
+      "relationship": "Store.ReachableAt.validateBeaconBlock_reject lists the only reasons for which the topic can reject a block that the handler accepts. It leaves the two reasons that read the head state open. This theorem starts from that list and rules both out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4024",
+      "relationship": "Closed: if the head state has no validator at the proposer index, or has another key there, the topic gives a false reject. It takes the disagreement of the two branches as a hypothesis and says that no store with it is exhibited. Here that disagreement is proved impossible for a block that the handler accepts, under the stated limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3730",
+      "relationship": "Closed: an earlier version of the same conditional claim about a false reject from the head branch. It does not ask whether the two registries can disagree on the proposer, which is what is settled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6485",
+      "relationship": "Open, by the same author: at Gloas the block handler finishes each block that passes its checks. It concerns the handler alone; here the success of the handler is the premise and the topic rules are the subject."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/LookaheadActive.lean",
+      "relationship": "Shows that the proposers of the lookahead are active in their epoch. It is used here for the expected proposer; it speaks of one state and not of two branches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/ActivationExitOrder.lean",
+      "relationship": "Run.eligibility_le_finalized: an assigned activation means that the eligibility epoch is finalized in that state. It is used here for the state of the parent; it does not relate two branches."
+    }
+  ],
+  "research_direction": "Agreement of the block topic rules with the block handler across the branches of one store",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for gossip reject, topic rejects, proposer index out of range, invalid proposer signature, head state proposer, validateBeaconBlock, eligibility finalized and validator set finalized; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Gossip/Block.lean",
+        "title": "EthLib, the topic rules of a signed block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateBeaconBlock and its Gloas form, which read the proposer and its key from the head state."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for gossip reject, topic rejects, proposer index out of range, invalid proposer signature, head state proposer, validateBeaconBlock, eligibility finalized and validator set finalized; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onBlock, whose transition reads the proposer from the state of the parent."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for gossip reject, topic rejects, proposer index out of range, invalid proposer signature, head state proposer, validateBeaconBlock, eligibility finalized and validator set finalized; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Gossip/BlockHandler.lean",
+        "title": "EthLib, the topic rules and the block handler",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the two reasons that remain for a reject of a block that the handler accepts."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for gossip reject, topic rejects, proposer index out of range, invalid proposer signature, head state proposer, validateBeaconBlock, eligibility finalized and validator set finalized; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, publishing through the Beacon API (L13746-13754, L13809-13810)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the node runs the same topic rules on a block from its own client, so a false reject would also stop the block of an honest proposer."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for gossip reject, topic rejects, proposer index out of range, invalid proposer signature, head state proposer, validateBeaconBlock, eligibility finalized and validator set finalized; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-topic-never-rejects-a-block-the-node-accepts.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-topic-never-rejects-a-block-the-node-accepts.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The preset and the configuration are those of mainnet, the signature checks are the BLS ones, and the fork is one fork from Electra and before PQ, with no upgrade due at the current slot; PQ is not covered. The anchor state is assumed to be reached from a genesis state by a run of steps. The anchor block is not after its state, its parent is not in the store, and from Gloas the anchor state holds the bid of the anchor block or builds on its own bid. The block is new, the handler accepts it, and it is at most four epochs (MAX_SEED_LOOKAHEAD) after its parent. The finalized block is of the finalized epoch or of the epoch before it, so a finalized checkpoint after a longer gap without blocks is not covered. The filtered block tree is not empty, and the finalized epoch is not the genesis epoch, so a node before its first finality is not covered. The theorem excludes the outcome reject only: the topic can still ignore the block, for example when it saw another block of the same proposer and slot or when the block is early, and it can fail with an error when a read of the store fails. It does not say that a block that the topic accepts is valid, and it does not speak of the sidecar topics."
+}
