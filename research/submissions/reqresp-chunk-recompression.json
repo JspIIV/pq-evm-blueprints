@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A node can compress a received sync chunk again in its own way and pass it on: the next node reads the same fork, code and payload",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, ReqRespChunkRecompression.result proves the following. Take a response chunk of the consensus request and response protocol that EthLib's decoder accepts, with its fork. Write the decoded chunk again with either of EthLib's two Snappy writers, the compressing or the plain one. The decoder accepts the new bytes under the same configuration, with the same fork, response code, context bytes and payload. This holds for error chunks too.",
+  "novelty": "At the pin, decodeChunkAtFork_response shows that a chunk which a node writes for a typed object at a known epoch reads back at the fork of that epoch. This one starts from any accepted bytes, however another client compressed them, and keeps the fork that the decoder selects from the context bytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4557",
+      "relationship": "Closed: how a request and a response stream split into chunks. It reads one stream and does not write chunks again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5155",
+      "relationship": "Closed: which fork the decoder gives to a chunk and when it refuses it. It reads one chunk and does not write it again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2538",
+      "relationship": "Open: the size bounds and errors of the chunk decoder. It has no second encoding."
+    }
+  ],
+  "research_direction": "Shows that a chunk accepted from any client can be written again by either Snappy writer without a change in its meaning.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Pull requests, open and closed, were searched for ReqResp, response chunk, recompression, Snappy and fork gate.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ReqResp/Chunk.lean",
+        "title": "EthLib, response chunks at a fork",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives decodeChunkAtFork and the facts on its accepted chunks."
+      },
+      {
+        "priority_evidence": "Pull requests, open and closed, were searched for ReqResp, response chunk, recompression, Snappy and fork gate.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/ReqResp/Encoding.lean",
+        "title": "EthLib, encoding of response chunks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the round trips of both chunk writers."
+      }
+    ],
+    "discovery_basis": "Pull requests, open and closed, were searched for ReqResp, response chunk, recompression, Snappy and fork gate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/reqresp-chunk-recompression.json",
+    "reproduce": "Run pnp check research/submissions/reqresp-chunk-recompression.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The maximum payload size of the configuration must be below 2^63, as on every network. The bytes themselves can change; only what they decode to stays. Both decoders use the same configuration, genesis root and protocol."
+}
