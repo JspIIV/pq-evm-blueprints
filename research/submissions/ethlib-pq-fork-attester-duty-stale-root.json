@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At the PQ fork the attester duties API gives the same dependent root before and after, although every unregistered validator lost its duty in between",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkAttesterDependentRoot.result proves the following. A validator client asks for attester duties one epoch ahead and asks again only if the dependent root of the answer changes. The theorem follows one chain over the PQ fork, on the mainnet or minimal preset: any state of the last Heze epoch, any run of chain steps to the last Heze state, then the slot and the upgrade that start the first epoch of PQ. Take any validator that is active in that first epoch by the earlier state and that has no PQ registration at the upgrade. Asked one epoch ahead, dutiesResponse succeeds, gives this validator one attester duty in the first PQ epoch, and names a dependent root. Asked for the same epoch after the upgrade, it succeeds with the very same dependent root and an empty list. No beacon committee of that epoch in the new state holds the validator. So the first answer is wrong and the root that should reveal this has not moved. The theorem also shows that the root which EthLib uses at the Fulu and Gloas fork epochs, the last slot before the epoch, has no value yet at the earlier state, so the early answer could not have been given under that rule.",
+  "novelty": "EthLib already knows this problem at two other forks. SOUNDNESS.md says that the payload committee of the Gloas fork epoch and the proposers of the Fulu fork epoch are computed at the fork, so blocks of the epoch before can still change them, and dutiesResponse then gives the block root at the last slot before the fork epoch. The attester answer keeps a lag of one epoch at every epoch. The new point is that the PQ upgrade breaks this for attesters, because it removes unregistered validators from the active set of the epoch that is just starting, inside the lookahead in which activity is otherwise fixed. Registrations are carried by blocks up to the last Heze slot, so blocks of that epoch still decide the committees. SOUNDNESS.md does not mention the attester answer at the PQ fork. A closed pull request, 4506, shows that the early answer can also use a wrong committee count; the defect here is separate, since it occurs with equal counts and concerns the root that should tell the client to ask again. The proof runs over the public answer itself, with success of both calls proved and not assumed, along every chain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3456",
+      "relationship": "Closed by its author before judging: two sibling states with one attester seed can have different attesters at the PQ fork epoch, for the vote count of the fork choice. It does not treat the duties API, its dependent root field or one chain over the fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4506",
+      "relationship": "Closed by its author before judging: asked before the fork, the duties and committees answers use the old limit on the number of committees, so with enough validators they can name a committee index that PQ does not have. That defect is the count rule of the fork. It holds the registry fixed and does not treat the exit of unregistered validators, the answer after the upgrade or whether the dependent root moves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4656",
+      "relationship": "Closed: the lag of the dependent root of the proposer and payload committee answers at the Fulu and Gloas fork epochs. It does not cover the attester answer or the PQ fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4346",
+      "relationship": "Open: which kind of public key a duty carries before and from PQ. It says nothing on the dependent root or on who has a duty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1597",
+      "relationship": "Open: how dutiesResponse picks the answer and the lag for each kind, on one state. It does not relate two states or a fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: how much stake leaves the active set at the upgrade. It does not treat committees or the API."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6184",
+      "relationship": "Open: before PQ, a duty fetched one epoch ahead stays the same on every branch and across each fork. This lemma is the other side: at the fork to PQ, which that result leaves out, the duty is lost and the root does not say so."
+    }
+  ],
+  "research_direction": "Joins the upgrade to PQ with the Beacon API duties answer along one chain, and tests whether the dependent root still tells a client when its duties changed.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for attester duties at the PQ fork epoch, dependentRoot with upgradeToPq, unregistered validator duty and dependent root lag, the ethereum/EthLib issues for dependent root and attester duties at PQ, and SOUNDNESS.md for dependent root. The nearest hits are 4506, 3456, 4656, 4346, 1597 and 817. None states that the attester answer keeps its dependent root while the duties change at the PQ fork. The duties file at the head of the pq branch differs from the pin only in links.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean",
+        "title": "EthLib, duties answers of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "dutiesResponse gives the attester answer a lag of one at every epoch, and gives the proposer and payload committee answers no lag at their fork epochs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for attester duties at the PQ fork epoch, dependentRoot with upgradeToPq, unregistered validator duty and dependent root lag, the ethereum/EthLib issues for dependent root and attester duties at PQ, and SOUNDNESS.md for dependent root. The nearest hits are 4506, 3456, 4656, 4346, 1597 and 817. None states that the attester answer keeps its dependent root while the duties change at the PQ fork. The duties file at the head of the pq branch differs from the pin only in links.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators sets the exit epoch of each validator without a registration to the fork epoch, so it is not active in the epoch that starts."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for attester duties at the PQ fork epoch, dependentRoot with upgradeToPq, unregistered validator duty and dependent root lag, the ethereum/EthLib issues for dependent root and attester duties at PQ, and SOUNDNESS.md for dependent root. The nearest hits are 4506, 3456, 4656, 4346, 1597 and 817. None states that the attester answer keeps its dependent root while the duties change at the PQ fork. The duties file at the head of the pq branch differs from the pin only in links.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the reason for the root without a lag at the Gloas and Fulu fork epochs, and does not name the attester answer at the PQ fork."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for attester duties at the PQ fork epoch, dependentRoot with upgradeToPq, unregistered validator duty and dependent root lag, the ethereum/EthLib issues for dependent root and attester duties at PQ, and SOUNDNESS.md for dependent root. The nearest hits are 4506, 3456, 4656, 4346, 1597 and 817. None states that the attester answer keeps its dependent root while the duties change at the PQ fork. The duties file at the head of the pq branch differs from the pin only in links.",
+        "reference": "https://github.com/ethereum/beacon-APIs/tree/64763d44e4ed09eef432c5b94d9688a444064b13/apis/validator/duties",
+        "title": "Beacon APIs, duties endpoints",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ],
+        "relationship": "The attester endpoint allows a request for the next epoch and gives the dependent root by which a client learns that its duties changed."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for attester duties at the PQ fork epoch, dependentRoot with upgradeToPq, unregistered validator duty and dependent root lag, the ethereum/EthLib issues for dependent root and attester duties at PQ, and SOUNDNESS.md for dependent root. The nearest hits are 4506, 3456, 4656, 4346, 1597 and 817. None states that the attester answer keeps its dependent root while the duties change at the PQ fork. The duties file at the head of the pq branch differs from the pin only in links."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-attester-duty-stale-root.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-attester-duty-stale-root.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem covers the attester answer only. It proves the change for validators without a PQ registration; it does not claim that each registered validator gets another committee. A duty also carries a key, which is a BLS key before PQ and a leanXMSS key from PQ, so a client that asks again at each fork regardless of the root is not affected. The theorem takes a configuration with valid committee counts, an epoch below 2^58 and at most 2^40 validators. It assumes that the run of steps, the slot and the upgrade succeed, and it does not build such a chain from genesis. The attester endpoint text gives a lag of one at every epoch, so the source may need the same correction as EthLib. No client was tested."
+}
