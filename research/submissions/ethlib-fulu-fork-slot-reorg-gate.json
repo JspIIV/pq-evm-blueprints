@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib at the Fulu fork slot: the re-org gate lets a proposer orphan the block that its own proposer duty depends on",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFuluForkSlotReorg.result proves the following. From Fulu, shufflingAllowsReorg passes at every slot, because the proposers of an epoch are fixed one epoch ahead. That is not so for the fork epoch itself. upgradeToFulu draws the lookahead of the fork epoch from the state it upgrades, so the proposers of that epoch are computed after the last block before the fork. EthLib's own Beacon API says so: proposerV2 uses no lag at the fork epoch, so its dependent root is the block at the slot before the epoch starts. The lemma takes the first slot of FULU_FORK_EPOCH, a store whose head sits at the slot before, and the head state. If the usual conditions of a late, weak head hold, getProposerHead returns the parent of the head, so the proposer builds over it and orphans it. Yet for the same state the duties response names exactly that orphaned head as the dependent root of the epoch's proposers, and the lookahead after upgradeToFulu equals initializeProposerLookahead on the carried state. Before Fulu the gate rejects that slot: shufflingAllowsReorg at the Electra fork returns false at any epoch start.",
+  "novelty": "Earlier results classify the gate alone, with its Fulu bypass, or the dependent root of the duties alone, and treat each as correct. None composes the two at the fork epoch, where they disagree: the gate assumes a lookahead fixed one epoch ahead, but at the fork the lookahead is drawn from the head the gate lets the proposer orphan. SOUNDNESS.md has no entry for the re-org gate or for the fork epoch lookahead.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4335",
+      "relationship": "Open: the exact frontier of isShufflingStable and shufflingAllowsReorg, with the Fulu bypass. It does not consider the fork epoch and excludes proposer selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4656",
+      "relationship": "Closed: the duties dependent root has no lag at the Fulu fork epoch and a lag of one after it. It does not relate this to the fork choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3811",
+      "relationship": "Closed: in steady state the dependent slot of the proposer lookahead is the last slot of epoch e-2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2917",
+      "relationship": "Closed: classification of the single-slot re-org conditions of getProposerHead, without the fork boundary."
+    }
+  ],
+  "research_direction": "Composes the proposer re-org gate with the lookahead drawn at the upgrade to Fulu and the duties API, at the first slot of the fork epoch.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for shufflingAllowsReorg, isShufflingStable, proposer head, re-org gate, Fulu fork epoch, upgradeToFulu and proposer lookahead. The nearest hits are 4335, 4656, 3811, 2917, 1994 and 1688. None joins the re-org gate to the lookahead drawn at the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/ProposerHead.lean",
+        "title": "EthLib, the proposer head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "shufflingAllowsReorg passes from Fulu on, on the reason that the proposers are fixed one epoch ahead."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for shufflingAllowsReorg, isShufflingStable, proposer head, re-org gate, Fulu fork epoch, upgradeToFulu and proposer lookahead. The nearest hits are 4335, 4656, 3811, 2917, 1994 and 1688. None joins the re-org gate to the lookahead drawn at the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, the upgrade to Fulu",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Computes the lookahead of the current and next epochs on the upgraded state."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for shufflingAllowsReorg, isShufflingStable, proposer head, re-org gate, Fulu fork epoch, upgradeToFulu and proposer lookahead. The nearest hits are 4335, 4656, 3811, 2917, 1994 and 1688. None joins the re-org gate to the lookahead drawn at the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean",
+        "title": "EthLib, the duties endpoints",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses no lag at the Fulu fork epoch, since the blocks of the epoch before still change its proposers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for shufflingAllowsReorg, isShufflingStable, proposer head, re-org gate, Fulu fork epoch, upgradeToFulu and proposer lookahead. The nearest hits are 4335, 4656, 3811, 2917, 1994 and 1688. None joins the re-org gate to the lookahead drawn at the fork.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7917",
+        "title": "EIP-7917: Deterministic proposer lookahead",
+        "authors": [
+          "Lin Oshitani",
+          "Justin Drake"
+        ],
+        "relationship": "Fixes the proposers one epoch ahead from Fulu, and fills the first lookahead at the upgrade."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for shufflingAllowsReorg, isShufflingStable, proposer head, re-org gate, Fulu fork epoch, upgradeToFulu and proposer lookahead. The nearest hits are 4335, 4656, 3811, 2917, 1994 and 1688. None joins the re-org gate to the lookahead drawn at the fork."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fulu-fork-slot-reorg-gate.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-fulu-fork-slot-reorg-gate.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma does not prove that the proposers on the parent chain differ: that needs an effective balance or the active set to change through the orphaned block, which the rules allow but which the lemma only names. It assumes the conditions of a late, weak head, which getProposerHead requires for any single-slot re-org. It covers the first slot of the fork epoch, where the gate and the duties diverge. The theorem is about the EthLib rules, not about a client."
+}
