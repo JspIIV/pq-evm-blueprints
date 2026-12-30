@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One catch-up event repairs a stale finalized checkpoint even among reordered duplicate notifications",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibFinalityRepair.result proves the following. Consider a single store timeline in an EthLib fork choice execution. Start a subscriber at its initial finalized checkpoint and fold any list of genuine finalized notifications from successful comparisons within the interval, keeping only strictly newer epochs. Either the result is the endpoint checkpoint, including its block root, or it is strictly behind. In the latter case there is a last change such that every successful comparison spanning it emits a missing event. Adding that event to any replay of previously seen events repairs the cache in any order, with arbitrary repetitions.",
+  "novelty": "A maximum epoch alone cannot identify a block when roots might disagree. The proof derives the relation on checkpoint roots and epochs from network execution, transports it through an unordered consumer fold, locates the last strict transition, and uses actual chainEvents comparisons crossing that transition to produce the recovery witness. No full event log, ordered delivery, or comparison of adjacent stores is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4348",
+      "relationship": "Investigates failures of chainEvents during invalidation. Here recovery is conditional on a successful comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2025",
+      "relationship": "Classifies the individual event entry. This theorem couples a network execution to an unordered subscriber fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5854",
+      "relationship": "Studies event order distinguishability across topics. Here order can be discarded for a specific checkpoint recovery task."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6298",
+      "relationship": "Examines individual checkpoint updates. The new result produces a recovery event across arbitrary cuts of a timeline."
+    }
+  ],
+  "research_direction": "Connect network execution and Beacon API finalized checkpoint events to subscriber recovery after message loss.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared 6437 indexed submissions through #6832 for finalized events, chainEvents, checkpoint replay, subscriber streams and SOUNDNESS 13578 and 13584. Checked single-step notification and network checkpoint lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L13578-L13584",
+        "title": "Checkpoint events and advancement",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents single-move properties lifted to loss and redelivery over a history."
+      },
+      {
+        "priority_evidence": "Compared 6437 indexed submissions through #6832 for finalized events, chainEvents, checkpoint replay, subscriber streams and SOUNDNESS 13578 and 13584. Checked single-step notification and network checkpoint lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/Network.lean#L252-L265",
+        "title": "Checkpoint advancement over execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the invariant excluding conflicting roots at equal epochs on this timeline."
+      },
+      {
+        "priority_evidence": "Compared 6437 indexed submissions through #6832 for finalized events, chainEvents, checkpoint replay, subscriber streams and SOUNDNESS 13578 and 13584. Checked single-step notification and network checkpoint lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/ChainEvents.lean#L379-L397",
+        "title": "Finalized event production and contents",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the recovery notification and its exact checkpoint."
+      }
+    ],
+    "discovery_basis": "Compared 6437 indexed submissions through #6832 for finalized events, chainEvents, checkpoint replay, subscriber streams and SOUNDNESS 13578 and 13584. Checked single-step notification and network checkpoint lemmas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-finalized-checkpoint-catchup-replay.json",
+    "reproduce": "Run pnp check research/submissions/beacon-finalized-checkpoint-catchup-replay.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One modeled store and one fixed fork. Initial checkpoint is correct. Notifications must come from successful forward comparisons of that timeline in the interval. Comparison success, retained snapshots and transport delivery are not proved. Recovery feeds contain the repair event and only it or previously seen notifications. No claim about consensus safety, state roots, optimistic flags or independent nodes."
+}
