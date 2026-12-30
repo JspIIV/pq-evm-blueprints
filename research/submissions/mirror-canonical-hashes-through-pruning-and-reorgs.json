@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A wallet can keep every available canonical block hash through pruning and reorgs using one block filter",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibHashMirror.result proves the following. Starting with the current canonical hash list and a newly installed block filter, poll across any finite sequence of valid views with nondecreasing oldest heights. Drop the newly pruned heights, keep the first new-window-length minus reply-length hashes, then append the JSON reply. This computation succeeds and gives exactly the current canonical hashes in order at every prefix, with the server cursor at the last poll. Head rollback, empty replies and complete replacement of the retained window are included.",
+  "novelty": "The block filter reports only additions. We derive the length and content of the retained prefix from the reported heights and the size of that addition-only reply. Consecutive block numbers align the windows. Parent links force every shared hash to have a shared past within the overlap. The proof runs the actual filter table and consumes its JSON arrays, deriving success and cursor movement throughout.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6078",
+      "relationship": "Replays explicit removal and addition logs with the query start retained. Block replies lack removal flags and our lower bound moves with pruning."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5884",
+      "relationship": "Recovers entered batches on a multiplexed table. We reconstruct the entire surviving canonical hash list, including deletions the server never reports."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5174",
+      "relationship": "A fresh push extends the chain by one. This result permits arbitrary reorgs, shortening and advancing the retention floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6057",
+      "relationship": "Reconstructs filter batches from subscription JSON. Here addition-only block polls and two heights recover the entire retained chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6589",
+      "relationship": "Determines which fields capabilities JSON represents. We use the typed height fields to decide exactly how much previous history survives."
+    }
+  ],
+  "research_direction": "Combine block-filter polling and capabilities with the parent links of independently validated RPC chain views.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked 6504 indexed PRs through #6899 for enteredBlocks, leftBlocks, block filters, pruned views, canonical reconstruction and eth_capabilities. Compared #6078, #5884, #5174, #6057 and #6589.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L11907-L11910",
+        "title": "Changes across canonical views",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States why blocks below the pruning floor do not appear in the change reports."
+      },
+      {
+        "priority_evidence": "Checked 6504 indexed PRs through #6899 for enteredBlocks, leftBlocks, block filters, pruned views, canonical reconstruction and eth_capabilities. Compared #6078, #5884, #5174, #6057 and #6589.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L11951-L11955",
+        "title": "Advertised range",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the two advertised heights delimiting the canonical window."
+      },
+      {
+        "priority_evidence": "Checked 6504 indexed PRs through #6899 for enteredBlocks, leftBlocks, block filters, pruned views, canonical reconstruction and eth_capabilities. Compared #6078, #5884, #5174, #6057 and #6589.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Rpc/View.lean#L183-L198",
+        "title": "Numbering and predecessor links",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Forces the intersection of consecutive valid windows to be an aligned prefix after pruning."
+      },
+      {
+        "priority_evidence": "Checked 6504 indexed PRs through #6899 for enteredBlocks, leftBlocks, block filters, pruned views, canonical reconstruction and eth_capabilities. Compared #6078, #5884, #5174, #6057 and #6589.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Rpc/FilterChanges.lean#L124-L182",
+        "title": "Filter reports and polling",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the actual JSON response and cursor updates used by the client fold."
+      }
+    ],
+    "discovery_basis": "Checked 6504 indexed PRs through #6899 for enteredBlocks, leftBlocks, block filters, pruned views, canonical reconstruction and eth_capabilities. Compared #6078, #5884, #5174, #6057 and #6589."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mirror-canonical-hashes-through-pruning-and-reorgs.json",
+    "reproduce": "Run pnp check research/submissions/mirror-canonical-hashes-through-pruning-and-reorgs.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Assumes valid views, nondecreasing oldest heights and that a hash common to consecutive canonical views has the same number and parent hash. The client starts with one full hash list. Each poll and its typed capabilities refer to the same view. The installed filter is polled in order with no intervening table changes. No transport loss, backfilling below the old floor or verification of the server is modeled."
+}
