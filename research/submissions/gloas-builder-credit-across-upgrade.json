@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The Gloas upgrade credits every later builder deposit to the account opened by the first valid one",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibGloasCredit.result proves the following. For each key with a first signature-approved builder deposit in the Fulu queue, the upgraded registry contains exactly one builder with that key. Its execution address and deposit epoch come from that first deposit. Its withdrawable epoch is FAR_FUTURE_EPOCH. Its balance in natural numbers equals the opening amount plus all later builder-credential amounts for this key, even with other keys interleaved.",
+  "novelty": "Derives the account history from upgradeToGloas. The proof rules out reuse throughout onboarding even for zero balances, excludes earlier creation, and tracks a unique record through every subsequent update. Neither uniqueness nor persistence is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2748",
+      "relationship": "Studies an individual onboarding step. Here the witness survives the full queue and the final state update."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2488",
+      "relationship": "Local deposit processing does not establish the opening address and complete per-key balance after the upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3854",
+      "relationship": "The pending-validator lookup explains a routing decision. This result tracks the builder registry across the entire fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1062",
+      "relationship": "A single known-builder credit starts with an existing account. We derive its creation and every credit from the Fulu queue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5894",
+      "relationship": "Electra ledger accounting concerns a different transition and does not identify the Gloas record for each input key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3134",
+      "relationship": "Classifying upgrade actions does not determine the unique destination record and its total credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6509",
+      "relationship": "Decides which deposits count toward each builder key inside one accepted block from Gloas on. Here the pending queue of the last Fulu state is followed through the upgrade itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6284",
+      "relationship": "Bounds when a pending deposit is reached across the upgrades. Here the address, epoch and total balance of the builder record that receives it are derived."
+    }
+  ],
+  "research_direction": "Connect Fulu pending deposits to the identity and balance of each builder in the upgraded Gloas state.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked 6457 PRs through #6852 for Gloas onboarding, pending deposits, builder registry, credit, top-ups and upgrade accounting. Compared the single-step and queue results in prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L15317-L15320",
+        "title": "Builder signature checks and index reuse",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes signature checks for new keys and the conditions allowing a builder slot to be reused."
+      },
+      {
+        "priority_evidence": "Checked 6457 PRs through #6852 for Gloas onboarding, pending deposits, builder registry, credit, top-ups and upgrade accounting. Compared the single-step and queue results in prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L15421-L15423",
+        "title": "Builder counts at the Gloas upgrade",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives an aggregate bound on the output sizes without specifying individual balances."
+      },
+      {
+        "priority_evidence": "Checked 6457 PRs through #6852 for Gloas onboarding, pending deposits, builder registry, credit, top-ups and upgrade accounting. Compared the single-step and queue results in prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/Upgrade.lean#L367-L418",
+        "title": "Builder onboarding",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the deposit step and ordered fold used in the upgrade."
+      },
+      {
+        "priority_evidence": "Checked 6457 PRs through #6852 for Gloas onboarding, pending deposits, builder registry, credit, top-ups and upgrade accounting. Compared the single-step and queue results in prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/Upgrade.lean#L1166-L1183",
+        "title": "Upgrade count bound",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The existing result bounds counts for the same successful upgrade."
+      }
+    ],
+    "discovery_basis": "Checked 6457 PRs through #6852 for Gloas onboarding, pending deposits, builder registry, credit, top-ups and upgrade accounting. Compared the single-step and queue results in prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-builder-credit-across-upgrade.json",
+    "reproduce": "Run pnp check research/submissions/gloas-builder-credit-across-upgrade.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Assumes 32 slots per epoch and a successful upgrade with the supplied configuration and signature checks. The queue is decomposed at a builder-credential deposit returning .ok true from isValidDepositSignature with no earlier such deposit for that key. Keys without such an entry are outside the claim. It does not prove signature correctness, upgrade success or later withdrawals."
+}
