@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Nodes that get the same sync committee messages in any order, split or repeated, give the same answer to every later one",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibSyncDelivery.result proves the following. Two nodes start with the same record of sync committee messages already seen and work in the same submission context, from Altair on. Each is sent the same set of messages through the sync pool endpoint, but in its own order, its own batches and with its own repeats, and some items may fail. Then: (1) a key is in the record of a node exactly if it was there at the start or some delivered message is accepted by the gossip rules on that subnet by a node that has seen nothing. (2) Both nodes give the same gossip verdict on every sync committee message, on every subnet, in any common later context. (3) Both give the same full response to every later sync pool request, with the same failed positions and reasons. Nothing is assumed of the messages: they need not succeed, and no validator needs a seat.",
+  "novelty": "Derives a history-independent rule from actual gossip acceptance and the Beacon API seat lookup. Every subnet on which a raw message could be accepted is visited, including later subnets when an earlier one fails. Carries this through failed items, chunk boundaries, repeats and permutations, then shows the agreement extends to the ordered failure positions and reasons of future requests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5765",
+      "relationship": "Preserves responses when splitting an ordered stream. Here the histories may reorder and repeat messages and their original responses can differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4389",
+      "relationship": "Concerns positions and concatenation of the generic submission loop. We derive semantic convergence from the actual sync gossip rules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4390",
+      "relationship": "Describes recording a key directly. We derive all keys recorded by the pool including those reached after item failures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4360",
+      "relationship": "Focuses on the fallback subnet. We use the real routing of every accepted subnet to derive future response agreement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6496",
+      "relationship": "Compares acceptance and rejection at different heads. We vary delivery histories and prove full future response equality in a shared context."
+    }
+  ],
+  "research_direction": "Connect sync gossip acceptance, committee subnet routing, Beacon API batch processing and future observable decisions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6935 for sync committee, sync message, contribution pool, subnet, syncSubnets, validateItem and the SOUNDNESS line. Read #4360 and #6496.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L13762-L13765",
+        "title": "Routing sync committee messages",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Connects committee seats to subnet selection, including the fallback for missing seats."
+      },
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6935 for sync committee, sync message, contribution pool, subnet, syncSubnets, validateItem and the SOUNDNESS line. Read #4360 and #6496.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L14036",
+        "title": "Partial success of a sync submission",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Explains why an item failure does not determine the keys added to the seen set."
+      },
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6935 for sync committee, sync message, contribution pool, subnet, syncSubnets, validateItem and the SOUNDNESS line. Read #4360 and #6496.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Gossip/SyncCommittee.lean#L343-L352",
+        "title": "Seats implied by acceptance",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the committee and validator needed to prove that the pool visits every accepting subnet."
+      },
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6935 for sync committee, sync message, contribution pool, subnet, syncSubnets, validateItem and the SOUNDNESS line. Read #4360 and #6496.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/BeaconApi/Submit.lean#L190-L224",
+        "title": "Pool processing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Expands a single sync submission across its subnets before processing the next item."
+      }
+    ],
+    "discovery_basis": "Checked the open, merged and closed PRs through #6935 for sync committee, sync message, contribution pool, subnet, syncSubnets, validateItem and the SOUNDNESS line. Read #4360 and #6496."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-pool-convergence-after-reordered-retries.json",
+    "reproduce": "Run pnp check research/submissions/sync-pool-convergence-after-reordered-retries.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Fixed Altair-or-later fork and one common submission context throughout the two histories. Initial sync key membership and the set of delivered messages must agree. Future queries use a common context that may differ from the earlier one. No claim about equality of previous responses, physical key order, other topics, or networks with different head states during replay."
+}
