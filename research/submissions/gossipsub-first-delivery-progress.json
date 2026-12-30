@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A GossipSub broadcast can reach every peer regardless of which eligible first delivery goes next",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibMeshBroadcast.result proves the following. For a finite group reachable from a flood publisher along eligible directed mesh edges, every prefix of first deliveries either covers the group or has an actual outbound RPC for a new recipient. Every such prefix extends to an order covering all members. Each recipient other than the origin delivers the message to its application.",
+  "novelty": "Derives progress across routers from the local publish and receiveRpc semantics. The invariant retains every eligible edge to an unreached peer: excluding the immediate sender cannot remove a crossing edge because the sender was reached earlier. A path induction rules out a stuck proper subset. A finite size argument produces a complete extension from every prefix.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3249",
+      "relationship": "Classifies a single receiveMessage call without constructing any multi-router schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1803",
+      "relationship": "Studies local subscription and relay behavior rather than progress from an arbitrary delivery prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4692",
+      "relationship": "Contrasts publishing and relay suppression. The present path hypothesis distinguishes their eligibility rules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4594",
+      "relationship": "Proves duplicate suppression at one router rather than reachability of new recipients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4194",
+      "relationship": "Earlier single-router duplicate suppression submission with no cross-router progress statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6000",
+      "relationship": "Controls mesh quota and per-RPC multiplicity rather than proving that a broadcast can finish."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5939",
+      "relationship": "Measures the history needed for local replay rather than the delivery order of a live broadcast."
+    }
+  ],
+  "research_direction": "Lift the forwarding rule of one router to schedule-independent progress of first deliveries in a finite mesh.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "6440 PRs through #6835. Compared receiveMessage, receiveRpc, relaysTo, publish_flood, RouterOutput.rpcs, broadcast, mesh paths, multi-hop propagation and duplicate suppression.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L4978-L4985",
+        "title": "Forwarding on a single RPC",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes local forwarding and sender exclusion, the starting point for the network invariant."
+      },
+      {
+        "priority_evidence": "6440 PRs through #6835. Compared receiveMessage, receiveRpc, relaysTo, publish_flood, RouterOutput.rpcs, broadcast, mesh paths, multi-hop propagation and duplicate suppression.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Gossip/Membership.lean#L462-L475",
+        "title": "Flood publication",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the initial outbound edges of the publisher."
+      },
+      {
+        "priority_evidence": "6440 PRs through #6835. Compared receiveMessage, receiveRpc, relaysTo, publish_flood, RouterOutput.rpcs, broadcast, mesh paths, multi-hop propagation and duplicate suppression.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Gossip/Router.lean#L2591-L2603",
+        "title": "Forwarding after delivery",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Yields outgoing mesh edges after processing the actual singleton publication RPC."
+      }
+    ],
+    "discovery_basis": "6440 PRs through #6835. Compared receiveMessage, receiveRpc, relaysTo, publish_flood, RouterOutput.rpcs, broadcast, mesh paths, multi-hop propagation and duplicate suppression."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossipsub-first-delivery-progress.json",
+    "reproduce": "Run pnp check research/submissions/gossipsub-first-delivery-progress.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Finite distinct peer list containing the origin. Fixed router snapshots, one time, one fresh message, all subscribed and accepting, no graylisting within the group. Flood publishing is enabled. Each peer has a directed path of full-message mesh edges with the publish threshold at the origin and relay permission elsewhere. Steps select outstanding singleton publication RPCs for previously unreached group members only. This models scheduling first receipts, not packet transport, interleaved control traffic, duplicate handling, changing scores, real-time delivery or eventual delivery under an unfair scheduler."
+}
