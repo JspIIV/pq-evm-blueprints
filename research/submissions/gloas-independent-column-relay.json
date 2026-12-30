@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A receiver can combine columns from independent samplers and accept the same Gloas envelope",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibColumnRelay.result proves the following. Take a nonempty team that accepted one envelope from a shared starting store using independent column arrays and sample lists. Import the sampled rows of each sender through CrossSeed. A receiver using published copies with every published index represented reaches every sender’s resulting store precisely when the bid is blobless or each requested index was sampled by a sender subscribed to its subnet. The receiver can freely reorder rows or retain any published copy per index.",
+  "novelty": "Derives the publication lists and the common block state from successful handlers. The proof locates the first occurrence of a requested index, proves its key is fresh and transfers all three data checks from the particular sender of each received row. No common array, agreement of same-index contents, or validation premise on the receiving array is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5135",
+      "relationship": "Proves batch counts and replay for local import. Here actual publications establish a different node’s envelope admission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5059",
+      "relationship": "Compares replacement batches for a single publisher. The receiver here may combine distinct publishers and discard arbitrary duplicate copies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3464",
+      "relationship": "Connects one producer to sampling. Here there is no common complete producer and the coverage depends on subscriptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4958",
+      "relationship": "Relates Fulu checks at one source. We compose multiple independent post-Gloas sources through publication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5997",
+      "relationship": "Derives handler admission for an honest builder. This result transfers existing admissions across different column feeds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1949",
+      "relationship": "Local availability gates do not derive the receiver’s samples from actual CrossSeed results."
+    }
+  ],
+  "research_direction": "Connect independent Gloas envelope handlers to CrossSeed publication and a second fork-choice admission.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared 6500 indexed PRs through #6895 for CrossSeed, importBuiltDataColumnSidecars, validatePayloadData, sampledColumnsAvailable, receiver coverage and SOUNDNESS 2366. Also compared an unsubmitted draft that projects one common array.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L2366",
+        "title": "Limits of local sampling",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the distinction between local sample validity and access by other nodes."
+      },
+      {
+        "priority_evidence": "Compared 6500 indexed PRs through #6895 for CrossSeed, importBuiltDataColumnSidecars, validatePayloadData, sampledColumnsAvailable, receiver coverage and SOUNDNESS 2366. Also compared an unsubmitted draft that projects one common array.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Gossip/CrossSeed.lean#L125-L200",
+        "title": "Publication and first occurrence",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives provenance of published copies and publication of the first eligible occurrence."
+      },
+      {
+        "priority_evidence": "Compared 6500 indexed PRs through #6895 for CrossSeed, importBuiltDataColumnSidecars, validatePayloadData, sampledColumnsAvailable, receiver coverage and SOUNDNESS 2366. Also compared an unsubmitted draft that projects one common array.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L2041-L2060",
+        "title": "Payload column checks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Transfers successful sampled row checks and derives required coverage."
+      },
+      {
+        "priority_evidence": "Compared 6500 indexed PRs through #6895 for CrossSeed, importBuiltDataColumnSidecars, validatePayloadData, sampledColumnsAvailable, receiver coverage and SOUNDNESS 2366. Also compared an unsubmitted draft that projects one common array.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L3276-L3318",
+        "title": "Envelope handler",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the shared block lookup and reconstructs the resulting store at the receiver."
+      }
+    ],
+    "discovery_basis": "Compared 6500 indexed PRs through #6895 for CrossSeed, importBuiltDataColumnSidecars, validatePayloadData, sampledColumnsAvailable, receiver coverage and SOUNDNESS 2366. Also compared an unsubmitted draft that projects one common array."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-independent-column-relay.json",
+    "reproduce": "Run pnp check research/submissions/gloas-independent-column-relay.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Gloas or later with nonzero subnet count. Senders successfully process the same envelope from the same store with shared configuration, checks, setup and engine. The modeled relay feeds their sampled rows to the built-sidecar import with empty seen caches. The inbox contains published rows only and retains at least one row per published index. The theorem assumes this delivery condition and does not establish transport liveness, gossip reception, reconstruction or long-term retention."
+}
