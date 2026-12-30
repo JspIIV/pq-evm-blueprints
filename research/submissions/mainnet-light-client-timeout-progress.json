@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A mainnet light client can always run its timeout check, even after rejected updates",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibLightClock.result proves the following. Start with no cached best update and a finalized header no later than an observed mainnet slot. Interleave ordinary light client messages at slots obtained from the millisecond clock with arbitrary force checks. On any input error retain the previous store. At every prefix and for every query slot the actual force operation succeeds. Strictly past the deadline it clears the cache. If an update was cached, the finalized slot advances or the client lacked its next committee and copies the committee supplied by that update.",
+  "novelty": "The one-step description lists two potential failures even on a supported fork. A clock invariant bounds both the stored and pending headers without assuming deadline arithmetic fits. A second invariant transports the cached candidate's period, relevance and application requirements through winner replacement, retention, rotation and forced application. The trace permits failed calls and does not assume any timeout call succeeded.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6689",
+      "relationship": "Analyzes retries after a successful history. Here the history admits errors and force success is a conclusion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1332",
+      "relationship": "Exhibits overflow in an arbitrary store. Here the clock bound follows through all reachable cached and finalized headers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2137",
+      "relationship": "Classifies a single transition. This proof establishes the hypotheses needed for every future timeout at every prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5922",
+      "relationship": "Compares upgrade order and successful calls. We derive total timeout behavior within one fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6294",
+      "relationship": "Studies a supplied multi-period update. Here the actual cache comes from processing and retains the period facts it needs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6628",
+      "relationship": "Proves a horizon bound for ranked pages. This theorem handles timeout application after arbitrary individual messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6402",
+      "relationship": "Relates light client headers to full node finality. This theorem concerns local progress including timeouts."
+    }
+  ],
+  "research_direction": "Connect mainnet wall-clock slot computation to light client validation, cached update selection and timeout progress.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched 6368 submissions through #6763 for force updates, bestValidUpdate, light client timeouts, cached committees, application and SOUNDNESS line 9612. Compared single-step, retry, upgrade and overflow results.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L9611-L9622",
+        "title": "Light client failure conditions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The timeout and ordinary validation statements motivate the two invariants."
+      },
+      {
+        "priority_evidence": "Searched 6368 submissions through #6763 for force updates, bestValidUpdate, light client timeouts, cached committees, application and SOUNDNESS line 9612. Compared single-step, retry, upgrade and overflow results.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/LightClient/Sync.lean#L201-L223",
+        "title": "Force update transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the single-step specification used to construct the successful result."
+      },
+      {
+        "priority_evidence": "Searched 6368 submissions through #6763 for force updates, bestValidUpdate, light client timeouts, cached committees, application and SOUNDNESS line 9612. Compared single-step, retry, upgrade and overflow results.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Time.lean#L183-L190",
+        "title": "Clock conversion bounds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Derives deadline headroom from observed mainnet millisecond times."
+      }
+    ],
+    "discovery_basis": "Searched 6368 submissions through #6763 for force updates, bestValidUpdate, light client timeouts, cached committees, application and SOUNDNESS line 9612. Compared single-step, retry, upgrade and overflow results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mainnet-light-client-timeout-progress.json",
+    "reproduce": "Run pnp check research/submissions/mainnet-light-client-timeout-progress.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Fixed fork from Altair onward, mainnet preset and config, fixed checks and genesis root. Initial cache empty and initial finalized slot no later than an observed slot. Ordinary update slots come from successful clock conversions with a common origin. Errors leave the store unchanged. No guarantee of a new message, network finality, authenticity, or nonzero committee contents. The deadline is strict. A forced header need not represent consensus finality."
+}
