@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The mainnet ML-DSA-65 key registry never gives an address for a malformed key, and never keeps ether sent to it, with any gas",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibMldsaRegister.result proves the following. Take any code whose first 10,099 bytes are those of MLDSA65Register at 0xaa22a11b469ff751f126988b4376a7c43901c5c4 (nconsigny/evm-pq-verifiers@1329b29e, src/mldsa/65/geas/MLDSA65Register.hex), followed by any bytes. Run a frame of it from position 0 at any fork from Shapella. Suppose the call carries ether, or its input is not 1,953 bytes long, or the last byte of that input, the part number, is 2 or more. If the run ends without an error, with any gas, then the call carried no ether, the output is empty, exactly 64 gas is spent and the state is unchanged. With 64 gas the run always ends with an empty output and the same state: without an error if no ether was sent, and with REVERT if some was.",
+  "novelty": "First theorem on MLDSA65Register, the contract that every wallet must use once before MLDSA65. It runs the deployed bytes in EthLib's interpreter on both refusal paths, with their exact ends. The refusal of a malformed key is a success with no data, so the theorem fixes what a caller can observe: success alone does not mean registered, but a nonempty answer means that the input had the right form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6917",
+      "relationship": "Proves the exact gas of MLDSAForward2, the kernel without checks that this registry calls. Here the code is the registry, and the result is about which calls it refuses and what it returns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Opens the mainnet verifiers as a target and asks for rejection of malformed inputs over the deployed bytes, which is what this result proves for MLDSA65Register."
+    }
+  ],
+  "research_direction": "Formal verification of the runtime bytecode of the post-quantum signature verifiers that are deployed on Ethereum mainnet.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked the open and merged PRs through #6924 for MLDSA65Register, 0xaa22a11b, key registration, evm-pq-verifiers, malformed public key and part number. Read #6914 and #6917, and the audit of 2026-12-30 in the target repository.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/src/mldsa/65/geas/MLDSA65Register.hex",
+        "title": "Runtime code of MLDSA65Register",
+        "authors": [
+          "evm-pq-verifiers contributors"
+        ],
+        "relationship": "The bytes of the statement are the first 10,099 of its 14,676 bytes."
+      },
+      {
+        "priority_evidence": "Checked the open and merged PRs through #6924 for MLDSA65Register, 0xaa22a11b, key registration, evm-pq-verifiers, malformed public key and part number. Read #6914 and #6917, and the audit of 2026-12-30 in the target repository.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/research/AUDIT-2026-12-30.md",
+        "title": "Audit of 2026-12-30",
+        "authors": [
+          "evm-pq-verifiers contributors"
+        ],
+        "relationship": "Its table of conditions lists success with empty data for a wrong length or part number and revert for ether, from tests."
+      }
+    ],
+    "discovery_basis": "Checked the open and merged PRs through #6924 for MLDSA65Register, 0xaa22a11b, key registration, evm-pq-verifiers, malformed public key and part number. Read #6914 and #6917, and the audit of 2026-12-30 in the target repository."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa65-register-mainnet-never-registers-malformed-key.json",
+    "reproduce": "Run pnp check research/submissions/mldsa65-register-mainnet-never-registers-malformed-key.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Covers only calls that carry ether or have the wrong length or part number. It says nothing of a well-formed call: neither that the expansion of the key is right, nor that the address returned holds it. A key of the right length whose content is wrong is well-formed here. Assumes Shapella or later for PUSH0. The code is given by its first 10,099 bytes, which hold every byte that these paths run and both jump targets. The length of the input is compared modulo 2^256, as the opcode does. A run with less than 64 gas may end with an error, which the first part allows."
+}
