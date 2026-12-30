@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every builder payout removed from the queue reaches its recipient in full when the recorded list executes",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibBuilderCredit.result proves the following. At any fixed fork from Gloas onward, take an accepted beacon block and any finite succession of slot advances and blocks building on empty parents. Execute the final recorded withdrawals through executionWithdrawal and the execution withdrawal processor. The queue at the original withdrawal step splits into a removed prefix and the actual remaining queue. With a full parent the prefix length is the smaller of the queue length and the preset payload capacity less one. Its ordered recipient and amount pairs form the initial segment of the final list. For every account the exact balance gain at execution is one billion wei per Gwei of all its removed entries plus the credits from the remaining withdrawals.",
+  "novelty": "Queue membership cannot count repeated identical payments. An invariant of the actual queue loop recovers a list decomposition and its precise length. This connects the intermediate states of processBlock to a delayed execution credit equation simultaneously for all addresses, including shared recipients of unrelated withdrawals. The argument for preserving recorded lists reuses our earlier local withdrawal retry work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5904",
+      "relationship": "Proves FIFO progress in consensus across forks. Here the contribution is a per-address execution balance identity after delayed settlement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5952",
+      "relationship": "Covers Capella through Fulu and validator balance decreases. Here builder queue entries fund the recipient prefix from Gloas onward."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6058",
+      "relationship": "Counts released payments in recorded lists or the queue. The present theorem calculates recipient account credits in wei."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6076",
+      "relationship": "Checks envelope acceptance for a prepared payload. This theorem measures the account balance effect of the recorded withdrawals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Tracks withdrawal index continuity across the chain. Our identity counts repeated payments by amount and recipient."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6377",
+      "relationship": "Concerns validator balance losses under honest duties. The present result measures builder payments received at execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6617",
+      "relationship": "Bounds when the stake of an exited builder is paid out on the consensus side. Here the queued bid payments are followed to exact account credits in execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6753",
+      "relationship": "Shows that queued builder payments can fill the payload budget and stall partial withdrawals. Here the same queue prefix is matched to what each recipient receives."
+    }
+  ],
+  "research_direction": "Connect Gloas builder accounting in consensus to the execution balance change after delayed settlement.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared 6366 indexed submissions through #6761 for builder queue settlement, wei credits, withdrawals after empty parents, executionWithdrawal, withdrawnTo and envelope processing. Reviewed SOUNDNESS 10251 and 13615, queue, transition and execution lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L10251",
+        "title": "Reading queued withdrawals before sweeping builders",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes the priority of the queue at settlement."
+      },
+      {
+        "priority_evidence": "Compared 6366 indexed submissions through #6761 for builder queue settlement, wei credits, withdrawals after empty parents, executionWithdrawal, withdrawnTo and envelope processing. Reviewed SOUNDNESS 10251 and 13615, queue, transition and execution lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L13615",
+        "title": "Withdrawal selection with an empty parent",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Explains reuse of the recorded list on the empty-parent path."
+      },
+      {
+        "priority_evidence": "Compared 6366 indexed submissions through #6761 for builder queue settlement, wei credits, withdrawals after empty parents, executionWithdrawal, withdrawnTo and envelope processing. Reviewed SOUNDNESS 10251 and 13615, queue, transition and execution lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/WithdrawalAmounts.lean#L906",
+        "title": "Parts of the withdrawal list",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the queue loop as the first segment of the planned list."
+      },
+      {
+        "priority_evidence": "Compared 6366 indexed submissions through #6761 for builder queue settlement, wei credits, withdrawals after empty parents, executionWithdrawal, withdrawnTo and envelope processing. Reviewed SOUNDNESS 10251 and 13615, queue, transition and execution lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Blocks/Withdrawal.lean#L76",
+        "title": "Account changes under withdrawal execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Relates the converted withdrawal list to actual account balances."
+      }
+    ],
+    "discovery_basis": "Compared 6366 indexed submissions through #6761 for builder queue settlement, wei credits, withdrawals after empty parents, executionWithdrawal, withdrawnTo and envelope processing. Reviewed SOUNDNESS 10251 and 13615, queue, transition and execution lemmas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-builder-queue-to-execution-credit.json",
+    "reproduce": "Run pnp check research/submissions/gloas-builder-queue-to-execution-credit.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One fixed fork, a successful initial processBlock and successful slot advances or empty-parent blocks. The comparison is local to the withdrawal step inside the first block. Execution must successfully process the final recorded list converted by executionWithdrawal. No inclusion, envelope acceptance, canonicality or eventual execution claim. The equation concerns balances immediately around that execution step. No assertion about intervening transactions or payments still waiting in the queue."
+}
