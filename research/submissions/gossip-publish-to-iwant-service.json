@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A peer asking in time gets the published message in an IWANT answer now or has already been served",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibGossipService.result proves the following. Start with a local publish that passes the seen check and a peer with no previous answer count for the ID. In any finite interleaving of incoming RPCs, local publishes and heartbeats, take a final eligible single-IWANT RPC naming that ID. Before the history length in heartbeats has elapsed, the router answers the peer with the original message in this RPC or in an earlier RPC of the trace. Intermediate requests from the same peer are allowed.",
+  "novelty": "The single-call answer theorem needs both a cache hit after processing the incoming messages and a pre-call count below the limit. We derive the hit through actual message processing, GRAFT, PRUNE, IDONTWANT, local publications and heartbeat eviction. If no earlier answer contains the pair, the count cannot have increased. This uses the actual output list and the message stored under each answered ID, without identifying a message with its ID.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5939",
+      "relationship": "Replays cache history under changing limits. This result transports a live publication through router calls to a concrete answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5705",
+      "relationship": "Minimizes cache replay lengths. The service theorem instead follows a peer and its answer counter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3139",
+      "relationship": "Studies the standalone IWANT step. Our proof establishes cache and allowance facts from publication onward."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6000",
+      "relationship": "Proves mesh and forwarding invariants. We track a concrete message in retransmission answers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5936",
+      "relationship": "Classifies seen-cache expiration. Here the message cache and answer accounting are coupled over router histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2661",
+      "relationship": "Studies RPC entry behavior in isolation. This theorem spans arbitrarily many calls and heartbeats."
+    }
+  ],
+  "research_direction": "Connect message publication, retention across router traffic and the answer to a later peer request.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "6369 indexed submissions through #6764 checked for IWANT answering, replay, cache retention, retransmission caps, heartbeat, IHAVE, promises and SOUNDNESS 5003 and 5023. Compared router and cache lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L5002-L5005",
+        "title": "Single-RPC answers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the cache and allowance premises derived from the history."
+      },
+      {
+        "priority_evidence": "6369 indexed submissions through #6764 checked for IWANT answering, replay, cache retention, retransmission caps, heartbeat, IHAVE, promises and SOUNDNESS 5003 and 5023. Compared router and cache lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Gossip/Router.lean#L2869-L2886",
+        "title": "Answer accounting",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Connects a change of count to a peer and message in the actual output."
+      },
+      {
+        "priority_evidence": "6369 indexed submissions through #6764 checked for IWANT answering, replay, cache retention, retransmission caps, heartbeat, IHAVE, promises and SOUNDNESS 5003 and 5023. Compared router and cache lemmas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Gossip/Heartbeat.lean#L526-L537",
+        "title": "Heartbeat counters",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Explains retention and removal of answer counts at heartbeat boundaries."
+      }
+    ],
+    "discovery_basis": "6369 indexed submissions through #6764 checked for IWANT answering, replay, cache retention, retransmission caps, heartbeat, IHAVE, promises and SOUNDNESS 5003 and 5023. Compared router and cache lemmas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-publish-to-iwant-service.json",
+    "reproduce": "Run pnp check research/submissions/gossip-publish-to-iwant-service.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One plain router with fixed parameters, choices and ID function. The local publication passes the seen check. Initially the target peer and ID have zero answer count and retransmission is enabled. Publications sharing the target ID in this trace denote the same message, including the final RPC. The last RPC passes graylist and gossip gates and has one IWANT naming the ID. No guarantee after the history window, no joins or leaves in the trace, and no network delivery or application acceptance claim."
+}
