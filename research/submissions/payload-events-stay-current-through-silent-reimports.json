@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One payload notification per beacon root stays accurate even after silent envelope replacements",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibPayloadJournal.result proves the following. From a fork-choice anchor, at every prefix of a mixed history of block and envelope imports, a root with no stored payload has had no executionPayload notification. Every stored payload has exactly one notification at a unique step, whose slot, builder index, execution block hash and beacon root agree with the envelope currently stored. This remains true when later accepted envelopes replace the stored value without emitting another event.",
+  "novelty": "Proves a persistent correspondence between event history and live payload lookups. A block import can write a block state only for a previously absent root. The proof maintains that state entries have blocks, then uses repeated verification against the preserved state and bid to show that silent writes preserve all four event fields. No equality of reimported messages or collision assumption is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2021",
+      "relationship": "Classifies individual object event calls. It does not relate the unique first notification to the last stored envelope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1065",
+      "relationship": "Concerns the fork used to choose bid fields on block events. This proof follows execution payload events over time."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3717",
+      "relationship": "Deals with signature handling during backfill. We follow accepted imports through repeated payload table writes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1951",
+      "relationship": "Covers individual publishing endpoints rather than historical agreement after silent reimports."
+    }
+  ],
+  "research_direction": "Connect Beacon API event history to fork-choice map updates and the payload verifier across mixed import sequences.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched 6504 indexed PRs through #6899 for eventsOfEnvelopeImport, payloadEvent, duplicate envelopes, reimports, event history and SOUNDNESS 13639 and 13646. Compared object-event and backfill work.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L13639-L13646",
+        "title": "Envelope acceptance and duplicate event suppression",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the suppression of a second payload event and the one-step acceptance rule."
+      },
+      {
+        "priority_evidence": "Searched 6504 indexed PRs through #6899 for eventsOfEnvelopeImport, payloadEvent, duplicate envelopes, reimports, event history and SOUNDNESS 13639 and 13646. Compared object-event and backfill work.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/ObjectEvents.lean#L271-L294",
+        "title": "Envelope import events",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Connects wrapper outputs with handler acceptance and the pre-import payload lookup."
+      },
+      {
+        "priority_evidence": "Searched 6504 indexed PRs through #6899 for eventsOfEnvelopeImport, payloadEvent, duplicate envelopes, reimports, event history and SOUNDNESS 13639 and 13646. Compared object-event and backfill work.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L2580-L2596",
+        "title": "Block and state insertion",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Ensures fresh block imports preserve the state used for each earlier payload."
+      },
+      {
+        "priority_evidence": "Searched 6504 indexed PRs through #6899 for eventsOfEnvelopeImport, payloadEvent, duplicate envelopes, reimports, event history and SOUNDNESS 13639 and 13646. Compared object-event and backfill work.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/Payload.lean#L305-L338",
+        "title": "Verified envelope fields",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Relates every accepted envelope to the same stored slot and bid at that root."
+      }
+    ],
+    "discovery_basis": "Searched 6504 indexed PRs through #6899 for eventsOfEnvelopeImport, payloadEvent, duplicate envelopes, reimports, event history and SOUNDNESS 13639 and 13646. Compared object-event and backfill work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/payload-events-stay-current-through-silent-reimports.json",
+    "reproduce": "Run pnp check research/submissions/payload-events-stay-current-through-silent-reimports.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "A fixed Gloas-or-later fork and configuration, a successful anchor, and successful block and envelope imports through the event wrappers. Other steps must emit nothing and preserve the block, state and payload maps. Removal and pruning are excluded. The result concerns generated events, not transport delivery. The optimistic flag is the one observed at emission. Its later accuracy and equality of full payloads are outside the claim."
+}
