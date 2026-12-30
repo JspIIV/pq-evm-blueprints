@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After a signer handoff a validator cannot repeat an old block slot or cast a vote conflicting with an earlier one",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibSignerHandoff.result proves the following. Compare any two successful protectAndSign responses for the same key on opposite sides of at least one successful full-record transfer. For votes, the later source cannot decrease and the target strictly increases. Neither ordering of the two votes is slashable. For blocks, the slot strictly increases. The trace allows arbitrary intervening typed signing calls and any finite number of further checked transfers to signers with their own histories.",
+  "novelty": "Proves a backward acceptance invariant through the protectAndSign stage of the remote signer, including the repeat exception, and through both sides of an import. Combining that with forward retention up to the first handoff gives strict ordering even for equal signing roots. Each transfer can change the key set and compact the record again.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6525",
+      "relationship": "Two keymanager moves. This proof relates typed signing responses across an unbounded sequence of calls and checked transfers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5225",
+      "relationship": "Studies abstract signer steps and view coverage. Here each intervening typed signing call can fail, repeat or sign for another key, and the receiver can have its own history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5226",
+      "relationship": "Addresses signing roots for a single signing history. A transfer here gives strict slot and target progress without a root inequality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3838",
+      "relationship": "Examines cross-chain behavior. This theorem assumes checked transfers and makes no claim about the chain of individual requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4611",
+      "relationship": "Covers the partition of keys in an export. Here the whole outgoing record moves and the conclusion compares successful signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6623",
+      "relationship": "Studies the effect of adding older records. The proof derives backward acceptance only for updates actually produced by the policy or a checked import."
+    }
+  ],
+  "research_direction": "Connect the remote signing endpoint to EIP-3076 checked migration across multiple signer histories.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared sign_vote, sign_keeps, migration, moved twice, importFile, interchange, sign after import, signer history and SOUNDNESS 8967 and 14747 through PR 6714.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L8965-L8967",
+        "title": "Imported vote coverage",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the missing link to earlier votes when the signer imports a record in mid-run."
+      },
+      {
+        "priority_evidence": "Compared sign_vote, sign_keeps, migration, moved twice, importFile, interchange, sign after import, signer history and SOUNDNESS 8967 and 14747 through PR 6714.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L14745-L14747",
+        "title": "Remote signer histories",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The single-signer guarantees provide the baseline for comparing different signer states."
+      },
+      {
+        "priority_evidence": "Compared sign_vote, sign_keeps, migration, moved twice, importFile, interchange, sign after import, signer history and SOUNDNESS 8967 and 14747 through PR 6714.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/SlashingProtection.lean",
+        "title": "One-step import bounds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the strict bounds at the first transfer after the earlier signature."
+      }
+    ],
+    "discovery_basis": "Compared sign_vote, sign_keeps, migration, moved twice, importFile, interchange, sign after import, signer history and SOUNDNESS 8967 and 14747 through PR 6714."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remote-signer-history-across-checked-handoffs.json",
+    "reproduce": "Run pnp check research/submissions/remote-signer-history-across-checked-handoffs.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Fixed preset and EIP-3076 policy. Two successful protectAndSign calls for the same public key with typed votes or blocks. Roots and secret keys are inputs. The theorem concerns recorded public-key history and does not verify key association, root derivation, JSON parsing or signature validity. Each handoff uses importChecked on the entire outgoing record with a matching genesis root in the receiving record. The observed path follows a single successor. No concurrent copies, missing records, request-chain authentication, key provisioning, delivery or signing availability guarantee."
+}
