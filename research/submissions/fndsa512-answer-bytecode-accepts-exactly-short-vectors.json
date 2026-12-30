@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The final check of the FN-DSA-512 verifier bytecode accepts exactly the short vectors: norm, range and flags, for all 1,024 coefficients",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibFnDsaAnswer.result proves the following. Take the 318 bytes of units/FNDSA512Answer.hex in nconsigny/evm-pq-verifiers@1329b29e, the end of the FN-DSA-512 verification run alone, and run a frame of them at any fork from Shapella. The input is a word of flags, a word that holds the squared norm of s2 in two halves, 512 coefficients w of s2 h below 512 q and 512 coefficients c of the hashed point below q = 12289, 8 bytes each. With 26,000 gas the run returns the word 1 exactly when the input is 8,256 bytes long, no flag is set, every centred residue of c - w modulo q is at most 840 in absolute value, and the sum of their squares plus the squared norm of s2 is at most 34,034,726. Otherwise it reverts with the word 0. The state is unchanged and at most 26,000 gas is spent. With less gas, a run without an error still implies the four conditions.",
+  "novelty": "Full input-output correctness of a whole program of the spotlight, not only its gas or its refusals. The code never divides and never computes a signed number: it works on four 64-bit lanes at once, reduces by a multiplication and a shift, squares two lanes in one product and recovers the centred norm from sums of shifted remainders. The proof shows that no lane ever carries into the next over the 128 rounds, that the reduction is exact, and that the result is the plain mathematical test over 512 centred residues.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2307",
+      "relationship": "Treats another code, the fused ETHFALCON core of pq-ratchets, with one coefficient at a time by ADDMOD and the Falcon norm. Here four packed lanes are reduced without division, and the test includes the range 840 of FN-DSA and the flags."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2973",
+      "relationship": "Nearest in kind: the packed norm test of ETHFALCON in pq-ratchets, with the same squared bound, other code, other lanes and canonical inputs. Here the inputs are unreduced products below 512 q, reduced inside the lanes by a reciprocal, and FN-DSA adds the range 840 and the flags."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6917",
+      "relationship": "Proves the exact gas of MLDSAForward2 from the same repository and says nothing of its output. Here the output is fixed for every input in range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Opens these programs as a target, with FNDSA512 and the units among them, and asks for functional equivalence over the assembled bytes."
+    }
+  ],
+  "research_direction": "Functional correctness of the runtime bytecode of the post-quantum signature verifiers of the mainnet spotlight.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6929 for FNDSA512, FN-DSA, Falcon, norm bound, 34034726, FNDSA512Answer and evm-pq-verifiers. Read #2307, #2973, #6914 and #6917.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/units/FNDSA512Answer.hex",
+        "title": "Runtime code of FNDSA512Answer",
+        "authors": [
+          "evm-pq-verifiers contributors"
+        ],
+        "relationship": "The 318 bytes of the statement."
+      },
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6929 for FNDSA512, FN-DSA, Falcon, norm bound, 34034726, FNDSA512Answer and evm-pq-verifiers. Read #2307, #2973, #6914 and #6917.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/src/fndsa/geas/lib/FNDSACore.eas",
+        "title": "The answer, in FNDSACore",
+        "authors": [
+          "evm-pq-verifiers contributors"
+        ],
+        "relationship": "Its comments state the intended test and the lane bounds, which are proved here."
+      },
+      {
+        "priority_evidence": "Checked the open, merged and closed PRs through #6929 for FNDSA512, FN-DSA, Falcon, norm bound, 34034726, FNDSA512Answer and evm-pq-verifiers. Read #2307, #2973, #6914 and #6917.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/ref/fndsa.py",
+        "title": "Reference verification of FN-DSA",
+        "authors": [
+          "evm-pq-verifiers contributors"
+        ],
+        "relationship": "Gives the bounds 840 and 34,034,726 and the centred residues of the condition."
+      }
+    ],
+    "discovery_basis": "Checked the open, merged and closed PRs through #6929 for FNDSA512, FN-DSA, Falcon, norm bound, 34034726, FNDSA512Answer and evm-pq-verifiers. Read #2307, #2973, #6914 and #6917."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fndsa512-answer-bytecode-accepts-exactly-short-vectors.json",
+    "reproduce": "Run pnp check research/submissions/fndsa512-answer-bytecode-accepts-exactly-short-vectors.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Covers the final check alone, as the unit program runs it. It assumes what the earlier stages must provide: w below 512 q, c below q, and the three parts of the norm word of s2 below 2^48. It does not prove that those stages do so, nor the decoding, the hash, or the product s2 h, so it is not a proof of the whole verifier. The unit is a test program of the repository and not itself a contract on mainnet. FN-DSA has no published standard yet: the bounds 840 and 34,034,726 are those that the code and its reference state. Assumes Shapella or later for PUSH0. The 26,000 gas is a bound, not the exact price. The length of the input is compared modulo 2^256, as the opcode does."
+}
