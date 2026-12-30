@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the live buffer wraps, the history reader still finds the summary that commits to the header recorded at that slot",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibArchiveHandoff.result proves the following. Take a successful slot advance anywhere on a fixed-fork path from Capella onwards. The initial number of historical roots and summaries together must match the number of complete periods. At any later state after that period closes, construct the history reader's two arrays directly from the later beacon state. For the chosen slot, blockSummaryRootAt returns the hash tree root of a batch whose entry at that slot equals the hash tree root of the latest header after the chosen slot advance. Both before and after the write, the path can interleave arbitrary successful processBlock and advanceSlot calls. No bound on the number of periods is needed.",
+  "novelty": "SOUNDNESS.md line 6702 asks whether an honest proof of a canonical block passes. PR 5895 explicitly takes the contents and trusted summary of a period as inputs. This proof derives their connection from actual transitions for the slot header, including the last write of a period. It cuts the epoch trace at the history action, shows the correct ring is summarized, derives the summary index from the initial counts, then transports the entry across subsequent writes, blocks and summary appends. Neither final lookup success nor an intermediate batch witness is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5895",
+      "relationship": "Proves acceptance of constructed proofs assuming the period contents and trusted root. We derive the batch and reader lookup for a slot from a transition path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5501",
+      "relationship": "Covers the payload-to-beacon branch. Here the input is the cached header and the output is the historical summary lookup."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5319",
+      "relationship": "Studies binding of accepted proofs. Here successful lookup and the existence of the committed batch follow from a path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1135",
+      "relationship": "Fuses four epoch updates at PQ. It does not transport a slot through the live ring and later summary appends to the history reader."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/934",
+      "relationship": "Studies isolated replays of a history step. We prove persistence along actual slot advances and block processing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2134",
+      "relationship": "Describes a single epoch history update, without establishing a link from an earlier slot to a later reader."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4519",
+      "relationship": "Studies proof verification errors. The object here is the consensus provenance of one input to the reader."
+    }
+  ],
+  "research_direction": "Derive a history reader input from the consensus slot cache through the epoch update and subsequent block and slot processing.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared open and closed pull requests for SOUNDNESS 6702, processHistoricalSummariesUpdate, blockSummaryRootAt, verifySummariesProof, historical summaries, block roots and verifyBeaconProof. No matching path-to-lookup theorem found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L6698-L6704",
+        "title": "The header proofs of history files",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the missing completeness link for honest proofs. This theorem supplies the historical summary part."
+      },
+      {
+        "priority_evidence": "Compared open and closed pull requests for SOUNDNESS 6702, processHistoricalSummariesUpdate, blockSummaryRootAt, verifySummariesProof, historical summaries, block roots and verifyBeaconProof. No matching path-to-lookup theorem found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/EpochUpdates.lean",
+        "title": "Historical summary update",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The successful history stage appends the two roots at a period boundary."
+      },
+      {
+        "priority_evidence": "Compared open and closed pull requests for SOUNDNESS 6702, processHistoricalSummariesUpdate, blockSummaryRootAt, verifySummariesProof, historical summaries, block roots and verifyBeaconProof. No matching path-to-lookup theorem found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/Totality/EpochBounds.lean",
+        "title": "Transport through the epoch trace",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The stage decomposition informs the proof that the live ring feeds the appended summary."
+      },
+      {
+        "priority_evidence": "Compared open and closed pull requests for SOUNDNESS 6702, processHistoricalSummariesUpdate, blockSummaryRootAt, verifySummariesProof, historical summaries, block roots and verifyBeaconProof. No matching path-to-lookup theorem found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/BlockRoots.lean",
+        "title": "Slot cache writes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the header actually written, even when no new block was processed."
+      }
+    ],
+    "discovery_basis": "Compared open and closed pull requests for SOUNDNESS 6702, processHistoricalSummariesUpdate, blockSummaryRootAt, verifySummariesProof, historical summaries, block roots and verifyBeaconProof. No matching path-to-lookup theorem found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-slot-header-to-permanent-history-summary.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-slot-header-to-permanent-history-summary.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One fixed fork from Capella onward, with 8192 slots per period and 32 per epoch. Initial count alignment is assumed once. Only successful slot and block transitions under fixed config and signature checks are considered, with arbitrary block engines. The chosen period must have ended. No claim of genesis reachability, fork-choice canonicality, fork upgrades, recovery of the batch from the digest, or construction and verification of a complete header proof."
+}
