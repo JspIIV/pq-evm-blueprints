@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One valid verdict per pending payload tip clears the backlog, and no smaller batch can do it",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibOptimisticTips.result proves the following. For any fork, there exists a duplicate-free list of pending roots not on any other pending payload path. Every batch drawn from the original pending roots containing these tips clears all pending entries in any order and preserves the head and block table. Any successful clearing batch has at least as many calls as there are tips, even if it uses other roots.",
+  "novelty": "The one-step removal rule gives neither coverage nor optimality. Every pending root lies below a maximum-length covering path among pending roots. Two tips hit by a single verdict would induce comparable suffixes and must coincide. Removing one witness at a time proves the lower bound for arbitrary schedules.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2253",
+      "relationship": "Single optimistic sync outcomes do not establish a minimum batch over all outstanding branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2921",
+      "relationship": "Payload filtering on one chain does not relate two tips or schedules of verdicts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2792",
+      "relationship": "Optimistic export concerns one view rather than complete backlog clearance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5918",
+      "relationship": "Paired store import actions do not bound how many valid notifications are necessary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6518",
+      "relationship": "Invalidation histories concern rollback rather than the minimum number of successful valid updates."
+    }
+  ],
+  "research_direction": "Connect fork-aware payload ancestry with a minimum complete batch of valid notifications for optimistic sync.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched 6438 PRs through #6833 for optimistic sync, valid payload updates, payload chains and related work. Compared #2253, #2921, #2792, #5918 and #6518.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L9161",
+        "title": "Valid payload removal",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The documented guarantee covers one valid notification and its payload chain."
+      },
+      {
+        "priority_evidence": "Searched 6438 PRs through #6833 for optimistic sync, valid payload updates, payload chains and related work. Compared #2253, #2921, #2792, #5918 and #6518.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L835-L859",
+        "title": "Payload suffix and transitivity",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides suffixes for the comparability and maximum coverage arguments."
+      },
+      {
+        "priority_evidence": "Searched 6438 PRs through #6833 for optimistic sync, valid payload updates, payload chains and related work. Compared #2253, #2921, #2792, #5918 and #6518.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L1249-L1259",
+        "title": "One valid update",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The fold invariant lifts this single transition to arbitrary batches."
+      }
+    ],
+    "discovery_basis": "Searched 6438 PRs through #6833 for optimistic sync, valid payload updates, payload chains and related work. Compared #2253, #2921, #2792, #5918 and #6518."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/minimum-valid-payload-batch.json",
+    "reproduce": "Run pnp check research/submissions/minimum-valid-payload-batch.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Every initially optimistic root must have a stored block. Every known parent of any stored block must have a strictly lower slot. The batch contains only onValidPayload calls with no concurrent imports or invalidations. Sufficiency uses initially optimistic roots and all tips. Minimality applies to every successful clearing batch. The proof does not establish payload validity, verdict delivery, runtime cost or a tip discovery algorithm."
+}
