@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "On the day of the Gloas upgrade no validator is left without vote data: the head of the chain stays the same block and the node answers every request",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibUpgradeDay.result proves the following. Take a mainnet store that the handlers build at Fulu with real signature checks, with its clock at Gloas or later, within 6500 epochs of the first epoch, and with no Gloas block yet. Then three things hold. Every state that the store holds goes through the empty slots and the upgrade to a Gloas state, at every slot of Gloas up to the current one. One held block is the head under the rules of Fulu and also under the rules of Gloas, there as the node without a payload. And unless that head is optimistic, every request for attestation data for such a slot, for any committee index, gets data: it is for that slot, it votes for that head, and its index is 0. The conditions are on the entries of the store: blocks within the mainnet limits and allowance, signers within the active balance, draws that end, lists within their limits from Gloas, and the justified state held.",
+  "novelty": "The results of the library on the head and on the vote data read a store at the fork of its own blocks: SOUNDNESS.md says at line 13995 that the store holds one fork and that a slot of a later fork gets data under the rule of the fork of the store, and at line 14022 that a store at the Gloas transition is out of reach. The first moment of an upgrade is just that case: every block is old and the rule is new. The theorem proves it in two new steps. First, the two fork choice rules are compared on one store: the walks to an ancestor reach the same roots, each vote counts for the same block, the viable nodes are the same blocks, and the heaviest child is the same although the new rule adds an empty node below each block and a tiebreaker, so the whole walk ends at the same block. Second, the success of the empty slots is carried across the upgrade to each held state, and the state reached is shown to be of Gloas by the fork schedule. Together they run the branch of the answer that reads a head state of an earlier fork, which no theorem covers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6174",
+      "relationship": "Merged, by the same author: before Gloas the empty slots, the head and the vote data succeed on a mainnet store. It requires a clock before the next fork, so no upgrade is crossed, and it says nothing on the rule of another fork. Here the clock is past the upgrade, and the head under the two rules is compared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6438",
+      "relationship": "Open, by the same author: the same promise at Gloas, for a store whose blocks are all of Gloas from its anchor on. Its own limits say that no upgrade is crossed. It does not cover a store with Fulu blocks, which is every store on the day of the upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3763",
+      "relationship": "Merged: the boost of the proposer fails with an error in a store that mixes Fulu and Gloas blocks, once a boosted Gloas block has a weak Gloas parent. It needs Gloas blocks in the store. Before the first of them the boost is gone when the clock passes the last block, and the theorem shows that the head then exists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5787",
+      "relationship": "Merged: on a store of one fork the answer has code 500 exactly when the empty slots fail. It gives the condition and not that it is met, and its store holds the head state at the fork of the rule, so the branch that crosses an upgrade is not in it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3780",
+      "relationship": "Merged: the slot step across an upgrade succeeds or fails, at the PQ fork, for one state of a run. It has no store, no head and no answer to a validator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6368",
+      "relationship": "Merged: decisions on the payload of the previous slot in the Gloas head rule. It describes one step of the rule on its own; it does not compare the head with the one of the rule before Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5210",
+      "relationship": "Open, by the same author: at the Gloas fork a head vote with index 0 earns no head reward after an empty fork slot. It is about the reward of a vote that was made. Here the question is whether the node can give the data for that vote at all."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/ValidatorDataReachable.lean",
+      "relationship": "Proves that the answer has no code 500 on a forward store, at the fork of the store only, with the head and the success of the empty slots as premises. The upgrade branch of the answer is left out."
+    }
+  ],
+  "research_direction": "Continuity at an upgrade: the new fork choice rule keeps the head of the old one, and validators get data to vote on at once",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to 6587, for upgrade day, Gloas transition, mixed fork, first Gloas block, head at the fork, forkedStateAt, processSlotsAcross, attestation data and code 500; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 12200 and 12226 say that the store holds one fork and that a store at the Gloas transition is out of reach; lines 12932 to 12938 list the head and the empty slots as premises of the answer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to 6587, for upgrade day, Gloas transition, mixed fork, first Gloas block, head at the fork, forkedStateAt, processSlotsAcross, attestation data and code 500; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of the chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead for the rule of a given fork, which reads each block and state at its own fork; the theorem compares its two rules on one store."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to 6587, for upgrade day, Gloas transition, mixed fork, first Gloas block, head at the fork, forkedStateAt, processSlotsAcross, attestation data and code 500; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/BeaconApi/ValidatorData.lean",
+        "title": "EthLib, the data for validators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines produceAttestationData, with the branch for a head state of an earlier fork that crosses the upgrades on the way."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to 6587, for upgrade day, Gloas transition, mixed fork, first Gloas block, head at the fork, forkedStateAt, processSlotsAcross, attestation data and code 500; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/ForkBoundary.lean",
+        "title": "EthLib, slots across upgrades",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processSlotsAcross, the empty slots with the upgrades due, which the theorem shows to succeed for each held state."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28, up to 6587, for upgrade day, Gloas transition, mixed fork, first Gloas block, head at the fork, forkedStateAt, processSlotsAcross, attestation data and code 500; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-upgrade-day-no-validator-is-left-without-vote-data.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-upgrade-day-no-validator-is-left-without-vote-data.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers the upgrade from Fulu to Gloas on the mainnet preset and configuration, from the first slot of Gloas until the first Gloas block is in the store; the head after that block is not covered, and PR 3763 shows a store with weak Gloas blocks where it fails. That the held states are from before Gloas is a premise. The facts of the chain at the anchor state, the limits and the allowance of the blocks, the signers within the active balance, the end of the random draws, those of the upgrade included, and the list limits are hypotheses, as in the totality theorems. The state of the justified checkpoint must be held, and the parent of the anchor block must not be held. The horizon is 6500 epochs from the first epoch of the chain, and that epoch is at most 2^40. A request for a slot of Fulu, or with an optimistic head, is left out: the answer for the optimistic head has code 503. The theorem is about attestation data, not about the data of the payload committee or of the sync committee, and it does not say that the vote is included in a block or rewarded."
+}
