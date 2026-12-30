@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An accepted Gloas envelope gives a replayable Engine request and a stable RPC record by bid hash",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibEnvelopeRecord.result proves the following. From an accepted Gloas envelope, obtain JSON for the payload request built with the stored bid. Submission yields VALID with the bid block hash. Every later reachable node answers the same request identically without changing state. If the later node lacks the anchor parent, its RPC view exists for any network ID and setup and byHash returns the complete record from immediately after submission, even off the canonical chain.",
+  "novelty": "The proof derives the request and checked hash from consensus acceptance and traces both canonical and side records through RPC view construction. No later successful replay, canonical membership, record uniqueness or available view is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5997",
+      "relationship": "Derives builder envelope acceptance. Here acceptance implies durable Engine and RPC consequences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6076",
+      "relationship": "Connects local payload preparation to envelope checks. Our envelope need not be locally built."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6346",
+      "relationship": "Studies resubmission of locally built payloads, without by-hash reads from a consensus bid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6359",
+      "relationship": "Describes RPC view existence without deriving a specific persistent record from a handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5918",
+      "relationship": "Relates optimistic and fork-choice stores instead of tracking execution node records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6685",
+      "relationship": "Studies testing block construction on a side parent rather than stable reads."
+    }
+  ],
+  "research_direction": "Connect the Gloas consensus handler to Engine JSON submission and durable by-hash reads.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "6455 PRs through #6850. Compared onExecutionPayloadEnvelope, newPayloadStep, newPayloadStep_valid, validRecord_eq, chainView, envelope RPC and SOUNDNESS 11473.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L11473-L11484",
+        "title": "Execution node records",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes record stability for already valid execution blocks."
+      },
+      {
+        "priority_evidence": "6455 PRs through #6850. Compared onExecutionPayloadEnvelope, newPayloadStep, newPayloadStep_valid, validRecord_eq, chainView, envelope RPC and SOUNDNESS 11473.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L3276-L3296",
+        "title": "Accepted execution envelope",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the stored state and the verified request."
+      },
+      {
+        "priority_evidence": "6455 PRs through #6850. Compared onExecutionPayloadEnvelope, newPayloadStep, newPayloadStep_valid, validRecord_eq, chainView, envelope RPC and SOUNDNESS 11473.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Engine/Proofs/Node/ConsensusStep.lean#L42-L87",
+        "title": "Engine submission at the head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the first VALID answer for the request."
+      },
+      {
+        "priority_evidence": "6455 PRs through #6850. Compared onExecutionPayloadEnvelope, newPayloadStep, newPayloadStep_valid, validRecord_eq, chainView, envelope RPC and SOUNDNESS 11473.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Engine/Proofs/Node/Replay.lean#L68-L122",
+        "title": "RPC record preservation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives view existence and preservation along the later node history."
+      }
+    ],
+    "discovery_basis": "6455 PRs through #6850. Compared onExecutionPayloadEnvelope, newPayloadStep, newPayloadStep_valid, validRecord_eq, chainView, envelope RPC and SOUNDNESS 11473."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-envelope-durable-rpc-record.json",
+    "reproduce": "Run pnp check research/submissions/gloas-envelope-durable-rpc-record.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Glamsterdam only. The handler accepts under the supplied checks using the execution engine on the parent chain. The execution node is reachable from a single anchor, knows the parent as valid at its head, passes the terminal check and has no invalid entry for the payload. Later nodes follow modeled Engine steps. The RPC claim requires the anchor parent to remain absent. No pruning, transport or finality guarantee."
+}
