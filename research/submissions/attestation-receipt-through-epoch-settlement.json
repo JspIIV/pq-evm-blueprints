@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Four Beacon reward fields reconstruct the balance after penalties and bound what a validator keeps at epoch end",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibEpochReceipt.result proves the following. For a successful non-genesis processEpoch from Altair onward with a registry within the preset limit, the typed attestation rewards query succeeds at the actual pre-reward state for any identifier list. For every returned entry with an initial validator record, apply source, target, head and inactivity in order, clamping at zero after each field. This gives the exact post-reward balance without assuming penalty coverage. For an initially unslashed validator outside outgoing pending consolidations it is a lower bound on the final balance and equals it before Electra. The final record retains the key and credentials and has the effective balance computed from the final balance and the old validator.",
+  "novelty": "Connects the ordered signed fields to the checked balance fold without an affordability premise. Carries the result through the remaining epoch stages including registry updates, the slashing pass, pending queues, builder payments and effective balance hysteresis. No leak, participation or finality assumptions are needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5292",
+      "relationship": "Relates the whole answer to nominal delta totals. This proof reconstructs actual per-account balances with intermediate zero floors and follows the rest of processEpoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6104",
+      "relationship": "Reconciles proposer and sync rewards within a block. Here the subject is attestation rewards and the subsequent epoch stages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4607",
+      "relationship": "Establishes an answer range before Altair. This result follows actual balance writes from Altair onward."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4665",
+      "relationship": "Concerns availability of ideal rewards. This result derives typed actual entries and their effect on balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6112",
+      "relationship": "Bounds offline losses under finality assumptions. Here actual API fields determine the reward balance even during a leak."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5817",
+      "relationship": "Partitions sync committee entries. The result here follows individual account writes through the epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1954",
+      "relationship": "Classifies reward entry and range checks. This theorem connects fields to the final registry and effective balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2716",
+      "relationship": "Studies export behavior. The present claim uses the typed query and full consensus transition."
+    }
+  ],
+  "research_direction": "Connect the Beacon attestation reward query to the actual account after a complete epoch transition.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Compared SOUNDNESS 13347 to 13349, attestationRewards_balance_of_altair, stateBeforeRewards, saturation, clipping, actual balances, voterEpoch_processEpoch and processEpoch against the index through PR 6722.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L13347-L13349",
+        "title": "Penalty coverage assumption",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Explains why adding fields directly needs sufficient funds. The ordered reconstruction drops that assumption."
+      },
+      {
+        "priority_evidence": "Compared SOUNDNESS 13347 to 13349, attestationRewards_balance_of_altair, stateBeforeRewards, saturation, clipping, actual balances, voterEpoch_processEpoch and processEpoch against the index through PR 6722.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean",
+        "title": "Attestation component identities",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Links each signed field to the corresponding flag or inactivity amounts."
+      },
+      {
+        "priority_evidence": "Compared SOUNDNESS 13347 to 13349, attestationRewards_balance_of_altair, stateBeforeRewards, saturation, clipping, actual balances, voterEpoch_processEpoch and processEpoch against the index through PR 6722.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+        "title": "Checked reward application",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the ordered balance updates and successful checked arithmetic."
+      },
+      {
+        "priority_evidence": "Compared SOUNDNESS 13347 to 13349, attestationRewards_balance_of_altair, stateBeforeRewards, saturation, clipping, actual balances, voterEpoch_processEpoch and processEpoch against the index through PR 6722.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/InactivityLeakVoter.lean",
+        "title": "Balance retention for leak voters",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the pending queue lemmas and a precedent for following the registry through the epoch. This proof tracks a computed reward balance under arbitrary participation."
+      }
+    ],
+    "discovery_basis": "Compared SOUNDNESS 13347 to 13349, attestationRewards_balance_of_altair, stateBeforeRewards, saturation, clipping, actual balances, voterEpoch_processEpoch and processEpoch against the index through PR 6722."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attestation-receipt-through-epoch-settlement.json",
+    "reproduce": "Run pnp check research/submissions/attestation-receipt-through-epoch-settlement.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "One successful processEpoch at a fixed fork from Altair onward, after genesis, with RegistryWithinLimit. Uses typed attestationRewards at stateBeforeRewards. No JSON, ideal rewards, inclusion of every requested identifier or HTTP availability claim. The formula requires an initial validator record for the entry. The end-of-epoch guarantee additionally requires that the validator starts unslashed and is no pending consolidation source. Incoming funds may raise the final balance from Electra onward. Intervening blocks and multiple epochs are outside the statement."
+}
