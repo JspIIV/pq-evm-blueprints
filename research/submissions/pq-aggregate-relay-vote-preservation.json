@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Suppressing redundant PQ aggregates keeps every original voter group together in one surviving message",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibAggregateRelay.result proves the following. After any sequence of removals justified by shouldBroadcastAggregate against the remaining pool, each original aggregate has one survivor with the same data and committee bits. In every state where the original yields signer indices, this same survivor yields a superset. In particular it represents all matching single attestations used to construct the original. The remaining pool makes the same broadcast decision for every probe, and every reduction prefix extends to an irreducible pool.",
+  "novelty": "Lifts bit coverage through actual validator extraction. It handles both the shared shuffle and the fallback that reads committees separately, including their advancing offsets and final sorted set. A single witness survives a chain of suppressions independently of the reader state. No decoding success of the surviving message is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3750",
+      "relationship": "Describes a broadcast decision and domination of bits. Here every original voter group has a surviving witness under arbitrary successive deletions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3287",
+      "relationship": "Earlier single-decision submission without the end-to-end transfer of validator identities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/513",
+      "relationship": "Gives the bitfield order underlying gossip. The present proof lifts it through both committee extraction paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4480",
+      "relationship": "Deals with retention of gossip Seen entries, not voter coverage in an aggregate pool."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1991",
+      "relationship": "Analyzes a single extraction from Electra without proving preservation between an original and a surviving aggregate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1753",
+      "relationship": "Recovers signer provenance for block statements rather than preserving groups through suppression."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5897",
+      "relationship": "Counts the fewest and most aggregates that the broadcast rule sends over arrival orders. Here each suppressed group of voters is shown to live on, whole, in one surviving message."
+    }
+  ],
+  "research_direction": "Connect EIP-8530 broadcast suppression with aggregate construction and committee-based voter extraction.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "6457 PRs through #6852. Compared shouldBroadcastAggregate, isNonStrictSuperset, constructAggregateOfSingleAttestations, getAttestingIndices, aggregate compaction and vote coverage.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L8549-L8550",
+        "title": "Aggregate construction from singles",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the original voters that must remain represented."
+      },
+      {
+        "priority_evidence": "6457 PRs through #6852. Compared shouldBroadcastAggregate, isNonStrictSuperset, constructAggregateOfSingleAttestations, getAttestingIndices, aggregate compaction and vote coverage.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/HonestAggregation.lean#L1053-L1061",
+        "title": "Broadcast suppression",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the same-data same-committee witness used at each removal."
+      },
+      {
+        "priority_evidence": "6457 PRs through #6852. Compared shouldBroadcastAggregate, isNonStrictSuperset, constructAggregateOfSingleAttestations, getAttestingIndices, aggregate compaction and vote coverage.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Accessors.lean#L740-L762",
+        "title": "Attesting indices",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Both the shuffle branch and the separate committee branch must preserve successful extraction and voter membership."
+      }
+    ],
+    "discovery_basis": "6457 PRs through #6852. Compared shouldBroadcastAggregate, isNonStrictSuperset, constructAggregateOfSingleAttestations, getAttestingIndices, aggregate compaction and vote coverage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-aggregate-relay-vote-preservation.json",
+    "reproduce": "Run pnp check research/submissions/pq-aggregate-relay-vote-preservation.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "PQ and later. Each step removes one aggregate which the broadcast rule suppresses against the remaining pool, allowing arbitrary reordering. Coverage concerns validator indices decoded in the same state and configuration. It does not imply signature validity, timely gossip, eventual inclusion, a unique terminal list or safety of simultaneous removals justified by each other."
+}
