@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The ML-DSA registry looks up the same address it prepares for CREATE2",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibRegistry.result proves the following. For any payload of at most 24,575 bytes, the generated constructor returns STOP followed by that payload and preserves the transaction state. From PC 9944 the registry computes the EthLib CREATE2 address of this constructor with salt zero and checks the code hash there against the hash of the constructor output. A match returns the address as exactly 20 bytes. A mismatch reaches the CREATE2 instruction at PC 10070 with zero value, zero salt, that constructor in memory and the same address and expected hash on the stack. The remaining runFrame result is preserved.",
+  "novelty": "Connects three Keccak computations in the deployed registration routine to EthLib create2Address and to a separate runFrame proof for the generated constructor. Both branches share the same symbolic payload. The proof derives the length embedded in PUSH2, the eleven bytes preceding the payload, the 85-byte address preimage and the account read from EVM execution. Neither a precomputed address nor a successful account lookup is required.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Defines the verifier runtime spotlight, including the deployed ML-DSA key registry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6926",
+      "relationship": "Proves rejection or termination for malformed registration calls. This proof starts with a prepared payload and verifies the address lookup, creation arguments and generated constructor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6952",
+      "relationship": "Analyzes an inverse transform in MLDSAExpandSix, separate from the registration routine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6978",
+      "relationship": "Verifies packed matrix expansion in MLDSA65KPMatrix. The present theorem treats the prepared payload symbolically and follows the deployment path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6954",
+      "relationship": "Analyzes gas and return size of the packed matrix unit, not the registry or its generated constructor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6956",
+      "relationship": "Relates individual matrix unpacking blocks to fields. This contribution relates the registration phase to CREATE2."
+    }
+  ],
+  "research_direction": "Connect key registration to deterministic deployment by proving the link between constructor output, registry code-hash lookup and CREATE2 inputs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The search covered 6,595 PRs through #6990. Searched MLDSA65Register, ML-DSA registry, MLDSA CREATE2, the constructor constant, the published registry address and EXTCODEHASH. The nearby registry submission covers invalid input. EthLib Eip7997Factory concerns a different program. Local comparison covered 72 payloads on both paths and in the constructor, including zero and 24575 bytes.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e/src/mldsa/65/geas/MLDSA65Register.hex",
+        "title": "MLDSA65Register.hex at 1329b29e",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both literals equal bytes 9944 through 10092 of the pinned runtime. The full 14676 decoded bytes have SHA-256 6c22ee8300ebc4bacecbfac7e17489a561fe4004f68a0b2e7615c088eb8a18b7."
+      },
+      {
+        "priority_evidence": "The search covered 6,595 PRs through #6990. Searched MLDSA65Register, ML-DSA registry, MLDSA CREATE2, the constructor constant, the published registry address and EXTCODEHASH. The nearby registry submission covers invalid input. EthLib Eip7997Factory concerns a different program. Local comparison covered 72 payloads on both paths and in the constructor, including zero and 24575 bytes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Call/ContractAddress.lean",
+        "title": "EthLib CREATE2 address definition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The specification uses create2Address directly. The proof reconstructs the sender, salt and constructor hash in memory."
+      },
+      {
+        "priority_evidence": "The search covered 6,595 PRs through #6990. Searched MLDSA65Register, ML-DSA registry, MLDSA CREATE2, the constructor constant, the published registry address and EXTCODEHASH. The nearby registry submission covers invalid input. EthLib Eip7997Factory concerns a different program. Local comparison covered 72 payloads on both paths and in the constructor, including zero and 24575 bytes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Accounts.lean",
+        "title": "EthLib account access rules",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The external code hash and the recorded account read determine the correct branch."
+      },
+      {
+        "priority_evidence": "The search covered 6,595 PRs through #6990. Searched MLDSA65Register, ML-DSA registry, MLDSA CREATE2, the constructor constant, the published registry address and EXTCODEHASH. The nearby registry submission covers invalid input. EthLib Eip7997Factory concerns a different program. Local comparison covered 72 payloads on both paths and in the constructor, including zero and 24575 bytes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Eip7997Factory.lean",
+        "title": "EthLib EIP-7997 factory proof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "A precedent for reasoning about the final 20 bytes of an address word and a CREATE2 handoff. It covers a different factory."
+      }
+    ],
+    "discovery_basis": "The search covered 6,595 PRs through #6990. Searched MLDSA65Register, ML-DSA registry, MLDSA CREATE2, the constructor constant, the published registry address and EXTCODEHASH. The nearby registry submission covers invalid input. EthLib Eip7997Factory concerns a different program. Local comparison covered 72 payloads on both paths and in the constructor, including zero and 24575 bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ml-dsa-registry-lookup-and-constructor-agree-on-create2-address.json",
+    "reproduce": "Run pnp check research/submissions/ml-dsa-registry-lookup-and-constructor-agree-on-create2-address.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Dencun semantics and an admissible frame bound. For the registry, the code holds the 149 pinned bytes at offset 9944, that offset is an opcode boundary, and the frame starts there with a non-pure transaction environment, at least 100000 gas, at most 990 stack words, the payload length as a word at 128 and the payload at 16384. The constructor starts at PC 0 with empty stack and memory and at least 10000 gas. The theorem assumes neither empty nor occupied destination. A code-hash match alone does not establish byte equality. The proof does not cover entry-to-PC-9944 execution, payload derivation, actual CREATE2 success, code deposit, or the registry after CREATE2. The pinned upstream README lists the registry on mainnet at 0xaa22a11b469ff751f126988b4376a7c43901c5c4. No live chain access or deployment comparison was performed."
+}
