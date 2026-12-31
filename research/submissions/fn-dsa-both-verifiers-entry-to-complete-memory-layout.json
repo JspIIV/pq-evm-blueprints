@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Both FN-DSA verifiers put every key, signature body and message byte in its intended place",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibFnStart.result proves the following. Starting at PC 0, both FNDSA512 and FNDSA1024 reach PC 103 with an empty stack and unchanged transaction state, substate and return data. Every memory byte is specified by the two code tables, the reversed public key including its tag, the reversed signature excluding its tag, the reversed message, or zero. The frame consumes at most 3,000,000 gas up to this point. Running the remaining frame gives the original runFrame result for every admissible bound and child runner.",
+  "novelty": "One proof connects both runtime prefixes to their shared reversal subroutine. It establishes the masked word permutation lane by lane, tracks overlapping final stores and the subsequent zero word, and composes three calls with the two code copies. It covers empty messages and every final partial word. It proves the jump boundary from a short local code window without assuming an external jump map.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Defines the runtime verification task for evm-pq-verifiers. This contribution proves a concrete memory handoff in both FN-DSA programs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6936",
+      "relationship": "Covers early FN-DSA rejection. Here both guards pass and execution continues through three variable-length reversals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6931",
+      "relationship": "Concerns invalid input length for an Answer program. The entry programs and the memory phase proved here are distinct."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6940",
+      "relationship": "Checks an Answer routine length boundary rather than the two verifier initialization paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6932",
+      "relationship": "Proves the separate Answer norm computation. This result establishes the earlier memory layout from calldata."
+    }
+  ],
+  "research_direction": "Give the next hashing and polynomial stages of both FN-DSA programs a proved initial memory state from actual EVM execution.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. FNDSA512, FNDSA1024, FNDSA reverse, Falcon endian, byte reversal, 0x493a, 0x46a1 and 0x49fa. No matching proof of this phase found.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/src/fndsa/geas",
+        "title": "FNDSA512.hex, FNDSA1024.hex and FNDSACore.eas",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "The three code windows match the pinned runtimes. SHA-256 of the 9099 decoded FNDSA512 bytes is d34d26d2ab4e74f0ca3b18f169c089b8bc35d6046f8313b2952b854c5aa19029. For the 10123 FNDSA1024 bytes it is d9146461e7767b929519da3e96391fccb9cb056e0be79176224d4dac0e1e5739."
+      },
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. FNDSA512, FNDSA1024, FNDSA reverse, Falcon endian, byte reversal, 0x493a, 0x46a1 and 0x49fa. No matching proof of this phase found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. FNDSA512, FNDSA1024, FNDSA reverse, Falcon endian, byte reversal, 0x493a, 0x46a1 and 0x49fa. No matching proof of this phase found.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Copy.lean",
+        "title": "EVM memory copy rules",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The codecopy rule supplies both table writes, their gas costs and zero extension."
+      }
+    ],
+    "discovery_basis": "The search covered 6,589 PRs through #6984. FNDSA512, FNDSA1024, FNDSA reverse, Falcon endian, byte reversal, 0x493a, 0x46a1 and 0x49fa. No matching proof of this phase found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fn-dsa-both-verifiers-entry-to-complete-memory-layout.json",
+    "reproduce": "Run pnp check research/submissions/fn-dsa-both-verifiers-entry-to-complete-memory-layout.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Dencun At entry with empty stack and memory, at least 3,000,000 gas and the specified code windows at offsets 0, 2891 and 2944 of lengths 104, 54 and 344. Key lengths 897 or 1793 with tags 9 or 10. Signature body lengths 665 or 1279 following tags 57 or 58. The remaining message has 0 through 65536 bytes. Table contents are read from the supplied code with zero extension. No theorem about their mathematical values, later hashing, decoding, signature validity or total verification gas. The gas allowance is conservative. Neither FN-DSA runtime is listed in the pinned upstream mainnet deployment table. No live deployment was checked."
+}
