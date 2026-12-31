@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "MLDSA65KPMatrix expands all 7,680 coefficients in order and leaves every padding word zero",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibMatrixExpand.result proves the following. For the exact 1,489 bytes of MLDSA65KPMatrix, every calldata and every fork from Dencun, EthLib runFrame starting at PC zero with empty stack and memory and at least 1,000,000 gas returns normally, preserves the transaction state and returns exactly 31,680 bytes. For each of 30 polynomials the input is 32 consecutive 23-byte big-endian groups. Each group yields eight 4-byte big-endian integers, the successive 23-bit fields from most to least significant. The last 32 bytes of each 1,056-byte row are zero. Calldata reads are zero padded.",
+  "novelty": "The proof connects all three stages of the packed multiplication and mask sequence to field extraction, then proves the in-place expansion safe for every group. A descending traversal preserves the unread input prefix and the finished output suffix. The same proof handles all 32 instruction blocks. An outer invariant tracks five working rows, untouched padding, and previously emitted batches through six calls and their memory copies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6954",
+      "relationship": "Proves for the same unit that a run ends without an error exactly from 99,874 gas and returns 31,680 bytes. It states that the correctness of the output bytes is not proved. Here every coefficient and every padding byte of that output is fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6956",
+      "relationship": "Proves one 32-group expansion block locally, from a given routine stack and source word. Here the whole program runs from its first instruction, through all six batches and their copies, to the returned bytes, for every calldata."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Identifies the target repository and scope. This result covers an entire standalone expansion unit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6928",
+      "relationship": "The forward transform result covers NTT layers. This proof covers the packed matrix representation and all output positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6926",
+      "relationship": "The registry proof handles invalid keys. This theorem proves constructive output semantics for every calldata."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6925",
+      "relationship": "The ML-DSA entry checks do not establish how a packed matrix is expanded in memory."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6937",
+      "relationship": "The P-521 recoder generates signed digits. This proof handles packed coefficient expansion, overlapping memory and six batches."
+    }
+  ],
+  "research_direction": "Prove full input-to-output correctness for the standalone ML-DSA-65 packed matrix expansion bytecode.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The initial search included MLDSA65KPMatrix, KPMatrix, MLDSA65KPT1, KPT1, T1 unpack and evm-pq-verifiers. A second search across 6,548 PRs through #6943 returned zero matches at that time for MLDSA65KPMatrix, KPMatrix, KP Matrix, expand matrix, matrix unpack, 31,680 and 31680. No named EthLib result found. A Python execution of the bytecode agreed with a separate bit-slicing model on all 31,680 output bytes in 44 cases. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/units",
+        "title": "MLDSA65KPMatrix.hex",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both code literals match the supplied unit. SHA-256 of the decoded bytes is 9440642b3c73ae10b74bd1fcd46dc0d192f69c781594cc99d3d5d3fb3deaa01d."
+      },
+      {
+        "priority_evidence": "The initial search included MLDSA65KPMatrix, KPMatrix, MLDSA65KPT1, KPT1, T1 unpack and evm-pq-verifiers. A second search across 6,548 PRs through #6943 returned zero matches at that time for MLDSA65KPMatrix, KPMatrix, KP Matrix, expand matrix, matrix unpack, 31,680 and 31680. No named EthLib result found. A Python execution of the bytecode agreed with a separate bit-slicing model on all 31,680 output bytes in 44 cases. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "The initial search included MLDSA65KPMatrix, KPMatrix, MLDSA65KPT1, KPT1, T1 unpack and evm-pq-verifiers. A second search across 6,548 PRs through #6943 returned zero matches at that time for MLDSA65KPMatrix, KPMatrix, KP Matrix, expand matrix, matrix unpack, 31,680 and 31680. No named EthLib result found. A Python execution of the bytecode agreed with a separate bit-slicing model on all 31,680 output bytes in 44 cases. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Copy.lean",
+        "title": "Copy instructions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "CALLDATACOPY and MCOPY rules provide the memory and gas transitions used by the loop."
+      },
+      {
+        "priority_evidence": "The initial search included MLDSA65KPMatrix, KPMatrix, MLDSA65KPT1, KPT1, T1 unpack and evm-pq-verifiers. A second search across 6,548 PRs through #6943 returned zero matches at that time for MLDSA65KPMatrix, KPMatrix, KP Matrix, expand matrix, matrix unpack, 31,680 and 31680. No named EthLib result found. A Python execution of the bytecode agreed with a separate bit-slicing model on all 31,680 output bytes in 44 cases. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Triple.lean",
+        "title": "EVM execution logic",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Spec.runFrame connects the instruction proofs to the actual frame result."
+      }
+    ],
+    "discovery_basis": "The initial search included MLDSA65KPMatrix, KPMatrix, MLDSA65KPT1, KPT1, T1 unpack and evm-pq-verifiers. A second search across 6,548 PRs through #6943 returned zero matches at that time for MLDSA65KPMatrix, KPMatrix, KP Matrix, expand matrix, matrix unpack, 31,680 and 31680. No named EthLib result found. A Python execution of the bytecode agreed with a separate bit-slicing model on all 31,680 output bytes in 44 cases. A further search through #6975 added the closest later results to the list above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa65-kpmatrix-expands-every-packed-coefficient.json",
+    "reproduce": "Run pnp check research/submissions/mldsa65-kpmatrix-expands-every-packed-coefficient.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "This is a standalone unit from the target at 1329b29e. No mainnet deployment of this unit is claimed. The theorem requires the exact code, Dencun or later, the stated At precondition, a valid runFrame bound, and a conservative gas allowance. It proves expansion of supplied packed data only. It does not establish how the matrix was generated, that its fields are canonical residues, correctness of subsequent transforms, validity of a key or signature, or correctness of the enclosing verifier."
+}
