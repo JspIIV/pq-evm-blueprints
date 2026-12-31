@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "MLDSA65 turns all six valid hint lists into their bitsets and reaches the next verifier phase",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibHintRows.result proves the following. In the Dencun EVM, start at PC 0 with valid entry conditions and six well-formed hint lists. The frame reaches PC 210 with an empty stack, 2,048 bytes of memory and at most 100,000 gas spent. For each row i, the 256-bit word at 1600 + 32i equals the sum of 2 raised to each index in that list. For every admissible bound and child runner, resuming at this frame gives exactly the same runFrame result as starting at entry.",
+  "novelty": "The theorem covers the full valid hint phase, including all six cumulative endpoints, empty lists, the 32-byte split, ordering across chunks, zero padding, the six stores and the final memory-size check. The proof derives the dynamic jump targets from the actual opcode bytes. It proves that all 33 possible instruction alignments entering the second fixed region converge at the byte table. The surrounding bytes can therefore vary without a separate assumption about jump validity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6960",
+      "relationship": "Decodes the z part of the signature and checks its norm. Here the six hint lists, a different part of the signature, become bitsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Defines the mainnet spotlight and the pinned MLDSA65 runtime."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6925",
+      "relationship": "Proves refusal on several entry conditions including the first count above 55. Here all six valid lists are decoded into memory with a continuation equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6926",
+      "relationship": "Concerns the distinct MLDSA65Register unit and invalid keys. This proof addresses positive execution of the verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6928",
+      "relationship": "Covers transform layers in MLDSAForward2. This proof establishes the hint representation at the next phase of MLDSA65."
+    }
+  ],
+  "research_direction": "Prove the positive input-to-memory semantics of all six ML-DSA-65 hint lists from runtime entry.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The search tool refreshed 6,562 PRs through #6957. Queries included MLDSA65 with hint, HintBitUnpack, HintBitPack, 0x3afb, 15099, 15653, 0x0d0f, FIPS 204 with hint, and MLDSA65.hex. The only match was #6925. Its body covers entry rejection including a first count above 55. A Python interpreter compared the actual runtime through PC 210 against independently summed powers of two on 200 valid examples covering 1,200 rows, including empty lists and a 55-index list in each row position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/src/mldsa/65/geas",
+        "title": "MLDSA65.hex",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both pairs of literals match the runtime at offsets 0 and 15000. SHA-256 of the full 24,364 decoded bytes is a6dd2a714b221d4b756363a369338951d33ffb514aeaf2b3066cfcdf572e7604."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6,562 PRs through #6957. Queries included MLDSA65 with hint, HintBitUnpack, HintBitPack, 0x3afb, 15099, 15653, 0x0d0f, FIPS 204 with hint, and MLDSA65.hex. The only match was #6925. Its body covers entry rejection including a first count above 55. A Python interpreter compared the actual runtime through PC 210 against independently summed powers of two on 200 valid examples covering 1,200 rows, including empty lists and a 55-index list in each row position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6,562 PRs through #6957. Queries included MLDSA65 with hint, HintBitUnpack, HintBitPack, 0x3afb, 15099, 15653, 0x0d0f, FIPS 204 with hint, and MLDSA65.hex. The only match was #6925. Its body covers entry rejection including a first count above 55. A Python interpreter compared the actual runtime through PC 210 against independently summed powers of two on 200 valid examples covering 1,200 rows, including empty lists and a 55-index list in each row position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Template.lean",
+        "title": "Code blocks in memory",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Holds relates both fixed regions to the running code."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6,562 PRs through #6957. Queries included MLDSA65 with hint, HintBitUnpack, HintBitPack, 0x3afb, 15099, 15653, 0x0d0f, FIPS 204 with hint, and MLDSA65.hex. The only match was #6925. Its body covers entry rejection including a first count above 55. A Python interpreter compared the actual runtime through PC 210 against independently summed powers of two on 200 valid examples covering 1,200 rows, including empty lists and a 55-index list in each row position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Reach.lean",
+        "title": "Reachability and frame execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Step.runFrame_eq transfers the phase result to arbitrary continuations."
+      }
+    ],
+    "discovery_basis": "The search tool refreshed 6,562 PRs through #6957. Queries included MLDSA65 with hint, HintBitUnpack, HintBitPack, 0x3afb, 15099, 15653, 0x0d0f, FIPS 204 with hint, and MLDSA65.hex. The only match was #6925. Its body covers entry rejection including a first count above 55. A Python interpreter compared the actual runtime through PC 210 against independently summed powers of two on 200 valid examples covering 1,200 rows, including empty lists and a 55-index list in each row position. A further search through #6975 added the closest later results to the list above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa-six-hint-rows-reach-verifier-as-bitsets.json",
+    "reproduce": "Run pnp check research/submissions/mldsa-six-hint-rows-reach-verifier-as-bitsets.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The result ends at PC 210. It does not establish final signature acceptance, correctness of later phases, malformed-input behavior or a tight gas cost. Assumes Dencun, the At entry predicate with empty stack and memory, zero call value, a non-pure transaction environment, calldata length from 3,949 to 2^256 - 1 and at least 100,000 gas. The state lookups for the two key addresses must return code of lengths 21,121 and 16,993 respectively. No key authenticity is asserted. The six cumulative counts start from zero, are nondecreasing and at most 55, match bytes 3343 through 3348 and delimit strictly increasing index lists at offset 3288. The unused suffix up to byte 3342 must be zero. The code must hold the exact runtime regions [0,210) and [15000,15653). The theorem permits arbitrary other code and assumes no result from it. Byte identity was checked against the pinned local runtime, without a live deployment check."
+}
