@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "KeccakF2Call passes each result to the next call and remembers any failed round",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibF2Iteration.result proves the following. For the exact 78-byte Dencun unit, let n be the 256-bit word at calldata offset 800. Start with the first 800 bytes padded with zeros. A single child call defines a partial function f that returns its output on success with exactly 800 bytes and returns none otherwise. Given the child contract and the stated gas allowance, EthLib runFrame returns normally with the result of n successive applications of f, with none absorbing and represented by empty output. The parent spends at most 500 + n * (cost + 3000) gas.",
+  "novelty": "The induction covers all admissible counts. It connects the actual GAS and STATICCALL instructions, input and output aliasing at offset 128, RETURNDATASIZE and both AND instructions to an independent Option.bind recurrence. Even after a failed round, the proof budgets for the remaining loop iterations and keeps the failure flag clear of any later success.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6951",
+      "relationship": "Proves the Keccak1yCompact unit, which computes the permutation itself. This unit computes nothing itself: it calls another contract in a loop, and the proof covers that loop, its failures and its gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Identifies the target repository and its unit bytecode scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6941",
+      "relationship": "Covers calldata up to 800 bytes, so the count word is zero. This proof also covers nonzero counts, child execution, cumulative failure and gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6917",
+      "relationship": "Establishes gas properties of MLDSAForward2. This result concerns a separate looping external-call unit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/944",
+      "relationship": "Concerns a standalone permutation kernel from a ratchet. This result handles the repeated-call interface assuming a child contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1136",
+      "relationship": "Studies a different permutation kernel and its gas. This proof states the composition law for a caller."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1381",
+      "relationship": "Concerns another ratchet bytecode kernel. Its subject is distinct from this 78-byte unit."
+    }
+  ],
+  "research_direction": "Derive the full repeated-call interface and its gas bound from a contract for one static child.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The search tool refreshed 6559 PRs through #6954. Searches included KeccakF2Call, KeccakF2, the embedded address prefix, the bytecode prefix, 800 bytes and Keccak STATICCALL. Only #6941 named this unit. Its body covers zero iterations on short calldata. No named match was found in EthLib. Python interpreted the actual unit with a model child in 340 passing cases across seven counts, including failures and short or long responses in every position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/units",
+        "title": "KeccakF2Call.hex",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both code literals match the 78 decoded bytes. SHA-256 f742f588e8c03bef29c10451f7218ee133fc912a7581b2d8b8945d837b887048."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6559 PRs through #6954. Searches included KeccakF2Call, KeccakF2, the embedded address prefix, the bytecode prefix, 800 bytes and Keccak STATICCALL. Only #6941 named this unit. Its body covers zero iterations on short calldata. No named match was found in EthLib. Python interpreted the actual unit with a model child in 340 passing cases across seven counts, including failures and short or long responses in every position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6559 PRs through #6954. Searches included KeccakF2Call, KeccakF2, the embedded address prefix, the bytecode prefix, 800 bytes and Keccak STATICCALL. Only #6941 named this unit. Its body covers zero iterations on short calldata. No named match was found in EthLib. Python interpreted the actual unit with a model child in 340 passing cases across seven counts, including failures and short or long responses in every position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Call.lean",
+        "title": "Call rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "staticcallWith connects the child frame, memory and gas to the parent state."
+      },
+      {
+        "priority_evidence": "The search tool refreshed 6559 PRs through #6954. Searches included KeccakF2Call, KeccakF2, the embedded address prefix, the bytecode prefix, 800 bytes and Keccak STATICCALL. Only #6941 named this unit. Its body covers zero iterations on short calldata. No named match was found in EthLib. Python interpreted the actual unit with a model child in 340 passing cases across seven counts, including failures and short or long responses in every position. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Message.lean",
+        "title": "Message rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "SpecUnder and Meets support the single-call assumption and frame execution."
+      }
+    ],
+    "discovery_basis": "The search tool refreshed 6559 PRs through #6954. Searches included KeccakF2Call, KeccakF2, the embedded address prefix, the bytecode prefix, 800 bytes and Keccak STATICCALL. Only #6941 named this unit. Its body covers zero iterations on short calldata. No named match was found in EthLib. Python interpreted the actual unit with a model child in 340 passing cases across seven counts, including failures and short or long responses in every position. A further search through #6975 added the closest later results to the list above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f-two-call-iterates-and-preserves-failure.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f-two-call-iterates-and-preserves-failure.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Standalone unit at 1329b29e. No mainnet deployment is claimed. The proof assumes Dencun, At with exact code, PC zero, empty stack and memory, sufficient depth for a child, a non-pure transaction environment, a valid frame bound and gas below 2^256 and at least 500 + cost + n * (cost + 3000). The embedded address must resolve to kernel. The message runner must always return a frame, which may carry an EVM error. For static calls to that address and code with 800 input bytes, at least cost gas and matching caller code, the child contract requires preservation of the code lookup after incorporation, consumption at most cost, output size below 2^256 and agreement with f on the success and length test. The trace starts at the padded input and follows Option.bind through n steps. Child implementation, Keccak permutation correctness and any enclosing verifier are outside the theorem. The gas bound is sufficient and does not assert minimality."
+}
