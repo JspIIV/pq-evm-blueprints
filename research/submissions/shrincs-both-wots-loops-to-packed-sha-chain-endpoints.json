@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Both SHRINCS verification paths place every SHA-256 chain endpoint in order for the next hash",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibShrChains.result proves the following. The SHRINCS bytecode at PC 835 or 1529 reaches PC 890 or 1584 respectively. Every 16-byte slot starting at 246 contains the corresponding signature element advanced from its high-to-low message digit through step 14. Each step hashes the first 81 memory bytes, the chain index, memory bytes 82 through 84, the step index and the previous 16-byte value, then takes the first 16 bytes of SHA-256. The theorem also gives the exit stack, unchanged context bytes, a gas bound and equality of the original and remaining runFrame results.",
+  "novelty": "This is one theorem for the 35-chain and 32-chain loops in the pinned verifier. It proves dynamic dispatch to all sixteen starting positions, including the zero-step case, and follows each STATICCALL through the child frame. It relates overlapping 32-byte stores to a packed array of 16-byte endpoints. Its statement specifies the output with a list fold over EthLib SHA-256, independently of the EVM steps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "The runtime verification spotlight supplies the pinned verifier and the criteria for code-level correctness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6929",
+      "relationship": "Proves rejection of short SHRINCS calldata. This theorem covers the successful computation of all endpoints inside both WOTS loops."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2313",
+      "relationship": "Relates a separate SPHINCS program to Keccak computations. This proof follows the two SHRINCS SHA-256 loops and their child calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1166",
+      "relationship": "Analyzes a 29-byte chain loop for leanSPHINCS. Here both outer loops and the full packed array are verified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/828",
+      "relationship": "Studies a separate Keccak chain kernel. SHRINCS instead dispatches into a table of calls to the SHA-256 precompile."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/679",
+      "relationship": "The height-20 Keccak verifier is a separate runtime with a different hash construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/562",
+      "relationship": "Concerns a leanSPHINCS leaf computation from a different program. The SHRINCS code and endpoint specification differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/394",
+      "relationship": "Relates address words to a separate model. Here the index bytes go into every hash input and the outputs are proved through the two loops."
+    }
+  ],
+  "research_direction": "Connect both SHRINCS WOTS loops to the complete array of chain endpoints consumed by the following compression stage.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Checked 6590 PRs through #6985. Searched SHRINCS, SHRINCS.hex, WOTS EVM, WOTS chain, evm-pq-verifiers SHA and SHRINCS 596. No equivalent result found. A local bytecode interpreter matched an independent SHA-256 fold on 72 cases with 17516 hash calls.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/src/shrincs",
+        "title": "SHRINCS verifier at 1329b29e",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "The code literals match offsets 0 through 275, 835 through 889 and 1529 through 1583. SHA-256 of the decoded 1801-byte runtime is 539f00e4c985c6a2c6f1b8756b8ac9fb352a49cb8b8c7b7aa9d8b54cff17bfcd."
+      },
+      {
+        "priority_evidence": "Checked 6590 PRs through #6985. Searched SHRINCS, SHRINCS.hex, WOTS EVM, WOTS chain, evm-pq-verifiers SHA and SHRINCS 596. No equivalent result found. A local bytecode interpreter matched an independent SHA-256 fold on 72 cases with 17516 hash calls.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "Checked 6590 PRs through #6985. Searched SHRINCS, SHRINCS.hex, WOTS EVM, WOTS chain, evm-pq-verifiers SHA and SHRINCS 596. No equivalent result found. A local bytecode interpreter matched an independent SHA-256 fold on 72 cases with 17516 hash calls.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Call.lean",
+        "title": "Call rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "staticcallWith connects the child frame, memory and gas to the parent state."
+      },
+      {
+        "priority_evidence": "Checked 6590 PRs through #6985. Searched SHRINCS, SHRINCS.hex, WOTS EVM, WOTS chain, evm-pq-verifiers SHA and SHRINCS 596. No equivalent result found. A local bytecode interpreter matched an independent SHA-256 fold on 72 cases with 17516 hash calls.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/Hash/Sha256.lean",
+        "title": "EthLib SHA-256",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The runner contract and the independent fold both use EthLib SHA-256, truncating to 16 bytes after each step in the fold."
+      }
+    ],
+    "discovery_basis": "Checked 6590 PRs through #6985. Searched SHRINCS, SHRINCS.hex, WOTS EVM, WOTS chain, evm-pq-verifiers SHA and SHRINCS 596. No equivalent result found. A local bytecode interpreter matched an independent SHA-256 fold on 72 cases with 17516 hash calls."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/shrincs-both-wots-loops-to-packed-sha-chain-endpoints.json",
+    "reproduce": "Run pnp check research/submissions/shrincs-both-wots-loops-to-packed-sha-chain-endpoints.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "A phase theorem for the pinned 1801-byte runtime, which is not listed in the upstream mainnet deployment table. Requires Dencun, the first 276 code bytes, the corresponding 55-byte loop, a valid opcode boundary at its entry, and the stated At frame. The stack starts with zero, a digit word, a calldata offset and at most 990 further words. Memory has at least 832 bytes and is word aligned. The selected 32 or 35 input elements fit in calldata of length below 2^256. The environment is non-pure with depth for a child. Gas is at least 5000000 and below 2^256 with an admissible frame bound. Address 2 resolves to empty code. The runner returns a frame for each call. Static calls there with empty code, a matching code lookup, input at most 102 bytes and at least 200 gas must preserve that lookup on incorporation, use at most 200 gas and return the 32-byte EthLib SHA-256 result without error. The gas bound is conservative. Entry reachability, digit derivation, the precompile implementation, subsequent compression and final signature validity remain separate obligations."
+}
