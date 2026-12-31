@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SLHDSA128s derives all 14 FORS indices, the tree and the leaf from the message and public key",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibSlhDigest.result proves the following. Under a SHA-256 precompile contract, the Dencun execution of the first 240 bytes of SLHDSA128s reaches PC 240 with digest H(R || PK.seed || H(R || PK || 00 00 || M) || 00 00 00 00), where H is EthLib SHA-256. Both the stack word and the return data hold this digest. For each j from 0 through 13, the corresponding packed field equals 4096*j plus the j-th 12-bit digit of the leading 21 digest bytes in big-endian order. The stack also holds the low 54 bits of the next seven bytes and the low nine bits of the following two bytes. Resuming the frame gives the same runFrame result as executing from entry.",
+  "novelty": "The proof follows the actual entry path through overlapping stores, a variable-size message copy, two STATICCALL instructions and packed arithmetic. It derives both preimages byte by byte, including the two context bytes and the four-byte counter, then proves the even and odd field formulas for every index. The only child behavior used is the SHA-256 contract for a single call. No digest, tag or index values are assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6959",
+      "relationship": "Proves facts about the SLH-DSA algorithm as EthLib models it. Here the bytecode of a deployed verifier is run from its entry until the message digest and all indices are on the stack."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "Defines the pinned runtime scope and the mainnet verification spotlight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6942",
+      "relationship": "Proves rejection at the value and length checks of this runtime. This theorem covers the successful digest and index phase through PC 240."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+      "relationship": "Concerns Keccak agreement and leanSPHINCS extraction. This runtime uses two SHA-256 calls and fourteen twelve-bit fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1209",
+      "relationship": "Proves a separate Fusaka loop for 24 ten-bit indices. The present theorem starts from message bytes and establishes two packed words."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1161",
+      "relationship": "Extracts a ten-bit field from a supplied digest. Here the digest is derived from the actual caller inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/187",
+      "relationship": "Studies big-endian Keccak preimage stores. This theorem handles the SHA2-128s memory layout and both calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/163",
+      "relationship": "Earlier work on a separate Keccak scratchpad layout. The new result executes the deployed program prefix under a SHA-256 contract."
+    }
+  ],
+  "research_direction": "Connect the SHA2-128s message preparation and hashing code to the FORS and hypertree parameters used by the next phase.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. Queries included SLHDSA128s, SLH-DSA-128, H_msg, Hmsg, MGF1, FORS indices, the entry bytes and the memory offsets. The only directly related entry result was #6942, which covers refusal. Python ran the actual prefix on 128 examples with hashlib modeling address 2, comparing 256 preimages and 1,792 tagged indices plus the tree, leaf and full digest. The examples include empty and 65,536-byte messages.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/src/slhdsa/geas",
+        "title": "SLHDSA128s.hex",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both code literals equal bytes 0 through 239 of the pinned runtime. SHA-256 of the full 16,517 decoded bytes is dc9592ebb1bc6a267ee04ed46b363362a6f64dc90ee1595a9085a6bfe392e6e4."
+      },
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. Queries included SLHDSA128s, SLH-DSA-128, H_msg, Hmsg, MGF1, FORS indices, the entry bytes and the memory offsets. The only directly related entry result was #6942, which covers refusal. Python ran the actual prefix on 128 examples with hashlib modeling address 2, comparing 256 preimages and 1,792 tagged indices plus the tree, leaf and full digest. The examples include empty and 65,536-byte messages.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. Queries included SLHDSA128s, SLH-DSA-128, H_msg, Hmsg, MGF1, FORS indices, the entry bytes and the memory offsets. The only directly related entry result was #6942, which covers refusal. Python ran the actual prefix on 128 examples with hashlib modeling address 2, comparing 256 preimages and 1,792 tagged indices plus the tree, leaf and full digest. The examples include empty and 65,536-byte messages.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Call.lean",
+        "title": "Call rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "staticcallWith connects the child frame, memory and gas to the parent state."
+      },
+      {
+        "priority_evidence": "The search covered 6,589 PRs through #6984. Queries included SLHDSA128s, SLH-DSA-128, H_msg, Hmsg, MGF1, FORS indices, the entry bytes and the memory offsets. The only directly related entry result was #6942, which covers refusal. Python ran the actual prefix on 128 examples with hashlib modeling address 2, comparing 256 preimages and 1,792 tagged indices plus the tree, leaf and full digest. The examples include empty and 65,536-byte messages.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/Hash/Sha256.lean",
+        "title": "EthLib SHA-256",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The child contract and both digest expressions use EthLib.Cryptography.Hash.sha256."
+      }
+    ],
+    "discovery_basis": "The search covered 6,589 PRs through #6984. Queries included SLHDSA128s, SLH-DSA-128, H_msg, Hmsg, MGF1, FORS indices, the entry bytes and the memory offsets. The only directly related entry result was #6942, which covers refusal. Python ran the actual prefix on 128 examples with hashlib modeling address 2, comparing 256 preimages and 1,792 tagged indices plus the tree, leaf and full digest. The examples include empty and 65,536-byte messages."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-sha2-message-hash-to-all-fors-indices.json",
+    "reproduce": "Run pnp check research/submissions/slh-dsa-sha2-message-hash-to-all-fors-indices.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "This is a phase theorem for the pinned SLHDSA128s runtime. The code must hold its first 240 bytes at offset zero. The remaining code is arbitrary. Assumes Dencun, the stated At entry with empty memory and stack, a valid frame bound, zero value, a non-pure transaction environment, room for one child, calldata from 7,888 through 73,424 bytes, and gas at least 1,000,000 and below 2^256. Address 2 must resolve to empty code. The child runner always returns a frame. Static calls to address 2 with empty code, matching caller lookup, at most 65,586 input bytes and at least 30,000 gas must preserve that code lookup after incorporation, consume at most 30,000 gas and return the 32-byte EthLib SHA-256 digest without error. The theorem does not discharge the precompile contract, establish later FORS or hypertree verification, decide signature validity or check the live deployment."
+}
