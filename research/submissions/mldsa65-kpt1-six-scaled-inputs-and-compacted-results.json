@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "MLDSA65KPT1 scales all 1,536 input fields and packs six child responses into 6,144 bytes",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibTOneBatch.result proves the following. For the 1,882-byte MLDSA65KPT1 unit on Dencun, EthLib runFrame returns normally with exactly 6,144 bytes under the stated single-call contract. Starting at calldata byte 22,080, each of six consecutive 320-byte rows consists of 64 big-endian groups of five bytes. Each child input has 64 words of four 64-bit lanes. Lane k counted from the low end is field k of the group, ten bits times 8,192. For each row, output word r is the bitwise OR of the four 32-byte windows of the corresponding child response starting at 128r plus 0, 36, 80 and 116. Reads beyond the input or the response are zero padded.",
+  "novelty": "The proof links the multiplication and masking instructions to an independent formula for each field. It verifies the two repeated instruction sequences, the six static calls with overlapping memory ranges and the six final copies. The invariant protects completed rows and the zero bytes immediately following the response. Those bytes matter because the last unaligned read extends 20 bytes beyond the response.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6956",
+      "relationship": "Expands the matrix part of the same packed key, with 23-bit fields. KPT1 reads the ten-bit t1 fields, scales them and calls a transform contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6914",
+      "relationship": "The spotlight identifies the repository and the unit bytecode scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6928",
+      "relationship": "MLDSAForward2 proves six transform layers at a different address. KPT1 specifies the input scaling and compaction for a separate 4,096-byte response interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6952",
+      "relationship": "MLDSAExpandSix covers a different transform unit. The proof here connects six packed input rows to the output of the KPT1 caller."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6917",
+      "relationship": "The gas result for MLDSAForward2 does not specify the input or output layout of KPT1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6926",
+      "relationship": "The registry proof concerns malformed keys. This unit proof gives all the scaled input fields and all six compacted results."
+    }
+  ],
+  "research_direction": "Verify the full MLDSA65KPT1 input expansion and output layout using a contract for one child call.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "A search covered 6,561 PRs through #6956. MLDSA65KPT1, KPT1, t1 unpack, unpack t1, t1 expand, the code fragment 610400617cc0, t1 transform and t1 NTT returned zero matches. The embedded address also had no matching PR body. No named EthLib match was found. A Python interpreter ran the unit with model responses on 42 calldata cases, comparing 252 child inputs and all final output bytes with separate formulas. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers/tree/1329b29e/units",
+        "title": "MLDSA65KPT1.hex",
+        "authors": [
+          "nconsigny/evm-pq-verifiers contributors"
+        ],
+        "relationship": "Both pairs of code literals match the 1,882 bytes split after byte count 1,102. SHA-256 1dbae77b113243ea240d220262a6f9c59adf4e2ea7008465a97438eff65fce63."
+      },
+      {
+        "priority_evidence": "A search covered 6,561 PRs through #6956. MLDSA65KPT1, KPT1, t1 unpack, unpack t1, t1 expand, the code fragment 610400617cc0, t1 transform and t1 NTT returned zero matches. The embedded address also had no matching PR body. No named EthLib match was found. A Python interpreter ran the unit with model responses on 42 calldata cases, comparing 252 child inputs and all final output bytes with separate formulas. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+        "title": "Numeric representation of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Instruction and jump checks connect the fixed byte string to the rules of the EVM."
+      },
+      {
+        "priority_evidence": "A search covered 6,561 PRs through #6956. MLDSA65KPT1, KPT1, t1 unpack, unpack t1, t1 expand, the code fragment 610400617cc0, t1 transform and t1 NTT returned zero matches. The embedded address also had no matching PR body. No named EthLib match was found. A Python interpreter ran the unit with model responses on 42 calldata cases, comparing 252 child inputs and all final output bytes with separate formulas. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Call.lean",
+        "title": "Call rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "staticcallWith connects the child frame, memory and gas to the parent state."
+      },
+      {
+        "priority_evidence": "A search covered 6,561 PRs through #6956. MLDSA65KPT1, KPT1, t1 unpack, unpack t1, t1 expand, the code fragment 610400617cc0, t1 transform and t1 NTT returned zero matches. The embedded address also had no matching PR body. No named EthLib match was found. A Python interpreter ran the unit with model responses on 42 calldata cases, comparing 252 child inputs and all final output bytes with separate formulas. A further search through #6975 added the closest later results to the list above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Logic/Message.lean",
+        "title": "Message rules for EVM frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "SpecUnder and Meets support the single-call assumption and frame execution."
+      }
+    ],
+    "discovery_basis": "A search covered 6,561 PRs through #6956. MLDSA65KPT1, KPT1, t1 unpack, unpack t1, t1 expand, the code fragment 610400617cc0, t1 transform and t1 NTT returned zero matches. The embedded address also had no matching PR body. No named EthLib match was found. A Python interpreter ran the unit with model responses on 42 calldata cases, comparing 252 child inputs and all final output bytes with separate formulas. A further search through #6975 added the closest later results to the list above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa65-kpt1-six-scaled-inputs-and-compacted-results.json",
+    "reproduce": "Run pnp check research/submissions/mldsa65-kpt1-six-scaled-inputs-and-compacted-results.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Standalone unit at 1329b29e. No mainnet deployment is claimed. Assumes Dencun, the specified At state with empty memory and stack at PC zero, room for one more call, a non-pure transaction environment, a valid frame bound and gas at least 10,000,000 + 12 times the child cost bound and below 2^256. The embedded address must resolve to the given kernel. The runner always returns a frame. A static call to that address with matching code, 2,048 input bytes, matching caller code lookup and at least the cost bound in gas must preserve that lookup after incorporation, spend at most the bound, succeed and return exactly 4,096 bytes according to f. The result covers the wrapper under these conditions. It does not prove the transform inside the child, identify it with a deployed contract, establish signature validity, characterize failures or optimize gas."
+}
